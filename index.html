@@ -16,8 +16,30 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
-header{padding:16px max(4vw,14px) 8px;border-bottom:1px solid var(--rule)}
-h1{margin:0 0 10px;font-size:22px;color:var(--teal)}
+body{background:light-dark(#f3f6fb,#0d1416)}
+header{padding:18px max(4vw,14px) 10px;background:linear-gradient(120deg,#0b5d63 0%,#2f6fdb 55%,#8e44ad 100%);color:#fff}
+h1{margin:0 0 10px;font-size:24px;color:#fff;letter-spacing:.02em}
+header input{background:#fff;color:#14161a;border:0}
+header button[type=submit]{background:#f2a93b;color:#14161a}
+header button.ghost{color:#fff;border-color:rgba(255,255,255,.7)}
+.chip{color:#14161a!important;border:0!important}
+.chip:nth-child(6n+1){background:#ffd9d6!important}.chip:nth-child(6n+2){background:#ffe8c2!important}.chip:nth-child(6n+3){background:#d4f3e2!important}
+.chip:nth-child(6n+4){background:#d6e6ff!important}.chip:nth-child(6n+5){background:#ead9f7!important}.chip:nth-child(6n){background:#cdeeee!important}
+.chip b{color:#44515a!important}
+.chart,.sub{background:var(--bg)}
+.verdict{background:linear-gradient(160deg,light-dark(#fff4e5,#2a2114),light-dark(#e8f1ff,#14213a))!important;border:0!important;box-shadow:0 4px 18px rgba(20,40,80,.12)}
+h3{display:flex;align-items:center;gap:10px}
+h3::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,#0b5d63);flex:none}
+.st{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.st b.bd{color:#fff;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:700}
+.stats div:nth-child(1){background:light-dark(#ffe3e0,#3a1a18)}.stats div:nth-child(2){background:light-dark(#fff0d4,#3a2c12)}
+.stats div:nth-child(3){background:light-dark(#d9f5e6,#12301f)}.stats div:nth-child(4){background:light-dark(#dde9ff,#15233d)}
+.stats div{border:0!important}
+.tr.win{background:light-dark(#fff1f0,#2a1514)}.tr.lose{background:light-dark(#eefaf3,#11261a)}
+.lesson summary{display:flex;align-items:center;gap:8px}
+.lesson summary::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.news li{border-radius:8px;padding:10px;margin-bottom:6px;background:var(--bg);border:0}
+#btsum tr.on td{background:light-dark(#fff0d4,#3a2c12)}
 .bar{display:flex;flex-wrap:wrap;gap:8px}
 input,button,select{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:0 12px}
 input#q{flex:1 1 220px}
@@ -101,21 +123,21 @@ details{margin-top:24px;font-size:14px}
         </div>
       </section>
     </div>
-    <h3 id="btTop">回測教室：如果照規則買賣，過去會怎樣？</h3>
+    <h3 id="btTop" style="--c:#f2a93b">回測教室：如果照規則買賣，過去會怎樣？</h3>
     <p class="small">用這檔股票近 3 年日線，訊號出現的「隔天開盤」買進或賣出，已扣手續費 0.1425%×2 與證交稅 0.3%。點下面任一策略切換；K 線圖上會標出 ▲買 ▼賣。點任一筆交易，圖會跳到那段。</p>
     <div class="scroll"><table id="btsum"></table></div>
     <div id="btinfo"></div>
     <div id="trades"></div>
-    <h3>基本面</h3>
+    <h3 style="--c:#13a05a">基本面</h3>
     <div class="stats" id="fund"></div>
     <div class="small" style="margin-top:10px">月營收（億元，柱）與年增率（%，線）</div>
     <div class="sub" id="c3" style="height:220px"></div>
-    <h3>三大法人買賣超（張）</h3>
+    <h3 style="--c:#c2185b">三大法人買賣超（張）</h3>
     <div class="scroll"><table id="inst"></table></div>
-    <h3>近期新聞與情緒</h3>
+    <h3 style="--c:#2f6fdb">近期新聞與情緒</h3>
     <div class="news" id="news"></div>
   </div>
-  <h3>指標教室</h3>
+  <h3 style="--c:#8e44ad">指標教室</h3>
   <div id="lessons"></div>
   <details>
     <summary>設定：FinMind Token（選填）</summary>
@@ -175,8 +197,7 @@ async function load(id){
   }catch(e){$('msg').textContent='讀取失敗：'+e.message+'（若是次數用完，請稍後再試或設定 token）'}
 }
 async function loadNews(id){
-  try{return await get('TaiwanStockNews',{data_id:id,start_date:ago(7),end_date:ymd(new Date())})}
-  catch(e){const all=[];for(let i=0;i<3;i++){try{all.push(...await get('TaiwanStockNews',{data_id:id,start_date:ago(i)}))}catch(_){}}return all}
+  const r=await Promise.all([0,1,2,3].map(i=>get('TaiwanStockNews',{data_id:id,start_date:ago(i)}).catch(()=>[])));return r.flat();
 }
 
 function render(){
@@ -225,7 +246,7 @@ function render(){
   if(days.length)add('法人',sum5>0?1:sum5<0?-1:0,`近 ${days.length} 日三大法人合計${sum5>=0?'買超':'賣超'} ${Math.abs(Math.round(sum5)).toLocaleString()} 張`);
   // 新聞
   const ns=news.map(x=>({...x,s:senti(x.title||'')}));const tot=ns.reduce((a,x)=>a+x.s,0);
-  if(ns.length)add('新聞',tot>2?1:tot<-2?-1:0,`近 7 日 ${ns.length} 則，正面詞 vs 負面詞淨分 ${tot>0?'+':''}${tot}`);
+  if(ns.length)add('新聞',tot>2?1:tot<-2?-1:0,`近幾日 ${ns.length} 則，正面詞 vs 負面詞淨分 ${tot>0?'+':''}${tot}`);
   const score=S.reduce((a,x)=>a+x.score,0),max=S.length*1.5,ratio=Math.max(-1,Math.min(1,score/max));
   $('vt').textContent=ratio>0.25?'偏多':ratio<-0.25?'偏空':'中性觀望';$('vt').className='big '+(ratio>0.25?'up':ratio<-0.25?'dn':'');
   $('mi').style.left=`calc(${(ratio+1)*50}% - 2px)`;
@@ -237,7 +258,7 @@ function render(){
   $('inst').innerHTML=days.length?`<tr><th>日期</th>${Object.values(nm).map(x=>`<th>${x}</th>`).join('')}<th>合計</th></tr>`+days.slice().reverse().map(d=>{const r=byDay[d];return `<tr><td>${esc(d.slice(5))}</td>${Object.keys(nm).map(k=>f(r[k])).join('')}${f(Object.values(r).reduce((a,b)=>a+b,0))}</tr>`}).join(''):'<tr><td>暫無資料</td></tr>';
   // 新聞
   const seen=new Set();const list=ns.filter(x=>!seen.has(x.title)&&seen.add(x.title)).sort((a,b)=>a.date<b.date?1:-1).slice(0,15);
-  $('news').innerHTML=list.length?'<ul>'+list.map(x=>`<li><span class="tag" style="background:${x.s>0?'var(--up)':x.s<0?'var(--dn)':'#8a949b'}">${x.s>0?'正面':x.s<0?'負面':'中性'}</span><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><div class="small">${esc(x.source)}・${esc(String(x.date).slice(0,16))}</div></li>`).join('')+'</ul>':'<p class="small">近 7 日沒有抓到新聞。</p>';
+  $('news').innerHTML=list.length?'<ul>'+list.map(x=>`<li><span class="tag" style="background:${x.s>0?'var(--up)':x.s<0?'var(--dn)':'#8a949b'}">${x.s>0?'正面':x.s<0?'負面':'中性'}</span><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><div class="small">${esc(x.source)}・${esc(String(x.date).slice(0,16))}</div></li>`).join('')+'</ul>':'<p class="small">近幾天沒有抓到新聞。</p>';
 
   LD={t,o,h,l,c,v,m5,m20,m60,vm5,vm20,K,R,M,B,BI,OBV,instNet,rv,yoy};
   drawCharts(LD);renderBT();
@@ -292,7 +313,7 @@ function renderBT(){
   const cur=all.find(x=>x.k===btSel),st=cur.st;
   const best=all.slice().sort((a,b)=>b.st.tot-a.st.tot)[0];
   $('btinfo').innerHTML=`<div class="rule"><b>${cur.S.name}</b>｜${cur.S.rule}<br><span class="small">這段期間共 ${st.n} 次交易，贏 ${Math.round(st.win*st.n/100)} 次。${st.tot>st.bh?'這個策略打敗了「一直抱著」。':'這個策略沒打敗「一直抱著」，常見原因是太早賣或在盤整區來回被洗。'}這檔股票過去表現最好的是「${best.S.name}」，但過去有效不代表未來有效。</span></div>`;
-  $('trades').innerHTML=cur.T.slice().reverse().map((t,j)=>`<div class="tr" data-e="${t.ei}" data-x="${t.xi}"><div class="hd"><span>${esc(d.t[t.ei])} 買 ${f2(t.epx)} → ${t.open?'持有中':esc(d.t[t.xi])+' 賣 '+f2(t.xpx)}</span><span>${pc(t.ret*100)}・${t.days} 天</span></div><p><b class="up">為什麼買：</b>${t.ewhy}</p><p class="sn">${snap(d,t.es)}</p><p><b class="dn">為什麼賣：</b>${t.xwhy}</p><p class="sn">持有期間最多曾漲 ${t.up.toFixed(1)}%、最多曾跌 ${t.dn.toFixed(1)}%。${t.ret<0?(t.up>5?'檢討：曾經有賺卻沒守住，可以思考是否該設移動停利。':'檢討：買進後就走弱，回頭看買點當時的季線、法人方向是否不利。'):(t.up-t.ret*100>8?'檢討：有賺，但從高點回吐不少，賣點偏慢。':'')}</p></div>`).join('')||'<p class="small">這段期間沒有出現這個策略的訊號。</p>';
+  $('trades').innerHTML=cur.T.slice().reverse().map((t,j)=>`<div class="tr ${t.ret>0?'win':'lose'}" data-e="${t.ei}" data-x="${t.xi}"><div class="hd"><span>${esc(d.t[t.ei])} 買 ${f2(t.epx)} → ${t.open?'持有中':esc(d.t[t.xi])+' 賣 '+f2(t.xpx)}</span><span>${pc(t.ret*100)}・${t.days} 天</span></div><p><b class="up">為什麼買：</b>${t.ewhy}</p><p class="sn">${snap(d,t.es)}</p><p><b class="dn">為什麼賣：</b>${t.xwhy}</p><p class="sn">持有期間最多曾漲 ${t.up.toFixed(1)}%、最多曾跌 ${t.dn.toFixed(1)}%。${t.ret<0?(t.up>5?'檢討：曾經有賺卻沒守住，可以思考是否該設移動停利。':'檢討：買進後就走弱，回頭看買點當時的季線、法人方向是否不利。'):(t.up-t.ret*100>8?'檢討：有賺，但從高點回吐不少，賣點偏慢。':'')}</p></div>`).join('')||'<p class="small">這段期間沒有出現這個策略的訊號。</p>';
   if(CANDLE){const mk=[];cur.T.forEach(t=>{mk.push({time:d.t[t.ei],position:'belowBar',color:'#2f6fdb',shape:'arrowUp',text:'買'});if(!t.open)mk.push({time:d.t[t.xi],position:'aboveBar',color:'#f08a24',shape:'arrowDown',text:'賣'})});mk.sort((a,b)=>a.time<b.time?-1:1);CANDLE.setMarkers(mk)}
 }
 $('btsum').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r){btSel=r.dataset.k;renderBT()}});
@@ -314,7 +335,8 @@ const LESSONS=[
   ['月營收','每月 10 日前公布，年增率（跟去年同月比）能排除季節影響。連續幾個月年增轉正，常是基本面轉好的早期訊號。','誤區：單月可能受一次性訂單影響，看 3 個月趨勢較可靠。'],
   ['新聞情緒','本工具用關鍵字粗略判斷正負面，只能幫你快速瀏覽。','誤區：好消息出來時股價常已反映（利多出盡）；要看新聞後股價怎麼反應。']
 ];
-$('lessons').innerHTML=LESSONS.map(([a,b,c])=>`<details class="lesson"><summary>${a}</summary><p>${b}</p><p class="small">${c}</p></details>`).join('');
+const LC=['#e0312b','#f08a24','#f2a93b','#13a05a','#0b5d63','#2f6fdb','#8e44ad','#c2185b'];
+$('lessons').innerHTML=LESSONS.map(([a,b,c],i)=>`<details class="lesson" style="--c:${LC[i%LC.length]}"><summary>${a}</summary><p>${b}</p><p class="small">${c}</p></details>`).join('');
 
 function drawCharts(d){
   charts.forEach(x=>x.remove());charts=[];
@@ -338,7 +360,8 @@ function drawCharts(d){
     ['obv','OBV 能量潮','上升代表資金流入、下降代表流出',c=>{c.addLineSeries(lo('#0b5d63')).setData(line(d.OBV))}],
     ['inst','三大法人買賣超','每日合計（張）',c=>{c.addHistogramSeries({}).setData(d.instNet.map(x=>({...x,color:x.value>=0?UP:DN})))}]
   ];
-  $('subs').innerHTML=SUBS.map(([k,a,b])=>`<div class="st">${a}<span>${b}</span></div><div class="sub" id="s_${k}"></div>`).join('');
+  const BC={vol:'#f08a24',kd:'#2f6fdb',macd:'#8e44ad',rsi:'#e0312b',bias:'#13a05a',obv:'#0b5d63',inst:'#c2185b'};
+  $('subs').innerHTML=SUBS.map(([k,a,b])=>`<div class="st"><b class="bd" style="background:${BC[k]}">${a}</b><span>${b}</span></div><div class="sub" id="s_${k}"></div>`).join('');
   SUBS.forEach(([k,,,fn])=>{const ch=LightweightCharts.createChart($('s_'+k),{...base,timeScale:{...base.timeScale,visible:k==='inst'}});fn(ch);charts.push(ch)});
   const show=d.t[Math.max(0,d.t.length-120)];
   charts.forEach(ch=>ch.timeScale().setVisibleRange({from:show,to:d.t[d.t.length-1]}));
@@ -371,6 +394,7 @@ $('tk').value=ls.get('tk','');$('tks').addEventListener('click',()=>{ls.set('tk'
   $('dl').innerHTML=Object.values(INFO).filter(x=>/^\d{4}$/.test(x.id)).map(x=>`<option value="${esc(x.id)} ${esc(x.name)}">`).join('');
   chips();
   const h=location.hash.match(/^#s(\w+)/);load(h?h[1]:favs[0]||'2330');
+  addEventListener('hashchange',()=>{const m=location.hash.match(/^#s(\w+)/);if(m&&m[1]!==cur)load(m[1])});
 })();
 }
 </script>
