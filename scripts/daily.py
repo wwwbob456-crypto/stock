@@ -1,0 +1,270 @@
+"""每日掃描：收盤後抓自選股、權值股與加權指數，計算指標與訊號，輸出 data/report.json。
+只用 Python 標準函式庫，給 GitHub Actions 每天自動執行。"""
+import json, os, time, math, urllib.request, urllib.parse
+from datetime import datetime, timedelta, timezone
+
+API = "https://api.finmindtrade.com/api/v4/data"
+TOKEN = os.environ.get("FINMIND_TOKEN", "").strip()
+TW = timezone(timedelta(hours=8))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def get(dataset, **params):
+    params["dataset"] = dataset
+    if TOKEN:
+        params["token"] = TOKEN
+    url = API + "?" + urllib.parse.urlencode(params)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=40) as r:
+                j = json.load(r)
+            if j.get("status") == 200:
+                return j.get("data") or []
+            print("FinMind", dataset, params.get("data_id"), j.get("msg"))
+        except Exception as e:  # 網路偶發錯誤就重試
+            print("retry", dataset, params.get("data_id"), e)
+        time.sleep(3 * (attempt + 1))
+    return []
+
+
+def ago(n):
+    return (datetime.now(TW) - timedelta(days=n)).strftime("%Y-%m-%d")
+
+
+# ---------- 指標 ----------
+def sma(a, n):
+    out, s = [], 0.0
+    for i, x in enumerate(a):
+        s += x
+        if i >= n:
+            s -= a[i - n]
+        out.append(s / n if i >= n - 1 else None)
+    return out
+
+
+def ema(a, n):
+    k, e, out = 2 / (n + 1), None, []
+    for x in a:
+        e = x if e is None else x * k + e * (1 - k)
+        out.append(e)
+    return out
+
+
+def kd(h, l, c, n=9):
+    K = D = 50.0
+    out = []
+    for i, x in enumerate(c):
+        s = max(0, i - n + 1)
+        hh, ll = max(h[s:i + 1]), min(l[s:i + 1])
+        rsv = 50 if hh == ll else (x - ll) / (hh - ll) * 100
+        K = K * 2 / 3 + rsv / 3
+        D = D * 2 / 3 + K / 3
+        out.append((K, D))
+    return out
+
+
+def rsi(c, n=14):
+    g = l = 0.0
+    out = [None]
+    for i in range(1, len(c)):
+        d = c[i] - c[i - 1]
+        up, dn = max(d, 0), max(-d, 0)
+        if i <= n:
+            g += up / n
+            l += dn / n
+            out.append(None if i < n else 100 - 100 / (1 + g / (l or 1e-9)))
+        else:
+            g = (g * (n - 1) + up) / n
+            l = (l * (n - 1) + dn) / n
+            out.append(100 - 100 / (1 + g / (l or 1e-9)))
+    return out
+
+
+def macd(c):
+    a, b = ema(c, 12), ema(c, 26)
+    dif = [x - y for x, y in zip(a, b)]
+    sig = ema(dif, 9)
+    return [x - s for x, s in zip(dif, sig)]
+
+
+def analyse(px, inst_net=None):
+    """px: FinMind 日線列；回傳分數、訊號與關鍵數字。"""
+    c = [float(r["close"]) for r in px]
+    o = [float(r["open"]) for r in px]
+    h = [float(r["max"]) for r in px]
+    l = [float(r["min"]) for r in px]
+    v = [r["Trading_Volume"] / 1000 for r in px]
+    n = len(c) - 1
+    m5, m20, m60, vm20 = sma(c, 5), sma(c, 20), sma(c, 60), sma(v, 20)
+    K, R, OSC = kd(h, l, c), rsi(c), macd(c)
+    sd = math.sqrt(sum((x - m20[n]) ** 2 for x in c[n - 19:n + 1]) / 20)
+    bb_up, bb_lo = m20[n] + 2 * sd, m20[n] - 2 * sd
+    S = []
+
+    def add(name, score, txt):
+        S.append({"name": name, "score": score, "txt": txt})
+
+    bull = m5[n] > m20[n] > m60[n]
+    bear = m5[n] < m20[n] < m60[n]
+    add("均線", 2 if bull else -2 if bear else 0, "多頭排列" if bull else "空頭排列" if bear else "均線糾結")
+    add("季線", 1 if c[n] > m60[n] else -1, "季線之上" if c[n] > m60[n] else "季線之下")
+    k, kp = K[n], K[n - 1]
+    ks = 0
+    if kp[0] <= kp[1] and k[0] > k[1]:
+        ks = 1
+    elif kp[0] >= kp[1] and k[0] < k[1]:
+        ks = -1
+    if k[0] > 80:
+        ks -= 0.5
+    elif k[0] < 20:
+        ks += 0.5
+    add("KD", ks, f"K {k[0]:.0f} / D {k[1]:.0f}")
+    r = R[n]
+    add("RSI", -1 if r > 70 else 1 if r < 30 else 0.5 if r > 50 else -0.5, f"RSI {r:.0f}")
+    add("MACD", (1 if OSC[n] > OSC[n - 1] else 0.5) if OSC[n] > 0 else (-1 if OSC[n] < OSC[n - 1] else -0.5), f"柱 {OSC[n]:.2f}")
+    pos = (c[n] - bb_lo) / (bb_up - bb_lo) if bb_up > bb_lo else 0.5
+    add("布林", -0.5 if pos > 1 else 0.5 if pos < 0 else 0, f"通道 {pos * 100:.0f}%")
+    vr = v[n] / vm20[n] if vm20[n] else 1
+    chg = c[n] - c[n - 1]
+    add("成交量", (1 if chg >= 0 else -1) if vr > 1.5 else 0, f"{vr:.1f} 倍均量")
+    bias = (c[n] - m20[n]) / m20[n] * 100
+    add("乖離率", -1 if bias > 10 else 1 if bias < -10 else 0, f"月線乖離 {bias:.1f}%")
+    inst5 = None
+    if inst_net:
+        inst5 = round(sum(inst_net[-5:]))
+        add("法人", 1 if inst5 > 0 else -1 if inst5 < 0 else 0, f"近5日 {inst5:+,} 張")
+    score = sum(x["score"] for x in S)
+    ratio = max(-1, min(1, score / (len(S) * 1.5)))
+    verdict = "偏多" if ratio > 0.25 else "偏空" if ratio < -0.25 else "中性"
+
+    # 今天新出現的訊號
+    sig = []
+    if m5[n - 1] <= m20[n - 1] and m5[n] > m20[n]:
+        sig.append("均線黃金交叉")
+    if m5[n - 1] >= m20[n - 1] and m5[n] < m20[n]:
+        sig.append("均線死亡交叉")
+    if k[0] < 30 and kp[0] <= kp[1] and k[0] > k[1]:
+        sig.append("KD低檔黃金交叉")
+    if k[0] > 70 and kp[0] >= kp[1] and k[0] < k[1]:
+        sig.append("KD高檔死亡交叉")
+    if OSC[n - 1] <= 0 < OSC[n]:
+        sig.append("MACD翻紅")
+    if OSC[n - 1] >= 0 > OSC[n]:
+        sig.append("MACD翻綠")
+    if R[n - 1] is not None and R[n - 1] < 30 <= r:
+        sig.append("RSI超賣反彈")
+    if R[n - 1] is not None and R[n - 1] <= 70 < r:
+        sig.append("RSI進入過熱")
+    if c[n] > max(h[n - 20:n]) and vr > 1.5:
+        sig.append("帶量突破20日高")
+    if c[n - 1] >= m20[n - 1] and c[n] < m20[n]:
+        sig.append("跌破月線")
+    if c[n - 1] <= m60[n - 1] and c[n] > m60[n]:
+        sig.append("站上季線")
+    if c[n - 1] >= m60[n - 1] and c[n] < m60[n]:
+        sig.append("跌破季線")
+    return {
+        "date": px[n]["date"], "close": c[n], "chg": round(chg, 2), "pct": round(chg / c[n - 1] * 100, 2),
+        "score": round(score, 1), "ratio": round(ratio, 2), "verdict": verdict, "signals": sig,
+        "reasons": [x for x in S if x["score"] != 0],
+        "k": round(k[0], 1), "rsi": round(r, 1), "vr": round(vr, 2), "bias": round(bias, 1),
+        "ma20": round(m20[n], 2), "ma60": round(m60[n], 2), "inst5": inst5,
+        "ret20": round((c[n] / c[n - 20] - 1) * 100, 2), "ret60": round((c[n] / c[n - 60] - 1) * 100, 2),
+    }
+
+
+def inst_series(rows, dates):
+    by = {}
+    for x in rows:
+        by[x["date"]] = by.get(x["date"], 0) + (x["buy"] - x["sell"]) / 1000
+    return [by[d] for d in dates if d in by]
+
+
+def main():
+    cfg = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
+    watch = cfg.get("watchlist", [])
+    universe = list(dict.fromkeys(watch + cfg.get("universe", [])))
+    out_path = os.path.join(ROOT, "data", "report.json")
+    prev = {}
+    if os.path.exists(out_path):
+        try:
+            old = json.load(open(out_path, encoding="utf-8"))
+            prev = {x["id"]: x for x in old.get("watch", []) + old.get("scan", [])}
+            prev_date = old.get("date")
+        except Exception:
+            prev_date = None
+    else:
+        prev_date = None
+
+    names = {r["stock_id"]: r["stock_name"] for r in get("TaiwanStockInfo")}
+    start = ago(200)
+
+    # 大盤
+    tx = get("TaiwanStockPrice", data_id="TAIEX", start_date=start)
+    market = None
+    if len(tx) > 70:
+        a = analyse([dict(r, Trading_Volume=r.get("Trading_Volume", 0) or 1) for r in tx])
+        market = {k: a[k] for k in ("date", "close", "chg", "pct", "verdict", "ratio", "ma20", "ma60", "ret20", "ret60", "k", "rsi")}
+        market["trend"] = "季線之上" if a["close"] > a["ma60"] else "季線之下"
+        market["series"] = [{"t": r["date"], "c": r["close"]} for r in tx[-120:]]
+        market["signals"] = a["signals"]
+
+    results = {}
+    for i, sid in enumerate(universe):
+        px = get("TaiwanStockPrice", data_id=sid, start_date=start)
+        px = [r for r in px if r.get("close")]
+        if len(px) < 70:
+            print("skip", sid, len(px))
+            continue
+        a = analyse(px)
+        a.update(id=sid, name=names.get(sid, ""))
+        if market:
+            a["rs20"] = round(a["ret20"] - market["ret20"], 2)
+        results[sid] = (a, px)
+        time.sleep(0.4 if TOKEN else 1.0)
+
+    # 自選股與今天有訊號的，再加上法人資料
+    need = [s for s in results if s in watch or results[s][0]["signals"]]
+    for sid in need[:40]:
+        a, px = results[sid]
+        rows = get("TaiwanStockInstitutionalInvestorsBuySell", data_id=sid, start_date=ago(20))
+        if rows:
+            dates = [r["date"] for r in px]
+            b = analyse(px, inst_series(rows, dates))
+            b.update(id=sid, name=a["name"], rs20=a.get("rs20"))
+            results[sid] = (b, px)
+        time.sleep(0.4 if TOKEN else 1.0)
+
+    def with_prev(a):
+        p = prev.get(a["id"])
+        if p and prev_date and prev_date != a["date"]:
+            a["prev_score"], a["prev_verdict"] = p.get("score"), p.get("verdict")
+        elif p:
+            a["prev_score"], a["prev_verdict"] = p.get("prev_score"), p.get("prev_verdict")
+        return a
+
+    watch_out = [with_prev(results[s][0]) for s in watch if s in results]
+    scan = [with_prev(a) for s, (a, _) in results.items() if s not in watch]
+    scan.sort(key=lambda a: (len(a["signals"]) > 0, a["ratio"]), reverse=True)
+    dates = [a["date"] for a, _ in results.values()]
+    report = {
+        "generated": datetime.now(TW).strftime("%Y-%m-%d %H:%M"),
+        "date": max(dates) if dates else None,
+        "market": market,
+        "watch": watch_out,
+        "scan": scan,
+        "breadth": {
+            "up": sum(1 for a, _ in results.values() if a["chg"] > 0),
+            "down": sum(1 for a, _ in results.values() if a["chg"] < 0),
+            "bull": sum(1 for a, _ in results.values() if a["verdict"] == "偏多"),
+            "bear": sum(1 for a, _ in results.values() if a["verdict"] == "偏空"),
+            "total": len(results),
+        },
+    }
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    json.dump(report, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("done", report["date"], len(results), "stocks")
+
+
+if __name__ == "__main__":
+    main()
