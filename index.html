@@ -486,7 +486,7 @@ function show(v){
   if(v==='lab')renderLab();if(v==='hold')renderHold();if(v==='scan')renderScan();if(v==='report')renderReport();
 }
 function route(){
-  const h=location.hash,m=h.match(/^#s(\w+)/);
+  const h=location.hash,m=h.match(/^#s(\d\w*)$/);
   if(m){show('stock');if(m[1]!==cur)load(m[1]);return}
   const v=h.slice(1);
   if(VIEWS.includes(v)&&v!=='stock'){show(v);if(!cur&&v==='lab')load(favs[0]||'2330');return}
@@ -646,7 +646,7 @@ async function renderReport(){
   $('repInfo').textContent=`${R.date} 收盤報告・更新於 ${R.generated}`;
   const m=R.market,b=R.breadth;
   const W=R.watch.map(x=>{const dlt=x.prev_score==null?'':x.score>x.prev_score?`<span class="up">分數 ↑ ${x.prev_score}→${x.score}</span>`:x.score<x.prev_score?`<span class="dn">分數 ↓ ${x.prev_score}→${x.score}</span>`:'分數持平';
-    return `<div class="wc"><div class="hd"><a href="#s${esc(x.id)}"><b>${esc(x.id)} ${esc(x.name)}</b></a><span class="${x.pct>=0?'up':'dn'}">${f2(x.close)}（${x.pct.toFixed(2)}%）</span></div><div><b class="${vcls(x.verdict)}">${esc(x.verdict)}</b>・${dlt}${x.prev_verdict&&x.prev_verdict!==x.verdict?`・<b>由「${esc(x.prev_verdict)}」轉「${esc(x.verdict)}」</b>`:''}</div>${x.signals.length?`<div>今天訊號：${x.signals.map(s=>`<span class="tg">${esc(s)}</span>`).join(' ')}</div>`:''}<div class="small">${x.reasons.map(r=>`${esc(r.name)}：${esc(r.txt)}`).join('｜')}</div></div>`}).join('');
+    return `<div class="wc"><div class="hd"><a href="#s${esc(x.id)}"><b>${esc(x.id)} ${esc(x.name)}</b></a><span class="${x.pct>=0?'up':'dn'}">${f2(x.close)}（${x.pct.toFixed(2)}%）</span></div><div><b class="${vcls(x.verdict)}">${esc(x.verdict)}</b>${dlt?'・'+dlt:''}${x.prev_verdict&&x.prev_verdict!==x.verdict?`・<b>由「${esc(x.prev_verdict)}」轉「${esc(x.verdict)}」</b>`:''}</div>${x.signals.length?`<div>今天訊號：${x.signals.map(s=>`<span class="tg">${esc(s)}</span>`).join(' ')}</div>`:''}<div class="small">${x.reasons.map(r=>`${esc(r.name)}：${esc(r.txt)}`).join('｜')}</div></div>`}).join('');
   const G={};R.scan.concat(R.watch).forEach(x=>x.signals.forEach(s=>(G[s]??=[]).push(x)));
   const SG=Object.entries(G).map(([s,L])=>`<div class="wc"><b>${esc(s)}</b>（${L.length} 檔）<div>${L.map(x=>`<a class="tg" href="#s${esc(x.id)}">${esc(x.id)} ${esc(x.name)}</a>`).join(' ')}</div></div>`).join('')||'<p class="small">今天掃描的股票都沒有出現新訊號。</p>';
   const H=holds(),hmap={};R.watch.concat(R.scan).forEach(x=>hmap[x.id]=x);
