@@ -228,12 +228,18 @@ def main():
     start = ago(200)
 
     # 大盤
-    tx = get("TaiwanStockPrice", data_id="TAIEX", start_date=start)
+    tx = get("TaiwanStockPrice", data_id="TAIEX", start_date=ago(320))
     market = None
     if len(tx) > 70:
         a = analyse([dict(r, Trading_Volume=r.get("Trading_Volume", 0) or 1) for r in tx])
         market = {k: a[k] for k in ("date", "close", "chg", "pct", "verdict", "ratio", "ma20", "ma60", "ret20", "ret60", "k", "rsi")}
         market["trend"] = "季線之上" if a["close"] > a["ma60"] else "季線之下"
+        closes = [r["close"] for r in tx]
+        if len(closes) >= 200:
+            ma200 = sum(closes[-200:]) / 200
+            market["ma200"] = round(ma200, 2)
+            market["gap200"] = round((closes[-1] / ma200 - 1) * 100, 2)
+            market["regime"] = "多頭" if closes[-1] > ma200 else "空頭"
         market["series"] = [{"t": r["date"], "c": r["close"]} for r in tx[-120:]]
         market["signals"] = a["signals"]
 
