@@ -1,5 +1,6 @@
 {
- "generated": "2026-12-04 18:15",
+ "generated": "2026-12-05 21:31",
+ "partial": false,
  "date": "2026-12-04",
  "market": {
   "date": "2026-12-04",
@@ -523,12 +524,12 @@
     {
      "name": "MACD",
      "score": 0.5,
-     "txt": "柱 24.23"
+     "txt": "柱 24.18"
     },
     {
      "name": "法人",
      "score": 1,
-     "txt": "近5日 +218 張"
+     "txt": "近5日 +210 張"
     }
    ],
    "k": 79.0,
@@ -536,13 +537,14 @@
    "vr": 0.62,
    "bias": 1.7,
    "ma20": 2222.25,
-   "ma60": 2363.08,
-   "inst5": 218,
+   "ma60": 2362.25,
+   "inst5": 210,
    "ret20": 5.85,
-   "ret60": -6.22,
+   "ret60": -5.95,
    "id": "2330",
    "name": "台積電",
    "rs20": 2.67,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -574,7 +576,7 @@
     {
      "name": "MACD",
      "score": 1,
-     "txt": "柱 1.30"
+     "txt": "柱 1.29"
     },
     {
      "name": "法人",
@@ -583,10 +585,10 @@
     }
    ],
    "k": 70.2,
-   "rsi": 36.0,
+   "rsi": 36.1,
    "vr": 0.75,
    "bias": -1.7,
-   "ma20": 81.98,
+   "ma20": 81.99,
    "ma60": 101.6,
    "inst5": -5395,
    "ret20": -10.64,
@@ -594,6 +596,7 @@
    "id": "3702",
    "name": "大聯大",
    "rs20": -13.82,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -642,6 +645,7 @@
    "id": "2317",
    "name": "鴻海",
    "rs20": -3.85,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -673,7 +677,7 @@
     {
      "name": "MACD",
      "score": 0.5,
-     "txt": "柱 44.20"
+     "txt": "柱 44.19"
     },
     {
      "name": "法人",
@@ -693,6 +697,7 @@
    "id": "2454",
    "name": "聯發科",
    "rs20": 10.39,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   }
@@ -748,6 +753,7 @@
    "id": "2618",
    "name": "長榮航",
    "rs20": -0.31,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -781,7 +787,7 @@
     {
      "name": "法人",
      "score": 1,
-     "txt": "近5日 +3,831 張"
+     "txt": "近5日 +3,299 張"
     }
    ],
    "k": 70.1,
@@ -790,12 +796,13 @@
    "bias": 1.3,
    "ma20": 259.5,
    "ma60": 267.58,
-   "inst5": 3831,
+   "inst5": 3299,
    "ret20": 9.81,
    "ret60": 16.63,
    "id": "1303",
    "name": "南亞",
    "rs20": 6.63,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -859,6 +866,7 @@
    "id": "3529",
    "name": "力旺",
    "rs20": 34.49,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -888,7 +896,7 @@
     {
      "name": "MACD",
      "score": 1,
-     "txt": "柱 4.56"
+     "txt": "柱 4.55"
     },
     {
      "name": "法人",
@@ -908,6 +916,7 @@
    "id": "3034",
    "name": "聯詠",
    "rs20": -12.56,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -956,6 +965,7 @@
    "id": "3481",
    "name": "群創",
    "rs20": -4.01,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1004,6 +1014,7 @@
    "id": "6505",
    "name": "台塑化",
    "rs20": -2.95,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1052,6 +1063,7 @@
    "id": "6770",
    "name": "力積電",
    "rs20": -3.18,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1100,6 +1112,7 @@
    "id": "1513",
    "name": "中興電",
    "rs20": -2.82,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1148,6 +1161,7 @@
    "id": "1504",
    "name": "東元",
    "rs20": -3.18,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1189,7 +1203,7 @@
    "rsi": 44.6,
    "vr": 0.88,
    "bias": -2.2,
-   "ma20": 144.62,
+   "ma20": 144.63,
    "ma60": 185.0,
    "inst5": 4327,
    "ret20": -0.35,
@@ -1197,14 +1211,15 @@
    "id": "6147",
    "name": "頎邦",
    "rs20": -3.53,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
   {
    "date": "2026-12-04",
    "close": 1565.0,
-   "chg": -155.0,
-   "pct": -9.01,
+   "chg": -146.19,
+   "pct": -8.54,
    "score": -1.0,
    "ratio": -0.07,
    "verdict": "中性",
@@ -1225,12 +1240,12 @@
     {
      "name": "RSI",
      "score": -0.5,
-     "txt": "RSI 49"
+     "txt": "RSI 50"
     },
     {
      "name": "MACD",
      "score": 0.5,
-     "txt": "柱 40.31"
+     "txt": "柱 40.60"
     },
     {
      "name": "法人",
@@ -1238,18 +1253,19 @@
      "txt": "近5日 +758 張"
     }
    ],
-   "k": 73.2,
-   "rsi": 49.4,
+   "k": 73.4,
+   "rsi": 49.7,
    "vr": 0.89,
-   "bias": 4.6,
-   "ma20": 1495.75,
-   "ma60": 1735.92,
+   "bias": 5.1,
+   "ma20": 1488.49,
+   "ma60": 1727.16,
    "inst5": 758,
-   "ret20": 22.27,
-   "ret60": -25.48,
+   "ret20": 22.9,
+   "ret60": -25.09,
    "id": "2345",
    "name": "智邦",
-   "rs20": 19.09,
+   "rs20": 19.72,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1396,7 +1412,7 @@
    "rsi": 44.7,
    "vr": 0.5,
    "bias": -2.3,
-   "ma20": 26.61,
+   "ma20": 26.6,
    "ma60": 31.15,
    "inst5": 5736,
    "ret20": -2.07,
@@ -1404,6 +1420,7 @@
    "id": "2409",
    "name": "友達",
    "rs20": -5.25,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1457,6 +1474,7 @@
    "id": "8069",
    "name": "元太",
    "rs20": -14.06,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1510,6 +1528,7 @@
    "id": "3324",
    "name": "雙鴻",
    "rs20": -15.98,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1563,6 +1582,7 @@
    "id": "2303",
    "name": "聯電",
    "rs20": -3.72,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1591,7 +1611,7 @@
     {
      "name": "MACD",
      "score": 0.5,
-     "txt": "柱 98.90"
+     "txt": "柱 98.85"
     },
     {
      "name": "法人",
@@ -1611,6 +1631,7 @@
    "id": "3008",
    "name": "大立光",
    "rs20": -4.41,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1641,7 +1662,7 @@
     {
      "name": "MACD",
      "score": 0.5,
-     "txt": "柱 16.90"
+     "txt": "柱 16.87"
     },
     {
      "name": "法人",
@@ -1661,6 +1682,7 @@
    "id": "3533",
    "name": "嘉澤",
    "rs20": 0.29,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1701,7 +1723,7 @@
    "rsi": 44.3,
    "vr": 0.81,
    "bias": -0.6,
-   "ma20": 124.28,
+   "ma20": 124.27,
    "ma60": 150.87,
    "inst5": -1438,
    "ret20": 2.92,
@@ -1709,6 +1731,7 @@
    "id": "5347",
    "name": "世界",
    "rs20": -0.26,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1737,7 +1760,7 @@
     {
      "name": "MACD",
      "score": 0.5,
-     "txt": "柱 6.75"
+     "txt": "柱 6.73"
     },
     {
      "name": "法人",
@@ -1757,6 +1780,7 @@
    "id": "4966",
    "name": "譜瑞-KY",
    "rs20": -3.57,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1810,6 +1834,7 @@
    "id": "2382",
    "name": "廣達",
    "rs20": -10.24,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1843,12 +1868,12 @@
     {
      "name": "RSI",
      "score": -0.5,
-     "txt": "RSI 42"
+     "txt": "RSI 43"
     },
     {
      "name": "MACD",
      "score": 0.5,
-     "txt": "柱 0.25"
+     "txt": "柱 0.13"
     },
     {
      "name": "法人",
@@ -1861,13 +1886,14 @@
    "vr": 0.92,
    "bias": -3.7,
    "ma20": 722.65,
-   "ma60": 740.62,
+   "ma60": 740.2,
    "inst5": 2364,
    "ret20": -1.69,
-   "ret60": -2.38,
+   "ret60": 1.08,
    "id": "2379",
    "name": "瑞昱",
    "rs20": -4.87,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1896,12 +1922,12 @@
     {
      "name": "RSI",
      "score": -0.5,
-     "txt": "RSI 44"
+     "txt": "RSI 45"
     },
     {
      "name": "MACD",
      "score": 0.5,
-     "txt": "柱 46.17"
+     "txt": "柱 30.90"
     },
     {
      "name": "法人",
@@ -1910,7 +1936,7 @@
     }
    ],
    "k": 60.6,
-   "rsi": 43.9,
+   "rsi": 45.4,
    "vr": 1.02,
    "bias": -0.3,
    "ma20": 1554.0,
@@ -1921,6 +1947,7 @@
    "id": "6669",
    "name": "緯穎",
    "rs20": -3.5,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -1974,6 +2001,7 @@
    "id": "2368",
    "name": "金像電",
    "rs20": 3.59,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -2016,7 +2044,7 @@
     }
    ],
    "k": 73.8,
-   "rsi": 44.0,
+   "rsi": 44.1,
    "vr": 0.71,
    "bias": -3.1,
    "ma20": 65.72,
@@ -2027,6 +2055,7 @@
    "id": "2885",
    "name": "元大金",
    "rs20": -7.96,
+   "adjusted": true,
    "prev_score": null,
    "prev_verdict": null
   },
@@ -2513,7 +2542,7 @@
     {
      "name": "MACD",
      "score": 1,
-     "txt": "柱 541.97"
+     "txt": "柱 541.96"
     },
     {
      "name": "成交量",
@@ -2728,7 +2757,7 @@
     {
      "name": "RSI",
      "score": -0.5,
-     "txt": "RSI 49"
+     "txt": "RSI 50"
     },
     {
      "name": "MACD",
@@ -3163,7 +3192,7 @@
     {
      "name": "MACD",
      "score": 0.5,
-     "txt": "柱 148.83"
+     "txt": "柱 148.82"
     }
    ],
    "k": 76.8,
@@ -3419,7 +3448,7 @@
     {
      "name": "MACD",
      "score": 1,
-     "txt": "柱 111.26"
+     "txt": "柱 111.25"
     }
    ],
    "k": 70.5,
