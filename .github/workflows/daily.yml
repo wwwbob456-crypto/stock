@@ -1,7 +1,7 @@
 name: 每日台股掃描
 on:
   schedule:
-    - cron: "10 9 * * 1-5"   # 台灣時間週一到週五 17:10
+    - cron: "10 10 * * 1-5"   # 台灣時間週一到週五 18:10（FinMind 約 17:30 更新，法人資料較晚）
   workflow_dispatch: {}
 permissions:
   contents: write
