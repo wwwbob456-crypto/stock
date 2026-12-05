@@ -317,62 +317,99 @@ def main():
         market["series"] = [{"t": r["date"], "c": r["close"]} for r in tx[-120:]]
         market["signals"] = a["signals"]
 
+    # 快取：除權息與月營收不會每天變，存起來省 FinMind 額度
+    cache_path = os.path.join(ROOT, "data", "cache.json")
+    try:
+        cache = json.load(open(cache_path, encoding="utf-8"))
+    except Exception:
+        cache = {}
+    dcache, rcache = cache.setdefault("div", {}), cache.setdefault("rev", {})
+    today = datetime.now(TW).strftime("%Y-%m-%d")
+    days_since = lambda d: (datetime.strptime(today, "%Y-%m-%d") - datetime.strptime(d, "%Y-%m-%d")).days
+
+    def dividends(sid, px):
+        """還原除權息用的資料：7 天內查過、且最近沒有跳空下跌（可能是除息）就用快取。"""
+        c = dcache.get(sid)
+        recent_gap = any(px[k]["date"] > (c or {}).get("at", "") and float(px[k]["open"]) < float(px[k - 1]["close"]) * 0.99
+                         for k in range(max(1, len(px) - 5), len(px)))
+        if c and days_since(c["at"]) < 7 and not recent_gap:
+            return c["rows"]
+        rows = get("TaiwanStockDividendResult", data_id=sid, start_date=ago(220))
+        rows = [{k: r.get(k) for k in ("date", "before_price", "after_price")} for r in rows]
+        dcache[sid] = {"at": today, "rows": rows}
+        fetched.append(sid)
+        return rows
+
     results = {}
     partial = False
+    fetched = []
     for i, sid in enumerate(universe):
         try:
             px = get("TaiwanStockPrice", data_id=sid, start_date=start)
+            px = adjust([r for r in px if r.get("close")], [], splits.get(sid, []))
+            if len(px) < 70:
+                print("skip", sid, len(px))
+                continue
+            div = [d for d in dividends(sid, px) if d["date"] >= start]
         except Quota:
             print("額度用完，停止掃描", sid)
             partial = True
             break
-        px = adjust([r for r in px if r.get("close")], [], splits.get(sid, []))
-        if len(px) < 70:
-            print("skip", sid, len(px))
-            continue
+        px = adjust(px, div)
         a = analyse(px)
         a.update(id=sid, name=names.get(sid, ""))
+        if div:
+            a["adjusted"] = True
         if market:
             a["rs20"] = round(a["ret20"] - market["ret20"], 2)
         results[sid] = (a, px)
         time.sleep(0.4 if TOKEN else 1.0)
+    print("除權息今天重新查詢", len(fetched), "檔，其餘用快取")
 
-    # 自選股與今天有訊號的：還原除權息後重算（排除配息缺口造成的假訊號），再加上法人資料
-    need = [s for s in results if s in watch or results[s][0]["signals"]]
-    for sid in need[:40]:
+    # 自選股與今天有訊號的：加上法人資料重算（自選股優先，最多 cfg inst_limit 檔）
+    need = [s for s in watch if s in results] + [s for s in results if s not in watch and results[s][0]["signals"]]
+    limit = cfg.get("inst_limit", 120)
+    if len(need) > limit:
+        print("有訊號的股票", len(need), "檔，超過上限", limit)
+    for sid in need[:limit]:
         a, px = results[sid]
         try:
-            div = get("TaiwanStockDividendResult", data_id=sid, start_date=start)
             rows = get("TaiwanStockInstitutionalInvestorsBuySell", data_id=sid, start_date=ago(20))
         except Quota:
             partial = True
             break
-        px = adjust(px, div)
-        dates = [r["date"] for r in px]
-        b = analyse(px, inst_series(rows, dates) if rows else None)
-        b.update(id=sid, name=a["name"])
-        if market:
-            b["rs20"] = round(b["ret20"] - market["ret20"], 2)
-        if div:
-            b["adjusted"] = True
-        results[sid] = (b, px)
+        if rows:
+            b = analyse(px, inst_series(rows, [r["date"] for r in px]))
+            b.update({k: a[k] for k in ("id", "name", "rs20", "adjusted") if k in a})
+            if market:
+                b["rs20"] = round(b["ret20"] - market["ret20"], 2)
+            b["inst"] = True
+            results[sid] = (b, px)
         time.sleep(0.4 if TOKEN else 1.0)
 
-    # 月營收（ETF 沒有營收）
-    rev_ok = 0
+    # 月營收（ETF 沒有營收）：已經有上個月的就用快取，還沒公布的每天查一次
+    y, m = int(today[:4]), int(today[5:7])
+    target = f"{y if m > 1 else y - 1}-{(m - 1 or 12):02d}"
+    n_rev = 0
     for sid, (a, _) in results.items():
         if sid.startswith("0"):
             continue
-        try:
-            rv = revenue_stats(get("TaiwanStockMonthRevenue", data_id=sid, start_date=ago(520)))
-        except Quota:
-            partial = True
-            print("額度用完，月營收只抓到", rev_ok, "檔")
-            break
-        if rv:
-            a.update(rv)
-            rev_ok += 1
-        time.sleep(0.3 if TOKEN else 1.0)
+        c = rcache.get(sid)
+        fresh = c and ((c.get("stats") or {}).get("rym", "") >= target or c["at"] == today) and days_since(c["at"]) < 40
+        if not fresh:
+            try:
+                c = {"at": today, "stats": revenue_stats(get("TaiwanStockMonthRevenue", data_id=sid, start_date=ago(520)))}
+            except Quota:
+                partial = True
+                print("額度用完，月營收停在", sid)
+                break
+            rcache[sid] = c
+            n_rev += 1
+            time.sleep(0.3 if TOKEN else 1.0)
+        if c.get("stats"):
+            a.update(c["stats"])
+    print("月營收今天重新查詢", n_rev, "檔")
+    json.dump(cache, open(cache_path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
     def with_prev(a):
         p = prev.get(a["id"])
