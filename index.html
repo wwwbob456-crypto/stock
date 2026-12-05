@@ -256,13 +256,21 @@ async function get(dataset,params){
 }
 // ---------- 還原權息 ----------
 let ADJ=ls.get('adj',true);
-function adjust(px,div){
-  const ev=(div||[]).filter(x=>+x.before_price>0&&+x.after_price>0&&+x.after_price<+x.before_price).map(x=>({d:x.date,f:x.after_price/x.before_price})).sort((a,b)=>a.d<b.d?-1:1);
+// div：除權息（可用開關關掉）；split：股票分割、面額變更（一定要還原，否則會被當成暴跌）
+function adjust(px,div,split){
+  const ok=x=>+x.before_price>0&&+x.after_price>0&&+x.after_price<+x.before_price;
+  const ev=[...(div||[]).filter(ok).map(x=>({d:x.date,f:x.after_price/x.before_price,s:0})),...(split||[]).filter(ok).map(x=>({d:x.date,f:x.after_price/x.before_price,s:1}))].sort((a,b)=>a.d<b.d?-1:1);
   if(!ev.length)return px;
-  let F=1,j=ev.length-1;const out=new Array(px.length);
-  for(let i=px.length-1;i>=0;i--){while(j>=0&&ev[j].d>px[i].date){F*=ev[j].f;j--}
-    const r=px[i];out[i]=F===1?r:{...r,open:+(r.open*F).toFixed(3),max:+(r.max*F).toFixed(3),min:+(r.min*F).toFixed(3),close:+(r.close*F).toFixed(3)}}
+  let F=1,V=1,j=ev.length-1;const out=new Array(px.length);
+  for(let i=px.length-1;i>=0;i--){while(j>=0&&ev[j].d>px[i].date){F*=ev[j].f;if(ev[j].s)V/=ev[j].f;j--}
+    const r=px[i];out[i]=F===1?r:{...r,open:+(r.open*F).toFixed(3),max:+(r.max*F).toFixed(3),min:+(r.min*F).toFixed(3),close:+(r.close*F).toFixed(3),Trading_Volume:Math.round(r.Trading_Volume*V)}}
   return out;
+}
+let SPP=null;
+function getSplits(){
+  if(!SPP)SPP=(async()=>{const c=ls.get('splits',null);if(c&&c.d===ymd(new Date()))return c.rows;
+    const rows=await get('TaiwanStockSplitPrice',{start_date:ago(1100)});ls.set('splits',{d:ymd(new Date()),rows});return rows})().catch(()=>{SPP=null;return[]});
+  return SPP;
 }
 const taxRate=id=>/^00/.test(id)?(/B$/.test(id)?0:0.001):0.003;
 const CACHE={};
@@ -286,7 +294,8 @@ async function fetchStock(id,full){
   const raw=await get('TaiwanStockPrice',{data_id:id,start_date:ago(1100)});
   if(raw.length<30)throw new Error(`找不到 ${id} 的股價資料，請確認代號`);
   const [div,inst]=await Promise.all([get('TaiwanStockDividendResult',{data_id:id,start_date:ago(1100)}).catch(()=>[]),get('TaiwanStockInstitutionalInvestorsBuySell',{data_id:id,start_date:ago(1100)}).catch(()=>[])]);
-  const o={raw,div,inst,at:Date.now(),full:false};
+  const split=(await getSplits()).filter(x=>x.stock_id===id);
+  const o={raw,div,inst,split,at:Date.now(),full:false};
   if(full){[o.news,o.per,o.rev]=await Promise.all([loadNews(id),get('TaiwanStockPER',{data_id:id,start_date:ago(20)}).catch(()=>[]),get('TaiwanStockMonthRevenue',{data_id:id,start_date:ago(800)}).catch(()=>[])]);o.full=true}
   return CACHE[id]=Object.assign(c&&c.full?c:{},o,c&&c.full&&!full?{news:c.news,per:c.per,rev:c.rev,full:true}:{});
 }
@@ -296,7 +305,7 @@ async function load(id){
   try{
     const [s,tx]=await Promise.all([fetchStock(id,true),getTX()]);
     const txm={};tx.forEach(r=>txm[r.date]=+r.close);
-    LASTERR='';last={id,raw:s.raw,div:s.div,px:ADJ?adjust(s.raw,s.div):s.raw,inst:s.inst,news:s.news,per:s.per,rev:s.rev,txm};render();
+    LASTERR='';last={id,raw:s.raw,div:s.div,split:s.split,px:adjust(s.raw,ADJ?s.div:[],s.split),inst:s.inst,news:s.news,per:s.per,rev:s.rev,txm};render();
     $('msg').textContent='';$('out').hidden=false;
     if(view()==='lab')renderLab();else if(location.hash!=='#s'+id)location.hash='s'+id;
   }catch(e){const m='讀取失敗：'+e.message;LASTERR=m;$('msg').textContent=m;LD=null;$('out').hidden=true;if(view()==='lab'){$('labRes').innerHTML='';renderLab()}}
@@ -370,7 +379,8 @@ function render(){
 
   LD={t,o,h,l,c,v,m5,m20,m60,vm5,vm20,K,R,M,B,BI,OBV,instNet,rv,yoy,instD,tx,txa:t.map(x=>TXA[x]??null),tax:taxRate(id)};
   const nd=(last.div||[]).filter(x=>x.date>=t[0]).length;
-  $('adjInfo').textContent=ADJ?(nd?`已還原除權息（這段期間 ${nd} 次），回測與指標不會把配息當成下跌`:'這段期間沒有除權息'):'目前顯示未還原股價：除權息當天會出現缺口';
+  const nsp=(last.split||[]).filter(x=>x.date>=t[0]).length;
+  $('adjInfo').textContent=(ADJ?(nd?`已還原除權息（這段期間 ${nd} 次），回測與指標不會把配息當成下跌`:'這段期間沒有除權息'):'目前顯示未還原除權息：除權息當天會出現缺口')+(nsp?`；已還原股票分割 ${nsp} 次（分割一定會還原）`:'');
   $('btFee').textContent=`已扣手續費 0.1425%×2 與證交稅 ${(LD.tax*100).toFixed(1)}%${LD.tax<0.003?'（ETF 稅率）':''}${ADJ?'，使用還原股價':''}`;
   myHold(c[n]);
   drawCharts(LD);renderBT();
@@ -631,7 +641,7 @@ $('labSave').addEventListener('click',()=>{const nm=$('labSaveName')?.value;cons
 ['ent','ext','nums'].forEach(k=>$(k).addEventListener('change',()=>{if(LD)runLabUI()}));
 // 一次測全部自選股
 function buildD(id,s,txm){
-  const px=ADJ?adjust(s.raw,s.div):s.raw;
+  const px=adjust(s.raw,ADJ?s.div:[],s.split);
   const t=px.map(r=>r.date),o=px.map(r=>+r.open),h=px.map(r=>+r.max),l=px.map(r=>+r.min),c=px.map(r=>+r.close),v=px.map(r=>Math.round(r.Trading_Volume/1000));
   const by={};(s.inst||[]).forEach(x=>{by[x.date]=(by[x.date]||0)+((+x.buy)-(+x.sell))/1000});
   return{t,o,h,l,c,v,m5:sma(c,5),m20:sma(c,20),m60:sma(c,60),vm20:sma(v,20),K:kd(h,l,c),R:rsi(c),M:macd(c),instD:t.map(x=>by[x]??null),tx:t.map(x=>txm[x]??null),txa:t.map(x=>TXA[x]??null),tax:taxRate(id)};
@@ -651,7 +661,7 @@ $('labMulti').addEventListener('click',async()=>{
 });
 $('multiRes').addEventListener('click',e=>{const a=e.target.closest('.mpick');if(!a)return;e.preventDefault();load(a.dataset.id)});
 $('adjT').checked=ADJ;
-$('adjT').addEventListener('change',e=>{ADJ=e.target.checked;ls.set('adj',ADJ);if(last&&last.raw){last.px=ADJ?adjust(last.raw,last.div):last.raw;render()}});
+$('adjT').addEventListener('change',e=>{ADJ=e.target.checked;ls.set('adj',ADJ);if(last&&last.raw){last.px=adjust(last.raw,ADJ?last.div:[],last.split);render()}});
 $('goTk').addEventListener('click',()=>{const d=$('tkSum').parentElement;d.open=true;show('stock');d.scrollIntoView({behavior:'smooth'});$('tk').focus()});
 
 // ---------- 持股 ----------
@@ -659,7 +669,7 @@ const holds=()=>ls.get('holds',[]);
 const QC={};
 async function quick(id){
   if(QC[id])return QC[id];
-  QC[id]=(async()=>{const px=await get('TaiwanStockPrice',{data_id:id,start_date:ago(200)});const c=px.map(r=>+r.close),n=c.length-1;if(n<61)return null;
+  QC[id]=(async()=>{const px=adjust(await get('TaiwanStockPrice',{data_id:id,start_date:ago(200)}),[],(await getSplits()).filter(x=>x.stock_id===id));const c=px.map(r=>+r.close),n=c.length-1;if(n<61)return null;
     const m5=sma(c,5),m20=sma(c,20),m60=sma(c,60),R=rsi(c),M=macd(c);let s=0;
     s+=m5[n]>m20[n]&&m20[n]>m60[n]?2:m5[n]<m20[n]&&m20[n]<m60[n]?-2:0;s+=c[n]>m60[n]?1:-1;s+=R[n]>70?-1:R[n]<30?1:R[n]>50?0.5:-0.5;s+=M[n].osc>0?(M[n].osc>M[n-1].osc?1:0.5):(M[n].osc<M[n-1].osc?-1:-0.5);
     const ratio=s/6;return{close:c[n],chg:c[n]-c[n-1],pct:(c[n]/c[n-1]-1)*100,date:px[n].date,verdict:ratio>0.25?'偏多':ratio<-0.25?'偏空':'中性',m20:m20[n],m60:m60[n]}})().catch(()=>null);
