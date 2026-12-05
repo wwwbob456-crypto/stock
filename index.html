@@ -125,7 +125,7 @@ select{min-width:0;flex:1 1 200px}
 </header>
 <nav class="nav" id="nav"><button data-v="stock" class="on">個股分析</button><button data-v="lab">策略實驗室</button><button data-v="hold">我的持股</button><button data-v="scan">選股掃描</button><button data-v="report">每日報告</button></nav>
 <main>
-<div id="quota" class="rule" hidden style="background:light-dark(#fff1f0,#2a1514)"><b>FinMind 免費額度用完了</b><br><span class="small">沒填 token 時，同一個網路每小時約 300 次。到 finmindtrade.com 免費註冊，把 token 貼到下面設定就能提高額度；或等約一小時再試。</span><div class="bar" style="margin-top:8px"><button type="button" id="goTk">去貼 token</button></div></div>
+<div id="quota" class="rule" hidden style="background:light-dark(#fff1f0,#2a1514)"><b>連不到 FinMind，多半是免費額度用完了</b><br><span class="small">沒填 token 時，同一個網路每小時約 300 次。到 finmindtrade.com 免費註冊，把 token 貼到下面設定就能提高額度；或等約一小時再試。</span><div class="bar" style="margin-top:8px"><button type="button" id="goTk">去貼 token</button></div></div>
 <div id="v-stock">
   <div id="msg">載入股票清單中…</div>
   <div id="out" hidden>
@@ -235,7 +235,7 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
 let INFO={},favs=ls.get('favs',['2330','2317','2454','3702']),cur=null,charts=[],tab='kd',last=null;
 
-let QUOTA=false;
+let QUOTA=false,LASTERR='';
 const QMSG='FinMind 免費額度用完了（沒填 token 時，每個網路每小時約 300 次）。';
 function quotaHit(){QUOTA=true;$('quota').hidden=false}
 async function get(dataset,params){
@@ -244,7 +244,7 @@ async function get(dataset,params){
   const tk=ls.get('tk','');let r;
   try{r=await fetch(u,tk?{headers:{Authorization:'Bearer '+tk}}:{})}
   catch(e){if(tk){u.searchParams.set('token',tk);try{r=await fetch(u)}catch(e2){r=null}}
-    if(!r){if(QUOTA)throw new Error(QMSG);throw new Error('連不到 FinMind（可能是額度用完或網路不穩），請稍後再試')}}
+    if(!r){quotaHit();throw new Error('連不到 FinMind，最常見的原因是免費額度用完（也可能是網路不穩）')}}
   let j;try{j=await r.json()}catch(e){throw new Error('FinMind 回應異常（HTTP '+r.status+'）')}
   if(r.status===402||j.status===402||/upper limit|limit/i.test(j.msg||'')){quotaHit();throw new Error(QMSG)}
   if(j.status!==200)throw new Error('FinMind：'+(j.msg||('HTTP '+r.status)));
@@ -292,10 +292,10 @@ async function load(id){
   try{
     const [s,tx]=await Promise.all([fetchStock(id,true),getTX()]);
     const txm={};tx.forEach(r=>txm[r.date]=+r.close);
-    last={id,raw:s.raw,div:s.div,px:ADJ?adjust(s.raw,s.div):s.raw,inst:s.inst,news:s.news,per:s.per,rev:s.rev,txm};render();
+    LASTERR='';last={id,raw:s.raw,div:s.div,px:ADJ?adjust(s.raw,s.div):s.raw,inst:s.inst,news:s.news,per:s.per,rev:s.rev,txm};render();
     $('msg').textContent='';$('out').hidden=false;
     if(view()==='lab')renderLab();else if(location.hash!=='#s'+id)location.hash='s'+id;
-  }catch(e){const m='讀取失敗：'+e.message;$('msg').textContent=m;if(view()==='lab'){LD=null;$('labStock').textContent=m;$('labRes').innerHTML=''}}
+  }catch(e){const m='讀取失敗：'+e.message;LASTERR=m;$('msg').textContent=m;if(view()==='lab'){LD=null;$('labStock').textContent=m;$('labRes').innerHTML=''}}
 }
 async function loadNews(id){
   const r=await Promise.all([0,1,2].map(i=>get('TaiwanStockNews',{data_id:id,start_date:ago(i)}).catch(()=>[])));return r.flat();
@@ -589,7 +589,7 @@ function runLab(d,g){
 function tradeCard(t,d){return `<div class="tr ${t.ret>0?'win':'lose'}"><div class="hd"><span>${esc(d.t[t.ei])} 買 ${f2(t.epx)} → ${t.open?'持有中':esc(d.t[t.xi])+' 賣 '+f2(t.xpx)}</span><span>${pc(t.ret*100)}・${t.days} 天</span></div><p><b class="up">為什麼買：</b>${t.ewhy}</p><p class="sn">${snap(d,t.es)}</p><p><b class="dn">為什麼賣：</b>${t.xwhy}</p><p class="sn">持有期間最多曾漲 ${t.up.toFixed(1)}%、最多曾跌 ${t.dn.toFixed(1)}%。</p></div>`}
 function renderLab(){
   if(!labBuilt)buildLab();
-  if(!LD){$('labStock').textContent='讀取股票資料中…';return}
+  if(!LD){if(LASTERR){$('labStock').innerHTML=esc(LASTERR)+' <button type="button" class="ghost2" id="labRetry">重試</button>';$('labRetry').onclick=()=>load(cur||favs[0]||'2330')}else{$('labStock').textContent='讀取股票資料中…';if(!cur)load(favs[0]||'2330')}return}
   $('labStock').innerHTML=`回測對象：<b>${esc(cur)} ${esc(INFO[cur]?.name||'')}</b>（近 3 年日線）。要換股票，用最上面的搜尋框或自選股，會留在這一頁。`;
   runLabUI();
 }
@@ -682,7 +682,7 @@ async function getRep(){if(REP!==null)return REP;try{const r=await fetch('data/r
 const vcls=v=>v==='偏多'?'up':v==='偏空'?'dn':'';
 async function renderScan(){
   const R=await getRep();
-  if(!R){$('scanInfo').textContent='掃描報告還沒產生：每個交易日 17:10 左右會自動更新。';$('scanT').innerHTML='';return}
+  if(!R){$('scanInfo').textContent='掃描報告還沒產生：每個交易日 18:10 左右會自動更新。';$('scanT').innerHTML='';return}
   $('scanInfo').textContent=`資料日期 ${R.date}・更新於 ${R.generated}・共掃描 ${R.breadth.total} 檔（可在 GitHub 的 config.json 增減）`;
   let L=[...R.watch.map(x=>({...x,w:1})),...R.scan];
   if(scanF==='sig')L=L.filter(x=>x.signals.length);if(scanF==='bull')L=L.filter(x=>x.verdict==='偏多');if(scanF==='bear')L=L.filter(x=>x.verdict==='偏空');if(scanF==='rs')L=L.filter(x=>x.rs20>0).sort((a,b)=>b.rs20-a.rs20);
@@ -693,7 +693,7 @@ $('sf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 $('scanT').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th){scanSort=th.dataset.k;renderScan()}});
 async function renderReport(){
   const R=await getRep();
-  if(!R){$('repInfo').textContent='每日報告還沒產生：每個交易日 17:10 左右會自動更新。';$('repBody').innerHTML='';return}
+  if(!R){$('repInfo').textContent='每日報告還沒產生：每個交易日 18:10 左右會自動更新。';$('repBody').innerHTML='';return}
   $('repInfo').textContent=`${R.date} 收盤報告・更新於 ${R.generated}${R.partial?'・FinMind 額度不足，這次只掃描了部分股票':''}`;
   const m=R.market,b=R.breadth;
   const W=R.watch.map(x=>{const dlt=x.prev_score==null?'':x.score>x.prev_score?`<span class="up">分數 ↑ ${x.prev_score}→${x.score}</span>`:x.score<x.prev_score?`<span class="dn">分數 ↓ ${x.prev_score}→${x.score}</span>`:'分數持平';
