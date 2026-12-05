@@ -39,19 +39,23 @@ def get(dataset, **params):
     return []
 
 
-def adjust(px, div):
-    """用除權息結果把過去股價還原，避免配息缺口被當成下跌。"""
-    ev = sorted((d["date"], d["after_price"] / d["before_price"]) for d in div
-                if d.get("before_price") and d.get("after_price") and 0 < d["after_price"] < d["before_price"])
+def adjust(px, div, split=()):
+    """還原除權息（div）與股票分割／面額變更（split），避免缺口被當成下跌。"""
+    ok = lambda d: d.get("before_price") and d.get("after_price") and 0 < d["after_price"] < d["before_price"]
+    ev = sorted([(d["date"], d["after_price"] / d["before_price"], 0) for d in div if ok(d)] +
+                [(d["date"], d["after_price"] / d["before_price"], 1) for d in split if ok(d)])
     if not ev:
         return px
-    out, F, j = [None] * len(px), 1.0, len(ev) - 1
+    out, F, V, j = [None] * len(px), 1.0, 1.0, len(ev) - 1
     for i in range(len(px) - 1, -1, -1):
         while j >= 0 and ev[j][0] > px[i]["date"]:
             F *= ev[j][1]
+            if ev[j][2]:
+                V /= ev[j][1]
             j -= 1
         r = px[i]
-        out[i] = r if F == 1 else dict(r, open=r["open"] * F, max=r["max"] * F, min=r["min"] * F, close=r["close"] * F)
+        out[i] = r if F == 1 else dict(r, open=r["open"] * F, max=r["max"] * F, min=r["min"] * F,
+                                       close=r["close"] * F, Trading_Volume=r["Trading_Volume"] * V)
     return out
 
 
@@ -225,6 +229,9 @@ def main():
         prev_date = None
 
     names = {r["stock_id"]: r["stock_name"] for r in get("TaiwanStockInfo")}
+    splits = {}
+    for r in get("TaiwanStockSplitPrice", start_date=ago(400)):
+        splits.setdefault(r["stock_id"], []).append(r)
     start = ago(200)
 
     # 大盤
@@ -252,7 +259,7 @@ def main():
             print("額度用完，停止掃描", sid)
             partial = True
             break
-        px = [r for r in px if r.get("close")]
+        px = adjust([r for r in px if r.get("close")], [], splits.get(sid, []))
         if len(px) < 70:
             print("skip", sid, len(px))
             continue
