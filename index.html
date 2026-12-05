@@ -188,7 +188,7 @@ select{min-width:0;flex:1 1 200px}
     <div class="card"><b>賣出條件</b><span class="small">（任一成立就賣）</span><div id="ext"></div><div id="nums"></div></div>
   </div>
   <div id="labRes"></div>
-  <div class="small" style="margin-top:10px">權益曲線：橘線＝照這組策略操作，灰線＝一直抱著（起點都是 1）</div>
+  <div class="small" style="margin-top:10px">權益曲線：橘線＝照這組策略操作，灰線＝一直抱著，藍線＝同期間買 0050 抱著（起點都是 1）</div>
   <div class="sub" id="c5" style="height:260px"></div>
   <h3 style="--c:#8e44ad">參數掃描：停損 × 停利</h3>
   <p class="small">其他條件不變，只換停損和停利，看累積報酬怎麼變。最高的那格往往只是剛好適合過去的行情（過度最佳化），挑「周圍格子也不差」的區域比較可靠。</p>
@@ -218,7 +218,7 @@ select{min-width:0;flex:1 1 200px}
 <div id="v-scan" hidden>
   <h2 class="vh">選股掃描</h2>
   <p class="small" id="scanInfo"></p>
-  <div class="bar" id="sf"><button type="button" data-f="sig" class="on">今天有訊號</button><button type="button" data-f="bull">偏多</button><button type="button" data-f="bear">偏空</button><button type="button" data-f="rs">比大盤強</button><button type="button" data-f="all">全部</button></div>
+  <div class="bar" id="sf"><button type="button" data-f="sig" class="on">今天有訊號</button><button type="button" data-f="bull">偏多</button><button type="button" data-f="bear">偏空</button><button type="button" data-f="rs">比大盤強</button><button type="button" data-f="rev">營收成長</button><button type="button" data-f="all">全部</button></div>
   <div class="scroll"><table id="scanT" style="margin-top:12px"></table></div>
 </div>
 <div id="v-report" hidden>
@@ -600,6 +600,9 @@ function exitWhy(d,i,p,g){
   if(g.mh>0&&i-p.i>=g.mh)return `持有滿 ${g.mh} 天，時間到出場。`;
   return null;
 }
+let B50={};
+async function get0050(){const k=ADJ?'a':'r';if(!B50[k]){const s=await fetchStock('0050',false);B50[k]=adjust(s.raw,ADJ?s.div:[],s.split).map(r=>[r.date,+r.close])}return B50[k]}
+function benchRet(m,t0,t1){const a=m.find(x=>x[0]>=t0),b=[...m].reverse().find(x=>x[0]<=t1);return a&&b?(b[1]/a[1]-1)*100:null}
 function runLab(d,g){
   const n=d.c.length-1,T=[],curve=[];let p=null,cash=1;
   for(let i=61;i<=n;i++){
@@ -623,12 +626,17 @@ function runLabUI(){
   const g=readCfg();ls.set('labCfg',g);
   if(![...ENT].some(([k])=>g[k])){$('labRes').innerHTML='<p class="small">請至少勾選一個買進條件。</p>';return}
   const d=LD,R=runLab(d,g);
-  $('labRes').innerHTML=`<div class="stats" style="margin-top:12px">${[['交易次數',R.n+' 次'],['勝率',R.win.toFixed(0)+'%'],['累積報酬',(R.tot>0?'+':'')+R.tot.toFixed(1)+'%'],['一直抱著',(R.bh>0?'+':'')+R.bh.toFixed(1)+'%'],['最大回落',R.mdd.toFixed(1)+'%'],['平均持有',R.days.toFixed(0)+' 天']].map(([a,b])=>`<div><span class="small">${a}</span><b>${b}</b></div>`).join('')}</div><p class="small">${R.tot>R.bh?'這組策略打敗了一直抱著。':'這組策略沒打敗一直抱著。'}${R.mdd<-20?'最大回落超過 20%，實際操作時心理壓力會很大。':''}</p>`;
+  $('labRes').innerHTML=`<div class="stats" style="margin-top:12px">${[['交易次數',R.n+' 次'],['勝率',R.win.toFixed(0)+'%'],['累積報酬',(R.tot>0?'+':'')+R.tot.toFixed(1)+'%'],['一直抱著',(R.bh>0?'+':'')+R.bh.toFixed(1)+'%'],['買 0050 抱著','<span id="b50">計算中…</span>'],['最大回落',R.mdd.toFixed(1)+'%'],['平均持有',R.days.toFixed(0)+' 天']].map(([a,b])=>`<div><span class="small">${a}</span><b>${b}</b></div>`).join('')}</div><p class="small">${R.tot>R.bh?'這組策略打敗了一直抱著。':'這組策略沒打敗一直抱著。'}<span id="b50t"></span>${R.mdd<-20?'最大回落超過 20%，實際操作時心理壓力會很大。':''}</p>`;
   labCh.forEach(x=>x.remove());labCh=[];
   const ch=LightweightCharts.createChart($('c5'),{layout:{background:{color:'transparent'},textColor:getComputedStyle(document.body).color},grid:{vertLines:{visible:false},horzLines:{color:'rgba(128,128,128,.15)'}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false},autoSize:true});labCh.push(ch);
   ch.addLineSeries({color:'#f08a24',lineWidth:2,priceLineVisible:false}).setData(R.curve);
   ch.addLineSeries({color:'#9aa5ab',lineWidth:2,priceLineVisible:false}).setData(d.c.slice(61).map((x,i)=>({time:d.t[61+i],value:+(x/d.c[61]).toFixed(4)})));
   ch.timeScale().fitContent();
+  const t0=d.t[61],t1=d.t[d.t.length-1];
+  get0050().then(m=>{if(labCh[0]!==ch)return;const r=benchRet(m,t0,t1);if(r==null)throw 0;$('b50').innerHTML=pc(r);
+    $('b50t').textContent=R.tot>r?'也贏過同期買 0050 抱著，選這檔、用這套方法有價值。':'但輸給同期買 0050 抱著：不選股、直接買大盤 ETF 反而更好。';
+    const base=m.find(x=>x[0]>=t0)[1];ch.addLineSeries({color:'#2f6fdb',lineWidth:2,priceLineVisible:false}).setData(m.filter(x=>x[0]>=t0&&x[0]<=t1).map(x=>({time:x[0],value:+(x[1]/base).toFixed(4)})));ch.timeScale().fitContent()})
+   .catch(()=>{if($('b50'))$('b50').textContent='暫時抓不到'});
   // 參數掃描
   const SL=[0,5,8,10,15],TP=[0,10,20,30];let best=-1e9;
   const grid=SL.map(sl=>TP.map(tp=>{const r=runLab(d,{...g,sl,tp});best=Math.max(best,r.tot);return r}));
@@ -652,12 +660,14 @@ $('labMulti').addEventListener('click',async()=>{
   for(const[i,id]of favs.entries()){
     box.innerHTML=`<p class="small">測試中 ${i+1}/${favs.length}：${esc(id)} ${esc(INFO[id]?.name||'')}…（每檔約用 3 次額度，已讀過的不會重抓）</p>`;
     try{const d=buildD(id,await fetchStock(id,false),txm);if(d.c.length<80)throw new Error('資料太少');const R=runLab(d,g),n=d.c.length-1,op=R.T.find(t=>t.open);
-      rows.push({id,R,now:op?'持有中 '+pc(op.ret*100):entryWhy(d,n,g)?'<b class="up">今天出現買進條件</b>':'—'})}
+      rows.push({id,R,d0:d.t[61],d1:d.t[n],now:op?'持有中 '+pc(op.ret*100):entryWhy(d,n,g)?'<b class="up">今天出現買進條件</b>':'—'})}
     catch(e){rows.push({id,err:e.message});if(QUOTA)break}
   }
   rows.sort((a,b)=>(b.R?.tot??-1e9)-(a.R?.tot??-1e9));
-  const ok=rows.filter(r=>r.R),beat=ok.filter(r=>r.R.tot>r.R.bh).length;
-  box.innerHTML=`<h3 style="--c:#2f6fdb">這組策略在自選股的表現</h3><p class="small">${ok.length} 檔中有 ${beat} 檔打敗一直抱著。點股票名稱可以切換到那檔看每一筆交易。自選股用最上面的「＋自選」增減。</p><div class="scroll"><table><tr><th>股票</th><th>次數</th><th>勝率</th><th>累積報酬</th><th>一直抱著</th><th>最大回落</th><th>現在</th></tr>${rows.map(r=>r.R?`<tr><td><a href="#" data-id="${esc(r.id)}" class="mpick">${esc(r.id)} ${esc(INFO[r.id]?.name||'')}</a></td><td>${r.R.n}</td><td>${r.R.win.toFixed(0)}%</td><td>${pc(r.R.tot)}</td><td>${pc(r.R.bh)}</td><td>${pc(r.R.mdd)}</td><td>${r.now}</td></tr>`:`<tr><td>${esc(r.id)}</td><td colspan="6" class="small">${esc(r.err)}</td></tr>`).join('')}</table></div>`;
+  let m50=null;try{m50=await get0050()}catch(e){}
+  rows.forEach(r=>{if(r.R&&m50)r.b50=benchRet(m50,r.d0,r.d1)});
+  const ok=rows.filter(r=>r.R),beat=ok.filter(r=>r.R.tot>r.R.bh).length,beat50=ok.filter(r=>r.b50!=null&&r.R.tot>r.b50).length;
+  box.innerHTML=`<h3 style="--c:#2f6fdb">這組策略在自選股的表現</h3><p class="small">${ok.length} 檔中有 ${beat} 檔打敗一直抱著${m50?`、${beat50} 檔打敗同期買 0050 抱著`:''}。點股票名稱可以切換到那檔看每一筆交易。自選股用最上面的「＋自選」增減。</p><div class="scroll"><table><tr><th>股票</th><th>次數</th><th>勝率</th><th>累積報酬</th><th>一直抱著</th><th>買0050</th><th>最大回落</th><th>現在</th></tr>${rows.map(r=>r.R?`<tr><td><a href="#" data-id="${esc(r.id)}" class="mpick">${esc(r.id)} ${esc(INFO[r.id]?.name||'')}</a></td><td>${r.R.n}</td><td>${r.R.win.toFixed(0)}%</td><td>${pc(r.R.tot)}</td><td>${pc(r.R.bh)}</td><td>${r.b50==null?'—':pc(r.b50)}</td><td>${pc(r.R.mdd)}</td><td>${r.now}</td></tr>`:`<tr><td>${esc(r.id)}</td><td colspan="7" class="small">${esc(r.err)}</td></tr>`).join('')}</table></div>`;
 });
 $('multiRes').addEventListener('click',e=>{const a=e.target.closest('.mpick');if(!a)return;e.preventDefault();load(a.dataset.id)});
 $('adjT').checked=ADJ;
@@ -709,11 +719,11 @@ const vcls=v=>v==='偏多'?'up':v==='偏空'?'dn':'';
 async function renderScan(){
   const R=await getRep();
   if(!R){$('scanInfo').textContent='掃描報告還沒產生：每個交易日 18:10 左右會自動更新。';$('scanT').innerHTML='';return}
-  $('scanInfo').textContent=`資料日期 ${R.date}・更新於 ${R.generated}・共掃描 ${R.breadth.total} 檔（可在 GitHub 的 config.json 增減）`;
+  $('scanInfo').textContent=`資料日期 ${R.date}・更新於 ${R.generated}・共掃描 ${R.breadth.total} 檔（${esc(R.pool||'config.json 的 universe')}）`;
   let L=[...R.watch.map(x=>({...x,w:1})),...R.scan];
-  if(scanF==='sig')L=L.filter(x=>x.signals.length);if(scanF==='bull')L=L.filter(x=>x.verdict==='偏多');if(scanF==='bear')L=L.filter(x=>x.verdict==='偏空');if(scanF==='rs')L=L.filter(x=>x.rs20>0).sort((a,b)=>b.rs20-a.rs20);
+  if(scanF==='sig')L=L.filter(x=>x.signals.length);if(scanF==='bull')L=L.filter(x=>x.verdict==='偏多');if(scanF==='bear')L=L.filter(x=>x.verdict==='偏空');if(scanF==='rs')L=L.filter(x=>x.rs20>0).sort((a,b)=>b.rs20-a.rs20);if(scanF==='rev')L=L.filter(x=>x.ryoy!=null).sort((a,b)=>b.ryoy-a.ryoy);
   if(scanSort)L.sort((a,b)=>(b[scanSort]??-1e9)-(a[scanSort]??-1e9));
-  $('scanT').innerHTML='<tr><th>股票</th><th data-k="close">收盤</th><th data-k="pct">漲跌%</th><th data-k="ratio">判讀</th><th data-k="rs20">20日比大盤</th><th data-k="vr">量/均量</th><th>今天的訊號</th></tr>'+(L.map(x=>`<tr><td><a href="#s${esc(x.id)}">${x.w?'★ ':''}${esc(x.id)} ${esc(x.name)}</a></td><td>${f2(x.close)}${x.adjusted?'<span class="small" title="已還原除權息"> 還</span>':''}</td><td class="${x.pct>=0?'up':'dn'}">${x.pct.toFixed(2)}</td><td class="${vcls(x.verdict)}">${esc(x.verdict)}</td><td class="${x.rs20>=0?'up':'dn'}">${x.rs20==null?'—':x.rs20.toFixed(1)}</td><td>${x.vr}</td><td style="white-space:normal">${x.signals.map(s=>`<span class="tg">${esc(s)}</span>`).join(' ')||'—'}</td></tr>`).join('')||'<tr><td colspan="7">沒有符合的股票</td></tr>');
+  $('scanT').innerHTML='<tr><th>股票</th><th data-k="close">收盤</th><th data-k="pct">漲跌%</th><th data-k="ratio">判讀</th><th data-k="rs20">20日比大盤</th><th data-k="vr">量/均量</th><th data-k="ryoy">營收年增%</th><th>今天的訊號</th></tr>'+(L.map(x=>`<tr><td><a href="#s${esc(x.id)}">${x.w?'★ ':''}${esc(x.id)} ${esc(x.name)}</a></td><td>${f2(x.close)}${x.adjusted?'<span class="small" title="已還原除權息"> 還</span>':''}</td><td class="${x.pct>=0?'up':'dn'}">${x.pct.toFixed(2)}</td><td class="${vcls(x.verdict)}">${esc(x.verdict)}</td><td class="${x.rs20>=0?'up':'dn'}">${x.rs20==null?'—':x.rs20.toFixed(1)}</td><td>${x.vr}</td><td class="${x.ryoy>=0?'up':'dn'}" title="${esc(x.rym||'')} 月營收">${x.ryoy==null?'—':x.ryoy.toFixed(1)}</td><td style="white-space:normal">${x.signals.map(s=>`<span class="tg">${esc(s)}</span>`).join(' ')||'—'}</td></tr>`).join('')||'<tr><td colspan="8">沒有符合的股票</td></tr>');
 }
 $('sf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;scanF=b.dataset.f;scanSort=null;[...$('sf').children].forEach(x=>x.classList.toggle('on',x===b));renderScan()});
 $('scanT').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th){scanSort=th.dataset.k;renderScan()}});
@@ -726,13 +736,18 @@ async function renderReport(){
     return `<div class="wc"><div class="hd"><a href="#s${esc(x.id)}"><b>${esc(x.id)} ${esc(x.name)}</b></a><span class="${x.pct>=0?'up':'dn'}">${f2(x.close)}（${x.pct.toFixed(2)}%）</span></div><div><b class="${vcls(x.verdict)}">${esc(x.verdict)}</b>${dlt?'・'+dlt:''}${x.prev_verdict&&x.prev_verdict!==x.verdict?`・<b>由「${esc(x.prev_verdict)}」轉「${esc(x.verdict)}」</b>`:''}</div>${x.signals.length?`<div>今天訊號：${x.signals.map(s=>`<span class="tg">${esc(s)}</span>`).join(' ')}</div>`:''}<div class="small">${x.reasons.map(r=>`${esc(r.name)}：${esc(r.txt)}`).join('｜')}</div></div>`}).join('');
   const G={};R.scan.concat(R.watch).forEach(x=>x.signals.forEach(s=>(G[s]??=[]).push(x)));
   const SG=Object.entries(G).map(([s,L])=>`<div class="wc"><b>${esc(s)}</b>（${L.length} 檔）<div>${L.map(x=>`<a class="tg" href="#s${esc(x.id)}">${esc(x.id)} ${esc(x.name)}</a>`).join(' ')}</div></div>`).join('')||'<p class="small">今天掃描的股票都沒有出現新訊號。</p>';
+  const RV=R.scan.concat(R.watch).filter(x=>x.ryoy!=null),cnt={};RV.forEach(x=>cnt[x.rym]=(cnt[x.rym]||0)+1);
+  const ym=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||(b>a?1:-1))[0];
+  const RT=RV.filter(x=>x.rym===ym&&x.rev>=10).sort((a,b)=>b.ryoy-a.ryoy).slice(0,15);
+  const RVH=RT.length?`<h3 style="--c:#8a4fd6">月營收排行（${esc(ym)}，年增率前 ${RT.length} 名）</h3><p class="small">只列月營收 10 億以上、已公布 ${esc(ym)} 營收的公司。營收年增是基本面加分，但股價常常已經先反應，要配合技術面一起看。</p><div class="scroll"><table><tr><th>股票</th><th>月營收（億）</th><th>年增%</th><th>月增%</th><th>近3月年增%</th><th>技術面判讀</th></tr>${RT.map(x=>`<tr><td><a href="#s${esc(x.id)}">${esc(x.id)} ${esc(x.name)}</a></td><td>${x.rev.toLocaleString()}</td><td>${pc(x.ryoy)}</td><td>${x.rmom==null?'—':pc(x.rmom)}</td><td>${x.ryoy3==null?'—':pc(x.ryoy3)}</td><td class="${vcls(x.verdict)}">${esc(x.verdict)}</td></tr>`).join('')}</table></div>`:'';
   const H=holds(),hmap={};R.watch.concat(R.scan).forEach(x=>hmap[x.id]=x);
   const HA=H.map(h=>{const x=hmap[h.id];if(!x)return '';const a=+h.sl&&x.close<=h.sl?'<b class="dn">跌破停損</b>':+h.tp&&x.close>=h.tp?'<b class="up">達到停利</b>':x.signals.some(s=>/死亡|翻綠|跌破/.test(s))?'<b class="dn">出現轉弱訊號</b>':'';return a?`<div>${esc(h.id)} ${esc(x.name)}：${a}（收盤 ${f2(x.close)}）</div>`:''}).join('');
   $('repBody').innerHTML=`<div class="grid2"><div class="wc"><b>加權指數</b>${m?` <span class="${m.chg>=0?'up':'dn'}">${f2(m.close)}（${m.pct.toFixed(2)}%）</span><div><b class="${vcls(m.verdict)}">${esc(m.verdict)}</b>・${esc(m.trend)}・K ${m.k}・RSI ${m.rsi}</div>${m.regime?`<div><span class="lamp ${m.regime==='多頭'?'bull':'bear'}">大盤${esc(m.regime)}</span> 200 日均線 ${Math.round(m.ma200).toLocaleString()}（${m.gap200>0?'+':''}${m.gap200}%）</div>`:''}<div class="sub" id="c6" style="height:160px"></div>`:'暫無資料'}</div>
   <div class="wc"><b>市場廣度（掃描的 ${b.total} 檔）</b><div class="stats" style="margin-top:8px"><div><span class="small">上漲</span><b class="up">${b.up}</b></div><div><span class="small">下跌</span><b class="dn">${b.down}</b></div><div><span class="small">指標偏多</span><b>${b.bull}</b></div><div><span class="small">指標偏空</span><b>${b.bear}</b></div></div></div></div>
   ${HA?`<h3 style="--c:#e0312b">持股提醒</h3><div class="wc">${HA}</div>`:''}
   <h3 style="--c:#2f6fdb">自選股</h3>${W}
-  <h3 style="--c:#f2a93b">今天出現的訊號</h3>${SG}`;
+  <h3 style="--c:#f2a93b">今天出現的訊號</h3>${SG}
+  ${RVH}`;
   repCh.forEach(x=>x.remove());repCh=[];
   if(m&&$('c6')){const ch=LightweightCharts.createChart($('c6'),{layout:{background:{color:'transparent'},textColor:getComputedStyle(document.body).color},grid:{vertLines:{visible:false},horzLines:{visible:false}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false},autoSize:true});repCh.push(ch);ch.addAreaSeries({lineColor:'#2f6fdb',topColor:'rgba(47,111,219,.35)',bottomColor:'rgba(47,111,219,0)',lineWidth:2}).setData(m.series.map(x=>({time:x.t,value:x.c})));ch.timeScale().fitContent()}
 }
