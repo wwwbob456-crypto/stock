@@ -241,9 +241,10 @@ function quotaHit(){QUOTA=true;$('quota').hidden=false}
 async function get(dataset,params){
   const u=new URL(API);u.searchParams.set('dataset',dataset);
   for(const k in params)u.searchParams.set(k,params[k]);
-  const tk=ls.get('tk','');let r;
-  try{r=await fetch(u,tk?{headers:{Authorization:'Bearer '+tk}}:{})}
-  catch(e){if(tk){u.searchParams.set('token',tk);try{r=await fetch(u)}catch(e2){r=null}}
+  const tk=ls.get('tk','');let r=null;
+  if(tk)u.searchParams.set('token',tk);
+  try{r=await fetch(u)}
+  catch(e){
     if(!r){quotaHit();throw new Error('連不到 FinMind，最常見的原因是免費額度用完（也可能是網路不穩）')}}
   let j;try{j=await r.json()}catch(e){throw new Error('FinMind 回應異常（HTTP '+r.status+'）')}
   if(r.status===402||j.status===402||/upper limit|limit/i.test(j.msg||'')){quotaHit();throw new Error(QMSG)}
