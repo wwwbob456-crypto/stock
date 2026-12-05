@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: "10 10 * * 1-5"   # 台灣時間週一到週五 18:10（FinMind 約 17:30 更新，法人資料較晚）
   workflow_dispatch: {}
+# 19:21 的收盤報告推播不在這裡：那是 Claude 排程任務，讀 data/report.json 寫白話報告推到手機
 permissions:
   contents: write
 jobs:
@@ -22,6 +23,6 @@ jobs:
         run: |
           git config user.name "daily-bot"
           git config user.email "daily-bot@users.noreply.github.com"
-          git add data/report.json
+          git add data/report.json data/cache.json
           git diff --cached --quiet || git commit -m "每日報告 $(date -u +%F)"
           git push
