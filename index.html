@@ -110,6 +110,8 @@ select{min-width:0;flex:1 1 200px}
 #sf button{min-height:38px;background:var(--card);color:var(--ink);border:1px solid var(--rule)}#sf button.on{background:#2f6fdb;color:#fff}
 #scanT th[data-k]{cursor:pointer;text-decoration:underline dotted}
 #holdT td,#scanT td{vertical-align:top}
+.mkt{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin:6px 0 4px;font-size:15px}
+.lamp{flex:none;display:inline-block;color:#fff;font-weight:700;border-radius:14px;padding:2px 12px}.lamp.bull{background:#e0312b}.lamp.bear{background:#13a05a}
 </style>
 </head>
 <body>
@@ -125,6 +127,7 @@ select{min-width:0;flex:1 1 200px}
 </header>
 <nav class="nav" id="nav"><button data-v="stock" class="on">個股分析</button><button data-v="lab">策略實驗室</button><button data-v="hold">我的持股</button><button data-v="scan">選股掃描</button><button data-v="report">每日報告</button></nav>
 <main>
+<div id="mkt" class="mkt" hidden></div>
 <div id="quota" class="rule" hidden style="background:light-dark(#fff1f0,#2a1514)"><b>連不到 FinMind，多半是免費額度用完了</b><br><span class="small">沒填 token 時，同一個網路每小時約 300 次。到 finmindtrade.com 免費註冊，把 token 貼到下面設定就能提高額度；或等約一小時再試。</span><div class="bar" style="margin-top:8px"><button type="button" id="goTk">去貼 token</button></div></div>
 <div id="v-stock">
   <div id="msg">載入股票清單中…</div>
@@ -365,7 +368,7 @@ function render(){
   const seen=new Set();const list=ns.filter(x=>!seen.has(x.title)&&seen.add(x.title)).sort((a,b)=>a.date<b.date?1:-1).slice(0,15);
   $('news').innerHTML=list.length?'<ul>'+list.map(x=>`<li><span class="tag" style="background:${x.s>0?'var(--up)':x.s<0?'var(--dn)':'#8a949b'}">${x.s>0?'正面':x.s<0?'負面':'中性'}</span><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><div class="small">${esc(x.source)}・${esc(String(x.date).slice(0,16))}</div></li>`).join('')+'</ul>':'<p class="small">近幾天沒有抓到新聞。</p>';
 
-  LD={t,o,h,l,c,v,m5,m20,m60,vm5,vm20,K,R,M,B,BI,OBV,instNet,rv,yoy,instD,tx,tax:taxRate(id)};
+  LD={t,o,h,l,c,v,m5,m20,m60,vm5,vm20,K,R,M,B,BI,OBV,instNet,rv,yoy,instD,tx,txa:t.map(x=>TXA[x]??null),tax:taxRate(id)};
   const nd=(last.div||[]).filter(x=>x.date>=t[0]).length;
   $('adjInfo').textContent=ADJ?(nd?`已還原除權息（這段期間 ${nd} 次），回測與指標不會把配息當成下跌`:'這段期間沒有除權息'):'目前顯示未還原股價：除權息當天會出現缺口';
   $('btFee').textContent=`已扣手續費 0.1425%×2 與證交稅 ${(LD.tax*100).toFixed(1)}%${LD.tax<0.003?'（ETF 稅率）':''}${ADJ?'，使用還原股價':''}`;
@@ -503,7 +506,16 @@ function drawCharts(d){
 
 // ---------- 大盤 ----------
 let TXP=null;
-function getTX(){if(!TXP)TXP=get('TaiwanStockPrice',{data_id:'TAIEX',start_date:ago(1100)}).catch(()=>{TXP=null;return[]});return TXP}
+const TXA={};
+function getTX(){if(!TXP)TXP=get('TaiwanStockPrice',{data_id:'TAIEX',start_date:ago(1100)}).then(rows=>{const c=rows.map(r=>+r.close),m=sma(c,200);rows.forEach((r,i)=>{if(m[i]!=null)TXA[r.date]=m[i]});return rows}).catch(()=>{TXP=null;return[]});return TXP}
+async function showRegime(){
+  const rows=await getTX();if(rows.length<210){$('mkt').hidden=true;return}
+  const n=rows.length-1,c=+rows[n].close,m=TXA[rows[n].date],gap=(c/m-1)*100,bull=c>m;
+  let k=n;while(k>0&&(+rows[k-1].close>TXA[rows[k-1].date])===bull)k--;
+  const days=n-k+1;
+  $('mkt').hidden=false;
+  $('mkt').innerHTML=`<span class="lamp ${bull?'bull':'bear'}">${bull?'大盤多頭':'大盤空頭'}</span><span>加權指數 ${c.toLocaleString(undefined,{maximumFractionDigits:0})}，${bull?'在':'跌破'} 200 日均線（${m.toLocaleString(undefined,{maximumFractionDigits:0})}）${bull?'之上':''} ${gap>0?'+':''}${gap.toFixed(1)}%，已 ${days} 個交易日。<span class="small">${bull?'長期趨勢向上。':'長期趨勢轉弱，歷史上大跌常發生在這段期間，建議降低持股或提高停損警覺。'}這是風險提醒，不是買賣訊號（${esc(rows[n].date)}）。</span></span>`;
+}
 
 // ---------- 分頁 ----------
 const VIEWS=['stock','lab','hold','scan','report'];
@@ -523,8 +535,8 @@ function route(){
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;location.hash=v==='stock'?'s'+(cur||favs[0]||'2330'):v});
 
 // ---------- 策略實驗室 ----------
-const ENT=[['e_ma','MA5 由下往上穿過 MA20（黃金交叉）'],['e_trend','收盤在季線 MA60 之上'],['e_kd','KD 黃金交叉，且 K 低於',['p_kd',30]],['e_macd','MACD 柱由負轉正'],['e_rsi','RSI 由下往上穿過',['p_rsi',30]],['e_brk','收盤創',['p_brk',20],'日新高'],['e_vol','成交量大於 20 日均量',['p_vol',1.5],'倍'],['e_inst','三大法人近',['p_inst',5],'日合計買超'],['e_rs','近 20 日漲幅比大盤強']];
-const EXT=[['x_ma','MA5 跌破 MA20（死亡交叉）'],['x_m20','收盤跌破月線 MA20'],['x_kd','KD 死亡交叉，且 K 高於',['q_kd',70]],['x_rsi','RSI 高於',['q_rsi',70]],['x_macd','MACD 柱由正轉負']];
+const ENT=[['e_ma','MA5 由下往上穿過 MA20（黃金交叉）'],['e_trend','收盤在季線 MA60 之上'],['e_kd','KD 黃金交叉，且 K 低於',['p_kd',30]],['e_macd','MACD 柱由負轉正'],['e_rsi','RSI 由下往上穿過',['p_rsi',30]],['e_brk','收盤創',['p_brk',20],'日新高'],['e_vol','成交量大於 20 日均量',['p_vol',1.5],'倍'],['e_inst','三大法人近',['p_inst',5],'日合計買超'],['e_rs','近 20 日漲幅比大盤強'],['e_mkt','大盤（加權指數）在 200 日均線之上']];
+const EXT=[['x_ma','MA5 跌破 MA20（死亡交叉）'],['x_m20','收盤跌破月線 MA20'],['x_kd','KD 死亡交叉，且 K 高於',['q_kd',70]],['x_rsi','RSI 高於',['q_rsi',70]],['x_macd','MACD 柱由正轉負'],['x_mkt','大盤跌破 200 日均線']];
 const NUMS=[['sl','停損 %',10],['tp','停利 %（0＝不設）',0],['tr','移動停利：從高點回落 %（0＝不設）',0],['mh','最長持有天數（0＝不限）',0]];
 const PRESETS={
   '均線黃金交叉':{e_ma:1,x_ma:1,sl:10},
@@ -532,7 +544,8 @@ const PRESETS={
   'KD 低檔交叉':{e_kd:1,p_kd:30,x_kd:1,q_kd:70,sl:8,mh:40},
   'MACD 翻紅（只做季線之上）':{e_macd:1,e_trend:1,x_macd:1,sl:10},
   'RSI 超賣反彈':{e_rsi:1,p_rsi:30,x_rsi:1,q_rsi:70,sl:8,mh:20},
-  '帶量突破＋強於大盤':{e_brk:1,p_brk:20,e_vol:1,p_vol:1.5,e_rs:1,x_m20:1,sl:8}
+  '帶量突破＋強於大盤':{e_brk:1,p_brk:20,e_vol:1,p_vol:1.5,e_rs:1,x_m20:1,sl:8},
+  '大盤濾網（適合 0050，大盤在 200 日線上才持有）':{e_mkt:1,x_mkt:1,sl:0}
 };
 let labBuilt=false,labCh=[];
 function optHTML(spec){return spec.map(([k,lb,...rest])=>`<label class="opt"><input type="checkbox" id="${k}"><span>${lb}${rest.map(r=>Array.isArray(r)?` <input type="number" step="any" class="pn" id="${r[0]}" value="${r[1]}"> `:r).join('')}</span></label>`).join('')}
@@ -560,6 +573,7 @@ function entryWhy(d,i,g){
   if(g.e_vol){if(!(d.vm20[i]&&d.v[i]>g.p_vol*d.vm20[i]))return null;E.push(`量 ${f1(d.v[i]/d.vm20[i])} 倍均量`)}
   if(g.e_inst){const N=Math.max(1,g.p_inst|0);let s=0;for(let j=i-N+1;j<=i;j++){if(d.instD[j]==null)return null;s+=d.instD[j]}if(!(s>0))return null;E.push(`法人近 ${N} 日買超 ${Math.round(s).toLocaleString()} 張`)}
   if(g.e_rs){if(!(d.tx[i]&&d.tx[i-20]))return null;const a=d.c[i]/d.c[i-20],b=d.tx[i]/d.tx[i-20];if(!(a>b))return null;E.push(`近20日 ${pc((a-1)*100).replace(/<[^>]+>/g,'')} 強於大盤 ${pc((b-1)*100).replace(/<[^>]+>/g,'')}`)}
+  if(g.e_mkt){if(!(d.txa[i]&&d.tx[i]>d.txa[i]))return null;E.push(`大盤在 200 日均線之上（${Math.round(d.tx[i])} > ${Math.round(d.txa[i])}）`)}
   return E.length?'同時成立：'+E.join('、'):null;
 }
 function exitWhy(d,i,p,g){
@@ -572,6 +586,7 @@ function exitWhy(d,i,p,g){
   if(g.x_kd&&d.K[i].K>g.q_kd&&d.K[i-1].K>=d.K[i-1].D&&d.K[i].K<d.K[i].D)return `K(${f1(d.K[i].K)}) 在 ${g.q_kd} 以上死亡交叉。`;
   if(g.x_rsi&&d.R[i]>g.q_rsi)return `RSI 到 ${f1(d.R[i])}，超過 ${g.q_rsi}。`;
   if(g.x_macd&&d.M[i-1].osc>=0&&d.M[i].osc<0)return 'MACD 柱由正轉負。';
+  if(g.x_mkt&&d.txa[i]&&d.txa[i-1]&&d.tx[i]<d.txa[i]&&d.tx[i-1]>=d.txa[i-1])return `大盤跌破 200 日均線（${Math.round(d.tx[i])} < ${Math.round(d.txa[i])}），先出場避險。`;
   if(g.mh>0&&i-p.i>=g.mh)return `持有滿 ${g.mh} 天，時間到出場。`;
   return null;
 }
@@ -619,7 +634,7 @@ function buildD(id,s,txm){
   const px=ADJ?adjust(s.raw,s.div):s.raw;
   const t=px.map(r=>r.date),o=px.map(r=>+r.open),h=px.map(r=>+r.max),l=px.map(r=>+r.min),c=px.map(r=>+r.close),v=px.map(r=>Math.round(r.Trading_Volume/1000));
   const by={};(s.inst||[]).forEach(x=>{by[x.date]=(by[x.date]||0)+((+x.buy)-(+x.sell))/1000});
-  return{t,o,h,l,c,v,m5:sma(c,5),m20:sma(c,20),m60:sma(c,60),vm20:sma(v,20),K:kd(h,l,c),R:rsi(c),M:macd(c),instD:t.map(x=>by[x]??null),tx:t.map(x=>txm[x]??null),tax:taxRate(id)};
+  return{t,o,h,l,c,v,m5:sma(c,5),m20:sma(c,20),m60:sma(c,60),vm20:sma(v,20),K:kd(h,l,c),R:rsi(c),M:macd(c),instD:t.map(x=>by[x]??null),tx:t.map(x=>txm[x]??null),txa:t.map(x=>TXA[x]??null),tax:taxRate(id)};
 }
 $('labMulti').addEventListener('click',async()=>{
   const g=readCfg();if(![...ENT].some(([k])=>g[k])){$('multiRes').innerHTML='<p class="small">請至少勾選一個買進條件。</p>';return}
@@ -703,7 +718,7 @@ async function renderReport(){
   const SG=Object.entries(G).map(([s,L])=>`<div class="wc"><b>${esc(s)}</b>（${L.length} 檔）<div>${L.map(x=>`<a class="tg" href="#s${esc(x.id)}">${esc(x.id)} ${esc(x.name)}</a>`).join(' ')}</div></div>`).join('')||'<p class="small">今天掃描的股票都沒有出現新訊號。</p>';
   const H=holds(),hmap={};R.watch.concat(R.scan).forEach(x=>hmap[x.id]=x);
   const HA=H.map(h=>{const x=hmap[h.id];if(!x)return '';const a=+h.sl&&x.close<=h.sl?'<b class="dn">跌破停損</b>':+h.tp&&x.close>=h.tp?'<b class="up">達到停利</b>':x.signals.some(s=>/死亡|翻綠|跌破/.test(s))?'<b class="dn">出現轉弱訊號</b>':'';return a?`<div>${esc(h.id)} ${esc(x.name)}：${a}（收盤 ${f2(x.close)}）</div>`:''}).join('');
-  $('repBody').innerHTML=`<div class="grid2"><div class="wc"><b>加權指數</b>${m?` <span class="${m.chg>=0?'up':'dn'}">${f2(m.close)}（${m.pct.toFixed(2)}%）</span><div><b class="${vcls(m.verdict)}">${esc(m.verdict)}</b>・${esc(m.trend)}・K ${m.k}・RSI ${m.rsi}</div><div class="sub" id="c6" style="height:160px"></div>`:'暫無資料'}</div>
+  $('repBody').innerHTML=`<div class="grid2"><div class="wc"><b>加權指數</b>${m?` <span class="${m.chg>=0?'up':'dn'}">${f2(m.close)}（${m.pct.toFixed(2)}%）</span><div><b class="${vcls(m.verdict)}">${esc(m.verdict)}</b>・${esc(m.trend)}・K ${m.k}・RSI ${m.rsi}</div>${m.regime?`<div><span class="lamp ${m.regime==='多頭'?'bull':'bear'}">大盤${esc(m.regime)}</span> 200 日均線 ${Math.round(m.ma200).toLocaleString()}（${m.gap200>0?'+':''}${m.gap200}%）</div>`:''}<div class="sub" id="c6" style="height:160px"></div>`:'暫無資料'}</div>
   <div class="wc"><b>市場廣度（掃描的 ${b.total} 檔）</b><div class="stats" style="margin-top:8px"><div><span class="small">上漲</span><b class="up">${b.up}</b></div><div><span class="small">下跌</span><b class="dn">${b.down}</b></div><div><span class="small">指標偏多</span><b>${b.bull}</b></div><div><span class="small">指標偏空</span><b>${b.bear}</b></div></div></div></div>
   ${HA?`<h3 style="--c:#e0312b">持股提醒</h3><div class="wc">${HA}</div>`:''}
   <h3 style="--c:#2f6fdb">自選股</h3>${W}
@@ -727,7 +742,7 @@ $('tk').value=ls.get('tk','');$('tks').addEventListener('click',()=>{ls.set('tk'
     try{const rows=await get('TaiwanStockInfo',{});const m={};rows.forEach(r=>{m[r.stock_id]={id:r.stock_id,name:r.stock_name,ind:r.industry_category}});info={d:ymd(new Date()),m};ls.set('info',info)}
     catch(e){info=info||{m:{}}}
   }
-  INFO=info.m;
+  INFO=info.m;showRegime();
   $('dl').innerHTML=Object.values(INFO).filter(x=>/^\d{4}$|^00\d{2,4}[A-Z]?$/.test(x.id)).map(x=>`<option value="${esc(x.id)} ${esc(x.name)}">`).join('');
   chips();
   addEventListener('hashchange',route);route();
