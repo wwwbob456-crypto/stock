@@ -295,7 +295,7 @@ async function load(id){
     LASTERR='';last={id,raw:s.raw,div:s.div,px:ADJ?adjust(s.raw,s.div):s.raw,inst:s.inst,news:s.news,per:s.per,rev:s.rev,txm};render();
     $('msg').textContent='';$('out').hidden=false;
     if(view()==='lab')renderLab();else if(location.hash!=='#s'+id)location.hash='s'+id;
-  }catch(e){const m='讀取失敗：'+e.message;LASTERR=m;$('msg').textContent=m;if(view()==='lab'){LD=null;$('labStock').textContent=m;$('labRes').innerHTML=''}}
+  }catch(e){const m='讀取失敗：'+e.message;LASTERR=m;$('msg').textContent=m;LD=null;$('out').hidden=true;if(view()==='lab'){$('labRes').innerHTML='';renderLab()}}
 }
 async function loadNews(id){
   const r=await Promise.all([0,1,2].map(i=>get('TaiwanStockNews',{data_id:id,start_date:ago(i)}).catch(()=>[])));return r.flat();
