@@ -59,6 +59,65 @@ def adjust(px, div, split=()):
     return out
 
 
+def fetch_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (stock-scan)", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        return json.load(r)
+
+
+def num(x):
+    try:
+        return float(str(x).replace(",", ""))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def auto_pool(n_twse, n_tpex):
+    """依最新一天成交值挑股票池：上市取前 n_twse 檔、上櫃取前 n_tpex 檔。抓不到就回傳空清單。"""
+    pool, src = [], []
+    try:
+        rows = fetch_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL")
+        rows = [r for r in rows if str(r.get("Code", "")).isdigit() and len(r["Code"]) == 4 and num(r.get("ClosingPrice")) > 0]
+        rows.sort(key=lambda r: num(r.get("TradeValue")), reverse=True)
+        pool += [r["Code"] for r in rows[:n_twse]]
+        src.append(f"上市成交值前 {n_twse}")
+    except Exception as e:
+        print("TWSE 股票池抓取失敗", e)
+    try:
+        rows = fetch_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes")
+        rows = [r for r in rows if str(r.get("SecuritiesCompanyCode", "")).isdigit() and len(r["SecuritiesCompanyCode"]) == 4 and num(r.get("Close")) > 0]
+        rows.sort(key=lambda r: num(r.get("TransactionAmount")), reverse=True)
+        pool += [r["SecuritiesCompanyCode"] for r in rows[:n_tpex]]
+        src.append(f"上櫃成交值前 {n_tpex}")
+    except Exception as e:
+        print("TPEx 股票池抓取失敗", e)
+    return pool, "、".join(src)
+
+
+def revenue_stats(rows):
+    """月營收：最新月份、年增率、月增率、近 3 個月累計年增率。"""
+    if not rows:
+        return None
+    by = {(r["revenue_year"], r["revenue_month"]): float(r["revenue"]) for r in rows if r.get("revenue")}
+    if not by:
+        return None
+    y, m = max(by)
+    prev = lambda y, m, k: ((y * 12 + m - 1 - k) // 12, (y * 12 + m - 1 - k) % 12 + 1)
+    cur = by[(y, m)]
+    out = {"rym": f"{y}-{m:02d}", "rev": round(cur / 1e8, 2)}
+    ly = by.get((y - 1, m))
+    pm = by.get(prev(y, m, 1))
+    if ly:
+        out["ryoy"] = round((cur / ly - 1) * 100, 1)
+    if pm:
+        out["rmom"] = round((cur / pm - 1) * 100, 1)
+    a = [by.get(prev(y, m, k)) for k in range(3)]
+    b = [by.get(prev(y - 1, m, k)) for k in range(3)]
+    if all(a) and all(b):
+        out["ryoy3"] = round((sum(a) / sum(b) - 1) * 100, 1)
+    return out
+
+
 def ago(n):
     return (datetime.now(TW) - timedelta(days=n)).strftime("%Y-%m-%d")
 
@@ -215,7 +274,15 @@ def inst_series(rows, dates):
 def main():
     cfg = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
     watch = cfg.get("watchlist", [])
-    universe = list(dict.fromkeys(watch + cfg.get("universe", [])))
+    base = cfg.get("universe", [])
+    pool_src = "config.json 的 universe"
+    if cfg.get("auto_pool", True):
+        pool, src = auto_pool(cfg.get("pool_twse", 130), cfg.get("pool_tpex", 20))
+        if len(pool) >= 50:
+            etfs = [s for s in base if s.startswith("00")]
+            base, pool_src = pool + etfs, src + "（每天依成交值自動更新）"
+    universe = list(dict.fromkeys(watch + base))
+    print("股票池", len(universe), "檔：", pool_src)
     out_path = os.path.join(ROOT, "data", "report.json")
     prev = {}
     if os.path.exists(out_path):
@@ -291,6 +358,22 @@ def main():
         results[sid] = (b, px)
         time.sleep(0.4 if TOKEN else 1.0)
 
+    # 月營收（ETF 沒有營收）
+    rev_ok = 0
+    for sid, (a, _) in results.items():
+        if sid.startswith("0"):
+            continue
+        try:
+            rv = revenue_stats(get("TaiwanStockMonthRevenue", data_id=sid, start_date=ago(460)))
+        except Quota:
+            partial = True
+            print("額度用完，月營收只抓到", rev_ok, "檔")
+            break
+        if rv:
+            a.update(rv)
+            rev_ok += 1
+        time.sleep(0.3 if TOKEN else 1.0)
+
     def with_prev(a):
         p = prev.get(a["id"])
         if p and prev_date and prev_date != a["date"]:
@@ -306,6 +389,7 @@ def main():
     report = {
         "generated": datetime.now(TW).strftime("%Y-%m-%d %H:%M"),
         "partial": partial,
+        "pool": pool_src,
         "date": max(dates) if dates else None,
         "market": market,
         "watch": watch_out,
