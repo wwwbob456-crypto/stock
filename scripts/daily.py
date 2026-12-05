@@ -1,6 +1,6 @@
 """每日掃描：收盤後抓自選股、權值股與加權指數，計算指標與訊號，輸出 data/report.json。
 只用 Python 標準函式庫，給 GitHub Actions 每天自動執行。"""
-import json, os, time, math, urllib.request, urllib.parse
+import json, os, time, math, urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timedelta, timezone
 
 API = "https://api.finmindtrade.com/api/v4/data"
@@ -9,22 +9,50 @@ TW = timezone(timedelta(hours=8))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+class Quota(Exception):
+    """FinMind 額度用完"""
+
+
 def get(dataset, **params):
     params["dataset"] = dataset
-    if TOKEN:
-        params["token"] = TOKEN
     url = API + "?" + urllib.parse.urlencode(params)
+    headers = {"Authorization": "Bearer " + TOKEN} if TOKEN else {}
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(url, timeout=40) as r:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=40) as r:
                 j = json.load(r)
             if j.get("status") == 200:
                 return j.get("data") or []
+            if j.get("status") == 402 or "limit" in str(j.get("msg", "")).lower():
+                raise Quota(j.get("msg"))
             print("FinMind", dataset, params.get("data_id"), j.get("msg"))
+        except Quota:
+            raise
+        except urllib.error.HTTPError as e:
+            if e.code == 402:
+                raise Quota(str(e))
+            print("retry", dataset, params.get("data_id"), e)
         except Exception as e:  # 網路偶發錯誤就重試
             print("retry", dataset, params.get("data_id"), e)
         time.sleep(3 * (attempt + 1))
     return []
+
+
+def adjust(px, div):
+    """用除權息結果把過去股價還原，避免配息缺口被當成下跌。"""
+    ev = sorted((d["date"], d["after_price"] / d["before_price"]) for d in div
+                if d.get("before_price") and d.get("after_price") and 0 < d["after_price"] < d["before_price"])
+    if not ev:
+        return px
+    out, F, j = [None] * len(px), 1.0, len(ev) - 1
+    for i in range(len(px) - 1, -1, -1):
+        while j >= 0 and ev[j][0] > px[i]["date"]:
+            F *= ev[j][1]
+            j -= 1
+        r = px[i]
+        out[i] = r if F == 1 else dict(r, open=r["open"] * F, max=r["max"] * F, min=r["min"] * F, close=r["close"] * F)
+    return out
 
 
 def ago(n):
@@ -210,8 +238,14 @@ def main():
         market["signals"] = a["signals"]
 
     results = {}
+    partial = False
     for i, sid in enumerate(universe):
-        px = get("TaiwanStockPrice", data_id=sid, start_date=start)
+        try:
+            px = get("TaiwanStockPrice", data_id=sid, start_date=start)
+        except Quota:
+            print("額度用完，停止掃描", sid)
+            partial = True
+            break
         px = [r for r in px if r.get("close")]
         if len(px) < 70:
             print("skip", sid, len(px))
@@ -223,16 +257,25 @@ def main():
         results[sid] = (a, px)
         time.sleep(0.4 if TOKEN else 1.0)
 
-    # 自選股與今天有訊號的，再加上法人資料
+    # 自選股與今天有訊號的：還原除權息後重算（排除配息缺口造成的假訊號），再加上法人資料
     need = [s for s in results if s in watch or results[s][0]["signals"]]
     for sid in need[:40]:
         a, px = results[sid]
-        rows = get("TaiwanStockInstitutionalInvestorsBuySell", data_id=sid, start_date=ago(20))
-        if rows:
-            dates = [r["date"] for r in px]
-            b = analyse(px, inst_series(rows, dates))
-            b.update(id=sid, name=a["name"], rs20=a.get("rs20"))
-            results[sid] = (b, px)
+        try:
+            div = get("TaiwanStockDividendResult", data_id=sid, start_date=start)
+            rows = get("TaiwanStockInstitutionalInvestorsBuySell", data_id=sid, start_date=ago(20))
+        except Quota:
+            partial = True
+            break
+        px = adjust(px, div)
+        dates = [r["date"] for r in px]
+        b = analyse(px, inst_series(rows, dates) if rows else None)
+        b.update(id=sid, name=a["name"])
+        if market:
+            b["rs20"] = round(b["ret20"] - market["ret20"], 2)
+        if div:
+            b["adjusted"] = True
+        results[sid] = (b, px)
         time.sleep(0.4 if TOKEN else 1.0)
 
     def with_prev(a):
@@ -249,6 +292,7 @@ def main():
     dates = [a["date"] for a, _ in results.values()]
     report = {
         "generated": datetime.now(TW).strftime("%Y-%m-%d %H:%M"),
+        "partial": partial,
         "date": max(dates) if dates else None,
         "market": market,
         "watch": watch_out,
