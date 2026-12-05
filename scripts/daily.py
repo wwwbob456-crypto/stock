@@ -364,7 +364,7 @@ def main():
         if sid.startswith("0"):
             continue
         try:
-            rv = revenue_stats(get("TaiwanStockMonthRevenue", data_id=sid, start_date=ago(460)))
+            rv = revenue_stats(get("TaiwanStockMonthRevenue", data_id=sid, start_date=ago(520)))
         except Quota:
             partial = True
             print("額度用完，月營收只抓到", rev_ok, "檔")
