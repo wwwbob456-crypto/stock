@@ -134,14 +134,13 @@ def ex_rights(y):
 
 def build(snaps, events, rev, today=None):
     """把月底快照算成網頁要的資料。可單獨測試。"""
-    keys = sorted(snaps)
-    # 只用最後一段連續的月份
-    chain = []
-    for k in keys:
-        y, m = map(int, k.split("-"))
-        if chain and prev_month(y, m) != tuple(map(int, chain[-1].split("-"))):
-            chain = []
-        chain.append(k)
+    chain = sorted(snaps)
+    # 中間缺月份也照用：缺月的報酬會算進前一個月（從前一個月底抱到下一個有資料的月底），並記在 gaps
+    gaps = []
+    for a, b in zip(chain, chain[1:]):
+        y, m = map(int, b.split("-"))
+        if "%d-%02d" % prev_month(y, m) != a:
+            gaps.append([a, b])
     T = len(chain)
     dates = [snaps[k]["date"] for k in chain]
     px = [snaps[k]["px"] for k in chain]
@@ -221,6 +220,7 @@ def build(snaps, events, rev, today=None):
         "generated": today or datetime.now(daily.TW).strftime("%Y-%m-%d %H:%M"),
         "months": dates, "rows": rows, "names": names, "rev_cover": cover,
         "b50": [pct(F[i].get("0050")) for i in range(T)],
+        "gaps": gaps,
         "fields": ["代號", "成交值排名", "下個月報酬%", "近3月%", "近6月%", "近12月%", "月波動%", "營收年增%"],
     }
 
