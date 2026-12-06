@@ -56,6 +56,11 @@ class BuildTest(unittest.TestCase):
                                         "data": [["2330", "台積電", "1", "1", "1,234,567", "1", "1", "1", "1,050.00"], ["03001R", "權證", "1", "1", "5", "1", "1", "1", "1"], ["1101", "台泥", "1", "1", "9", "1", "1", "1", "--"]]}]}
         self.assertEqual(history.parse_mi_index(j), {"2330": ["台積電", 1050.0, 1234567.0]})
 
+    def test_parse_old_format(self):
+        j = {"stat": "OK", "fields9": ["證券代號", "證券名稱", "成交股數", "成交筆數", "成交金額", "開盤價", "最高價", "最低價", "收盤價"],
+             "data9": [["1101", "台泥", "1", "1", "500,000", "1", "1", "1", "30.5"]]}
+        self.assertEqual(history.parse_mi_index(j), {"1101": ["台泥", 30.5, 500000.0]})
+
     def test_roc_date(self):
         self.assertEqual(history.roc_date("113年07月18日"), "2024-07-18")
 
