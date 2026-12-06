@@ -2,7 +2,15 @@ name: 每日台股掃描
 on:
   schedule:
     - cron: "10 10 * * 1-5"   # 台灣時間週一到週五 18:10（FinMind 約 17:30 更新，法人資料較晚）
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      only_history:
+        description: "只回補組合回測資料（不跑每日掃描、不動每日報告）"
+        type: boolean
+        default: false
+      rev_budget:
+        description: "這次最多補幾檔月營收歷史（FinMind 每小時上限 600）"
+        default: "120"
 # 19:21 的收盤報告推播不在這裡：那是 Claude 排程任務，讀 data/report.json 寫白話報告推到手機
 permissions:
   contents: write
@@ -24,7 +32,7 @@ jobs:
       - name: 單元測試（含網頁與 Python 評分是否一致）
         run: python -m unittest discover -s tests -v
       - name: 執行掃描
-        if: ${{ !cancelled() }}   # 測試失敗也照樣出報告（Actions 會顯示紅色提醒）
+        if: ${{ !cancelled() && !inputs.only_history }}   # 測試失敗也照樣出報告（Actions 會顯示紅色提醒）
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: python scripts/daily.py
@@ -34,7 +42,7 @@ jobs:
         timeout-minutes: 35
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
-          REV_BUDGET: "120"   # 每天補 120 檔月營收歷史，約一週補齊
+          REV_BUDGET: ${{ inputs.rev_budget || '120' }}   # 排程每天補 120 檔月營收歷史
         run: python scripts/history.py
       - name: 存回報告
         if: ${{ !cancelled() }}   # 測試失敗也照樣出報告（Actions 會顯示紅色提醒）
