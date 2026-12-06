@@ -178,8 +178,10 @@ def macd(c):
     return [x - s for x, s in zip(dif, sig)]
 
 
-def analyse(px, inst_net=None):
-    """px: FinMind 日線列；回傳分數、訊號與關鍵數字。"""
+def analyse(px, inst_net=None, tx_ret20=None, ryoy=None):
+    """px: FinMind 日線列；回傳分數、訊號與關鍵數字。
+    評分規則與網頁的 score.js 相同（tests/test_parity.py 會比對），改規則時兩邊要一起改。
+    inst_net：法人每日買賣超（張）；tx_ret20：大盤近 20 日報酬（%）；ryoy：最新月營收年增率（%）。"""
     c = [float(r["close"]) for r in px]
     o = [float(r["open"]) for r in px]
     h = [float(r["max"]) for r in px]
@@ -192,13 +194,13 @@ def analyse(px, inst_net=None):
     bb_up, bb_lo = m20[n] + 2 * sd, m20[n] - 2 * sd
     S = []
 
-    def add(name, score, txt):
-        S.append({"name": name, "score": score, "txt": txt})
+    def add(key, name, score, txt):
+        S.append({"key": key, "name": name, "score": score, "txt": txt})
 
     bull = m5[n] > m20[n] > m60[n]
     bear = m5[n] < m20[n] < m60[n]
-    add("均線", 2 if bull else -2 if bear else 0, "多頭排列" if bull else "空頭排列" if bear else "均線糾結")
-    add("季線", 1 if c[n] > m60[n] else -1, "季線之上" if c[n] > m60[n] else "季線之下")
+    add("ma", "均線", 2 if bull else -2 if bear else 0, "多頭排列" if bull else "空頭排列" if bear else "均線糾結")
+    add("ma60", "季線", 1 if c[n] > m60[n] else -1, "季線之上" if c[n] > m60[n] else "季線之下")
     k, kp = K[n], K[n - 1]
     ks = 0
     if kp[0] <= kp[1] and k[0] > k[1]:
@@ -209,21 +211,28 @@ def analyse(px, inst_net=None):
         ks -= 0.5
     elif k[0] < 20:
         ks += 0.5
-    add("KD", ks, f"K {k[0]:.0f} / D {k[1]:.0f}")
+    add("kd", "KD", ks, f"K {k[0]:.0f} / D {k[1]:.0f}")
     r = R[n]
-    add("RSI", -1 if r > 70 else 1 if r < 30 else 0.5 if r > 50 else -0.5, f"RSI {r:.0f}")
-    add("MACD", (1 if OSC[n] > OSC[n - 1] else 0.5) if OSC[n] > 0 else (-1 if OSC[n] < OSC[n - 1] else -0.5), f"柱 {OSC[n]:.2f}")
+    add("rsi", "RSI", -1 if r > 70 else 1 if r < 30 else 0.5 if r > 50 else -0.5, f"RSI {r:.0f}")
+    add("macd", "MACD", (1 if OSC[n] > OSC[n - 1] else 0.5) if OSC[n] > 0 else (-1 if OSC[n] < OSC[n - 1] else -0.5), f"柱 {OSC[n]:.2f}")
     pos = (c[n] - bb_lo) / (bb_up - bb_lo) if bb_up > bb_lo else 0.5
-    add("布林", -0.5 if pos > 1 else 0.5 if pos < 0 else 0, f"通道 {pos * 100:.0f}%")
+    add("boll", "布林", -0.5 if pos > 1 else 0.5 if pos < 0 else 0, f"通道 {pos * 100:.0f}%")
     vr = v[n] / vm20[n] if vm20[n] else 1
     chg = c[n] - c[n - 1]
-    add("成交量", (1 if chg >= 0 else -1) if vr > 1.5 else 0, f"{vr:.1f} 倍均量")
+    add("vol", "成交量", (1 if chg >= 0 else -1) if vr > 1.5 else 0, f"{vr:.1f} 倍均量")
     bias = (c[n] - m20[n]) / m20[n] * 100
-    add("乖離率", -1 if bias > 10 else 1 if bias < -10 else 0, f"月線乖離 {bias:.1f}%")
+    add("bias", "乖離率", -1 if bias > 10 else 1 if bias < -10 else 0, f"月線乖離 {bias:.1f}%")
     inst5 = None
     if inst_net:
-        inst5 = round(sum(inst_net[-5:]))
-        add("法人", 1 if inst5 > 0 else -1 if inst5 < 0 else 0, f"近5日 {inst5:+,} 張")
+        inst5 = sum(inst_net[-5:])
+        add("inst", "法人", 1 if inst5 > 0 else -1 if inst5 < 0 else 0, f"近5日 {round(inst5):+,} 張")
+    ret20 = (c[n] / c[n - 20] - 1) * 100
+    rs20 = None
+    if tx_ret20 is not None:
+        rs20 = ret20 - tx_ret20
+        add("rs", "相對強弱", 1 if rs20 > 3 else -1 if rs20 < -3 else 0, f"近20日比大盤 {rs20:+.1f} 個百分點")
+    if ryoy is not None:
+        add("rev", "營收", 1 if ryoy > 15 else -1 if ryoy < -10 else 0.5 if ryoy > 0 else -0.5, f"月營收年增 {ryoy:.1f}%")
     score = sum(x["score"] for x in S)
     ratio = max(-1, min(1, score / (len(S) * 1.5)))
     verdict = "偏多" if ratio > 0.25 else "偏空" if ratio < -0.25 else "中性"
@@ -259,7 +268,8 @@ def analyse(px, inst_net=None):
         "score": round(score, 1), "ratio": round(ratio, 2), "verdict": verdict, "signals": sig,
         "reasons": [x for x in S if x["score"] != 0],
         "k": round(k[0], 1), "rsi": round(r, 1), "vr": round(vr, 2), "bias": round(bias, 1),
-        "ma20": round(m20[n], 2), "ma60": round(m60[n], 2), "inst5": inst5,
+        "ma20": round(m20[n], 2), "ma60": round(m60[n], 2), "inst5": None if inst5 is None else round(inst5),
+        "score_raw": score, "rs20": None if rs20 is None else round(rs20, 2),
         "ret20": round((c[n] / c[n - 20] - 1) * 100, 2), "ret60": round((c[n] / c[n - 60] - 1) * 100, 2),
     }
 
@@ -295,15 +305,25 @@ def main():
     else:
         prev_date = None
 
-    names = {r["stock_id"]: r["stock_name"] for r in get("TaiwanStockInfo")}
-    splits = {}
-    for r in get("TaiwanStockSplitPrice", start_date=ago(400)):
-        splits.setdefault(r["stock_id"], []).append(r)
+    # 開頭的共用資料：額度用完也不要整次失敗，改寫出部分報告
+    partial, errors = False, []
+    names, splits, tx = {}, {}, []
+    try:
+        names = {r["stock_id"]: r["stock_name"] for r in get("TaiwanStockInfo")}
+        for r in get("TaiwanStockSplitPrice", start_date=ago(400)):
+            splits.setdefault(r["stock_id"], []).append(r)
+        tx = get("TaiwanStockPrice", data_id="TAIEX", start_date=ago(320))
+    except Quota:
+        partial = True
+        errors.append("一開始就遇到 FinMind 額度用完")
+        print("額度用完：股票清單／分割／大盤沒有抓到")
+    if not names and prev:
+        names = {k: v.get("name", "") for k, v in prev.items()}
     start = ago(200)
 
     # 大盤
-    tx = get("TaiwanStockPrice", data_id="TAIEX", start_date=ago(320))
     market = None
+    tx_ret20 = None
     if len(tx) > 70:
         a = analyse([dict(r, Trading_Volume=r.get("Trading_Volume", 0) or 1) for r in tx])
         market = {k: a[k] for k in ("date", "close", "chg", "pct", "verdict", "ratio", "ma20", "ma60", "ret20", "ret60", "k", "rsi")}
@@ -316,6 +336,7 @@ def main():
             market["regime"] = "多頭" if closes[-1] > ma200 else "空頭"
         market["series"] = [{"t": r["date"], "c": r["close"]} for r in tx[-120:]]
         market["signals"] = a["signals"]
+        tx_ret20 = (tx[-1]["close"] / tx[-21]["close"] - 1) * 100
 
     # 快取：除權息與月營收不會每天變，存起來省 FinMind 額度
     cache_path = os.path.join(ROOT, "data", "cache.json")
@@ -341,7 +362,6 @@ def main():
         return rows
 
     results = {}
-    partial = False
     fetched = []
     for i, sid in enumerate(universe):
         try:
@@ -360,9 +380,7 @@ def main():
         a.update(id=sid, name=names.get(sid, ""))
         if div:
             a["adjusted"] = True
-        if market:
-            a["rs20"] = round(a["ret20"] - market["ret20"], 2)
-        results[sid] = (a, px)
+        results[sid] = (a, px, None)
         time.sleep(0.4 if TOKEN else 1.0)
     print("除權息今天重新查詢", len(fetched), "檔，其餘用快取")
 
@@ -372,7 +390,7 @@ def main():
     if len(need) > limit:
         print("有訊號的股票", len(need), "檔，超過上限", limit)
     for sid in need[:limit]:
-        a, px = results[sid]
+        a, px, _ = results[sid]
         try:
             rows = get("TaiwanStockInstitutionalInvestorsBuySell", data_id=sid, start_date=ago(20))
         except Quota:
@@ -381,17 +399,15 @@ def main():
         if rows:
             b = analyse(px, inst_series(rows, [r["date"] for r in px]))
             b.update({k: a[k] for k in ("id", "name", "rs20", "adjusted") if k in a})
-            if market:
-                b["rs20"] = round(b["ret20"] - market["ret20"], 2)
             b["inst"] = True
-            results[sid] = (b, px)
+            results[sid] = (b, px, inst_series(rows, [r["date"] for r in px]))
         time.sleep(0.4 if TOKEN else 1.0)
 
     # 月營收（ETF 沒有營收）：已經有上個月的就用快取，還沒公布的每天查一次
     y, m = int(today[:4]), int(today[5:7])
     target = f"{y if m > 1 else y - 1}-{(m - 1 or 12):02d}"
     n_rev = 0
-    for sid, (a, _) in results.items():
+    for sid, (a, _, _) in results.items():
         if sid.startswith("0"):
             continue
         c = rcache.get(sid)
@@ -411,6 +427,12 @@ def main():
     print("月營收今天重新查詢", n_rev, "檔")
     json.dump(cache, open(cache_path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
+    # 最後用同一套規則（與網頁 score.js 相同）把法人、相對強弱、營收一起算進分數
+    for sid, (a, px, inst) in list(results.items()):
+        b = analyse(px, inst, tx_ret20, a.get("ryoy"))
+        b.update({k: a[k] for k in ("id", "name", "adjusted", "inst", "rym", "rev", "ryoy", "rmom", "ryoy3") if k in a})
+        results[sid] = (b, px, inst)
+
     def with_prev(a):
         p = prev.get(a["id"])
         if p and prev_date and prev_date != a["date"]:
@@ -420,22 +442,30 @@ def main():
         return a
 
     watch_out = [with_prev(results[s][0]) for s in watch if s in results]
-    scan = [with_prev(a) for s, (a, _) in results.items() if s not in watch]
+    scan = [with_prev(a) for s, (a, _, _) in results.items() if s not in watch]
     scan.sort(key=lambda a: (len(a["signals"]) > 0, a["ratio"]), reverse=True)
-    dates = [a["date"] for a, _ in results.values()]
+    if not results and prev:
+        # 一檔都沒掃到：保留上一份報告的內容，標明是舊資料
+        old["generated"] = datetime.now(TW).strftime("%Y-%m-%d %H:%M")
+        old["partial"], old["stale"], old["errors"] = True, True, errors + ["這次沒有掃到任何股票，內容是上一次的報告"]
+        json.dump(old, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("沒有掃到股票，保留舊報告")
+        return
+    dates = [a["date"] for a, _, _ in results.values()]
     report = {
         "generated": datetime.now(TW).strftime("%Y-%m-%d %H:%M"),
         "partial": partial,
         "pool": pool_src,
+        "errors": errors,
         "date": max(dates) if dates else None,
         "market": market,
         "watch": watch_out,
         "scan": scan,
         "breadth": {
-            "up": sum(1 for a, _ in results.values() if a["chg"] > 0),
-            "down": sum(1 for a, _ in results.values() if a["chg"] < 0),
-            "bull": sum(1 for a, _ in results.values() if a["verdict"] == "偏多"),
-            "bear": sum(1 for a, _ in results.values() if a["verdict"] == "偏空"),
+            "up": sum(1 for a, _, _ in results.values() if a["chg"] > 0),
+            "down": sum(1 for a, _, _ in results.values() if a["chg"] < 0),
+            "bull": sum(1 for a, _, _ in results.values() if a["verdict"] == "偏多"),
+            "bear": sum(1 for a, _, _ in results.values() if a["verdict"] == "偏空"),
             "total": len(results),
         },
     }
