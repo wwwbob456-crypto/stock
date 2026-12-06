@@ -246,7 +246,7 @@ select{min-width:0;flex:1 1 200px}
       <label>單檔上限<select id="pCap"><option value="100" selected>不限（平均分配）</option><option value="15">15%</option><option value="10">10%</option><option value="5">5%</option></select></label>
       <label>從哪一年開始<select id="pFrom"></select></label>
       <label>核心 0050<select id="pCore"><option value="0" selected>不放（全部照策略）</option><option value="50">0050 50%＋策略 50%</option><option value="70">0050 70%＋策略 30%</option></select></label>
-      <label>下市的股票<select id="pDl"><option value="0" selected>以最後一個月底價出場（多半是合併、收購）</option><option value="-100">壓力測試：全部當作倒閉（−100%）</option></select></label>
+      <label>下市的股票<select id="pDl"><option value="0" selected>月底價出場（多為合併）</option><option value="-100">壓力測試：當倒閉 −100%</option></select></label>
       <label>沒分配到的資金<select id="pCash"><option value="0" selected>留現金</option><option value="1">放 0050</option></select></label>
     </div>
     <p class="small" style="margin:8px 0 0">每個月底依「挑股依據」從股票池選出前幾名、平均分配資金（超過上限的部分留現金），到下次調整日再重選。已扣手續費 0.1425%（買賣各一次）和證交稅 0.3%。</p>
@@ -284,13 +284,17 @@ let INFO={},favs=ls.get('favs',['2330','2317','2454','3702']),cur=null,charts=[]
 let QUOTA=false,LASTERR='';
 const QMSG=()=>ls.get('tk','')?'FinMind 額度用完了（你的 token 每小時 600 次，每日自動掃描也共用這組額度），請約一小時後再試。':'FinMind 免費額度用完了（沒填 token 時，每個網路每小時約 300 次）。';
 function quotaHit(){QUOTA=true;$('quota').hidden=false;if(ls.get('tk',''))$('quotaTxt').textContent='你已經填了 token（每小時 600 次），但這一小時的額度用完了；每日自動掃描和回補也共用這組額度。請約一小時後再試。'}
-// 同一個請求 10 分鐘內只送一次（不同功能抓同一檔股票時共用），省 FinMind 額度
+// 同一個請求 10 分鐘內只送一次（不同功能抓同一檔股票時共用），省 FinMind 額度。
+// 只差在起始日：已經有「起始日更早」的同一請求，就從裡面取需要的日期，不重抓（新聞除外：新聞的 start_date 只代表那一天）。
 const GETC=new Map();
 function get(dataset,params){
-  const key=dataset+JSON.stringify(params),hit=GETC.get(key);
-  if(hit&&Date.now()-hit.at<600e3)return hit.p;
+  const key=dataset+JSON.stringify(params),hit=GETC.get(key),now=Date.now();
+  if(hit&&now-hit.at<600e3)return hit.p;
+  const sd=params.start_date,rest=JSON.stringify({...params,start_date:0});
+  if(sd&&!params.end_date&&dataset!=='TaiwanStockNews')for(const v of GETC.values())
+    if(v.ds===dataset&&v.rest===rest&&v.sd<=sd&&now-v.at<600e3)return v.p.then(rows=>rows.filter(r=>!r.date||r.date>=sd));
   const p=get0(dataset,params).then(rows=>dataset==='TaiwanStockPrice'?rows.filter(r=>[r.open,r.max,r.min,r.close].every(x=>x!=null&&+x>0)):rows);  // 去掉沒有成交或價格缺漏的日子，避免圖表壞掉
-  p.catch(()=>GETC.delete(key));GETC.set(key,{at:Date.now(),p});return p;
+  p.catch(()=>GETC.delete(key));GETC.set(key,{at:now,p,ds:dataset,rest,sd});return p;
 }
 async function get0(dataset,params){
   const u=new URL(API);u.searchParams.set('dataset',dataset);
@@ -497,7 +501,7 @@ function renderBT(){
   if(CANDLE){const mk=[];cur.T.forEach(t=>{mk.push({time:d.t[t.ei],position:'belowBar',color:'#2f6fdb',shape:'arrowUp',text:'買'});if(!t.open)mk.push({time:d.t[t.xi],position:'aboveBar',color:'#f08a24',shape:'arrowDown',text:'賣'})});mk.sort((a,b)=>a.time<b.time?-1:1);CANDLE.setMarkers(mk)}
 }
 $('btsum').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r){btSel=r.dataset.k;renderBT()}});
-$('trades').addEventListener('click',e=>{const b=e.target.closest('.tr');if(!b||!C1)return;const d=LD,a=+b.dataset.e,x=+b.dataset.x;C1.timeScale().setVisibleRange({from:d.t[Math.max(0,a-30)],to:d.t[Math.min(d.t.length-1,x+15)]});$('c1').scrollIntoView({behavior:'smooth',block:'center'})});
+$('trades').addEventListener('click',e=>{const b=e.target.closest('.tr');if(!b||!C1)return;const d=LD,a=+b.dataset.e,x=+b.dataset.x;try{C1.timeScale().setVisibleRange({from:d.t[Math.max(0,a-30)],to:d.t[Math.min(d.t.length-1,x+15)]})}catch(e){}$('c1').scrollIntoView({behavior:'smooth',block:'center'})});
 
 // ---------- 指標教室 ----------
 const LESSONS=[
@@ -539,12 +543,12 @@ function drawCharts(d){
     ['bias','乖離率 BIAS (20)','股價離月線多遠（%）',c=>{c.addHistogramSeries({}).setData(bars(d.BI,y=>y>=0?UP:DN))}],
     ['obv','OBV 能量潮','上升代表資金流入、下降代表流出',c=>{c.addLineSeries(lo('#0b5d63')).setData(line(d.OBV))}],
     ['inst','三大法人買賣超','每日合計（張）',c=>{c.addHistogramSeries({}).setData(d.instNet.map(x=>({...x,color:x.value>=0?UP:DN})))}]
-  ];
+  ].filter(x=>x[0]!=='inst'||d.instNet.length);  // 新上市或額度用完時沒有法人資料：不畫這張（空圖表設定範圍會出錯）
   const BC={vol:'#f08a24',kd:'#2f6fdb',macd:'#8e44ad',rsi:'#e0312b',bias:'#13a05a',obv:'#0b5d63',inst:'#c2185b'};
-  $('subs').innerHTML=SUBS.map(([k,a,b])=>`<div class="st"><b class="bd" style="background:${BC[k]}">${a}</b><span>${b}</span></div><div class="sub" id="s_${k}"></div>`).join('');
-  SUBS.forEach(([k,,,fn])=>{const ch=LightweightCharts.createChart($('s_'+k),{...base,timeScale:{...base.timeScale,visible:k==='inst'}});fn(ch);charts.push(ch)});
+  $('subs').innerHTML=SUBS.map(([k,a,b])=>`<div class="st"><b class="bd" style="background:${BC[k]}">${a}</b><span>${b}</span></div><div class="sub" id="s_${k}"></div>`).join('')+(d.instNet.length?'':'<p class="small">三大法人買賣超：暫無資料（新上市股票，或這小時 FinMind 額度用完）</p>');
+  SUBS.forEach(([k,,,fn])=>{const ch=LightweightCharts.createChart($('s_'+k),{...base,timeScale:{...base.timeScale,visible:k===SUBS[SUBS.length-1][0]}});fn(ch);charts.push(ch)});
   const show=d.t[Math.max(0,d.t.length-120)];
-  charts.forEach(ch=>ch.timeScale().setVisibleRange({from:show,to:d.t[d.t.length-1]}));
+  charts.forEach(ch=>{try{ch.timeScale().setVisibleRange({from:show,to:d.t[d.t.length-1]})}catch(e){}});
   let lock=false;const sy=charts.slice();
   sy.forEach(a=>a.timeScale().subscribeVisibleTimeRangeChange(r=>{if(lock||!r)return;lock=true;sy.forEach(b=>{if(b!==a)try{b.timeScale().setVisibleRange(r)}catch(e){}});lock=false}));
   // 月營收（獨立時間軸）
@@ -844,12 +848,13 @@ async function renderRisk(H,Q,mv){
 // ---------- 組合回測 ----------
 let PD=null,portCh=null;
 const PFACT=[['m6','近 6 個月漲最多（動能）'],['m3','近 3 個月漲最多'],['m12','近 12 個月漲最多'],['vol','波動最小（低波動）'],['rev','月營收年增最高'],['tv','成交值最大（大型股）']];
-let PERR='';
+let PERR='',PST=null;
 async function getPort(){if(PD)return PD;let r;
   try{r=await fetch('data/port.json?_='+Date.now())}catch(e){PERR='網路連不上，讀不到歷史資料，請稍後再試。';return null}
   if(r.status===404){PERR='歷史資料還沒產生：要等每日掃描（交易日 18:10）跑完一次才會出現。';return null}
   if(!r.ok){PERR=`讀取歷史資料失敗（HTTP ${r.status}），請稍後再試。`;return null}
   try{PD=await r.json()}catch(e){PERR='歷史資料檔內容損壞（可能更新到一半），請等下一次每日掃描或通知維護者。';return null}
+  try{const s=await fetch('data/hist_status.json?_='+Date.now());PST=s.ok?await s.json():null}catch(e){PST=null}
   return PD}
 function portOpts(){return{pool:+$('pPool').value,f:$('pF').value,n:+$('pN').value,reb:+$('pReb').value,cap:+$('pCap').value/100,from:$('pFrom').value,core:+$('pCore').value/100,cash50:$('pCash').value==='1',dl:+$('pDl').value/100}}
 const {pickAt,runPort,judge,yearTag}=PORT;  // 計算在 port.js（有自動測試）
@@ -865,7 +870,8 @@ async function renderPort(){
     const ys=[...new Set(D.months.map(d=>d.slice(0,4)))];$('pFrom').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');$('pFrom').value=ys[Math.min(1,ys.length-1)];
     ['pPool','pF','pN','pReb','pCap','pFrom','pCore','pCash','pDl'].forEach(k=>$(k).addEventListener('change',renderPort));
   }
-  $('portInfo').innerHTML=(stale?`<span class="warnbox" style="display:block">⚠️ 歷史資料過舊：最新只到 ${esc(D.months[D.months.length-1])}，正常應該已經有 ${exp.getFullYear()}-${String(exp.getMonth()+1).padStart(2,'0')} 月底的資料，可能是排程沒有成功執行。</span>`:'')+esc(`資料：${D.months[0]} 到 ${D.months[D.months.length-1]} 每月月底，共 ${D.months.length} 個月・只含上市股票（不含上櫃）・${D.exec==='next_open'?'月底出訊號、隔一個交易日開盤價成交'+(D.exec_fallback?`（有 ${D.exec_fallback} 個月抓不到隔天行情，用月底收盤）`:''):'月底收盤價成交（資料還沒更新成隔天開盤）'}・股票池用每個月最後一個交易日「當天」的成交值排名・更新於 ${D.generated}${(D.gaps||[]).length?`・缺 ${D.gaps.length} 段月份（${D.gaps.map(g=>g[0]+'→'+g[1]).join('、')}），那段報酬算到前一個月`:''}`);
+  const er=PST&&PST.errors&&PST.errors.length?PST:(D.errors&&D.errors.length?{at:D.generated,errors:D.errors,port_updated:true}:null);
+  $('portInfo').innerHTML=(er?`<span class="warnbox" style="display:block">⚠️ 最近一次更新歷史資料（${esc(er.at)}）有問題：${er.errors.map(esc).join('；')}。${er.port_updated?'下面的結果可能不完整。':`下面仍是上一版（${esc(D.generated)}）的結果，沒有被這次的錯誤資料覆蓋。`}</span>`:'')+(stale?`<span class="warnbox" style="display:block">⚠️ 歷史資料過舊：最新只到 ${esc(D.months[D.months.length-1])}，正常應該已經有 ${exp.getFullYear()}-${String(exp.getMonth()+1).padStart(2,'0')} 月底的資料，可能是排程沒有成功執行。</span>`:'')+esc(`資料：${D.months[0]} 到 ${D.months[D.months.length-1]} 每月月底，共 ${D.months.length} 個月・只含上市股票（不含上櫃）・${D.exec==='next_open'?'月底出訊號、隔一個交易日開盤價成交'+(D.exec_fallback?`（有 ${D.exec_fallback} 個月抓不到隔天行情，用月底收盤）`:''):'月底收盤價成交（資料還沒更新成隔天開盤）'}・股票池用每個月最後一個交易日「當天」的成交值排名・更新於 ${D.generated}${(D.gaps||[]).length?`・缺 ${D.gaps.length} 段月份（${D.gaps.map(g=>g[0]+'→'+g[1]).join('、')}），那段報酬算到前一個月`:''}`);
   const o=portOpts(),R=runPort(D,o);
   if(!R){$('portRes').innerHTML='<p class="small">這個起始年份之後的資料不夠，請選早一點的年份或少買幾檔。</p>';return}
   const t=(a,b)=>`<div><span class="small">${a}</span><b>${b}</b></div>`,p1=x=>(x>0?'+':'')+x.toFixed(1)+'%';
