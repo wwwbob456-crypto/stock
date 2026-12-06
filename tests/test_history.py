@@ -41,6 +41,13 @@ class BuildTest(unittest.TestCase):
         out = history.build(snaps(months), [], rev)
         self.assertAlmostEqual(out["rows"][1][0][7], 50.0)  # 2 月底只看 1 月營收，不看 2 月
 
+    def test_momentum_uses_dates_across_gap(self):
+        # 缺 2024-03：2024-05 的近 3 月要從 2024-02 算起（日期），不是往回數 3 筆（會跑到 2024-01）
+        months = {"2024-01": {"1101": 80}, "2024-02": {"1101": 100}, "2024-04": {"1101": 110}, "2024-05": {"1101": 120}}
+        out = history.build(snaps(months), [], {})
+        self.assertAlmostEqual(out["rows"][3][0][3], 20.0)
+        self.assertIsNone(out["rows"][3][0][6])  # 窗口缺月就不算月波動
+
     def test_gap_is_tolerated(self):
         s = snaps({"2024-01": {"1101": 10}, "2024-03": {"1101": 12}, "2024-04": {"1101": 12}})
         out = history.build(s, [], {})
