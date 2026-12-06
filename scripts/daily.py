@@ -446,7 +446,7 @@ def main():
     scan.sort(key=lambda a: (len(a["signals"]) > 0, a["ratio"]), reverse=True)
     if not results and prev:
         # 一檔都沒掃到：保留上一份報告的內容，標明是舊資料
-        old["generated"] = datetime.now(TW).strftime("%Y-%m-%d %H:%M")
+        old["stale_at"] = datetime.now(TW).strftime("%Y-%m-%d %H:%M")  # generated 保留原本的產生時間
         old["partial"], old["stale"], old["errors"] = True, True, errors + ["這次沒有掃到任何股票，內容是上一次的報告"]
         json.dump(old, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print("沒有掃到股票，保留舊報告")
