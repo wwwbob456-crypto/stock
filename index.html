@@ -730,7 +730,7 @@ const holds=()=>ls.get('holds',[]);
 const QC={};
 async function quick(id){
   if(QC[id])return QC[id];
-  QC[id]=(async()=>{const [raw,dv]=await Promise.all([get('TaiwanStockPrice',{data_id:id,start_date:ago(200)}),ADJ?get('TaiwanStockDividendResult',{data_id:id,start_date:ago(200)}).catch(()=>[]):[]]);const px=adjust(raw,dv,(await getSplits()).filter(x=>x.stock_id===id));const c=px.map(r=>+r.close),n=c.length-1;if(n<61)return null;
+  QC[id]=(async()=>{const [raw,dv]=await Promise.all([get('TaiwanStockPrice',{data_id:id,start_date:ago(320)}),ADJ?get('TaiwanStockDividendResult',{data_id:id,start_date:ago(320)}).catch(()=>[]):[]]);const px=adjust(raw,dv,(await getSplits()).filter(x=>x.stock_id===id));const c=px.map(r=>+r.close),n=c.length-1;if(n<61)return null;
     const CORE=SCORE.scoreCore({c,h:px.map(r=>+r.max),l:px.map(r=>+r.min),v:px.map(r=>r.Trading_Volume/1000)});
     return{close:c[n],chg:c[n]-c[n-1],pct:(c[n]/c[n-1]-1)*100,date:px[n].date,verdict:CORE.verdict,m20:CORE.vals.m20,m60:CORE.vals.m60,t:px.map(r=>r.date),cs:c}})().catch(()=>null);
   return QC[id];
@@ -758,21 +758,23 @@ function finHTML(id,fs,bs){
   const A=finQ(fs||[],bs||[]);if(!A.length)return '<p class="small">抓不到財報資料（可能是 FinMind 額度用完，或這檔沒有季報）。</p>';
   const by={};A.forEach(x=>by[x.d]=x);const ly=x=>by[(+x.d.slice(0,4)-1)+x.d.slice(4)];
   const L=A.slice(-8).reverse(),n=A[A.length-1],p=ly(n);
-  const s4=A.slice(-4),p4=A.slice(-8,-4),sum=a=>a.reduce((t,x)=>t+(x.eps??0),0);
-  const e4=s4.length===4&&s4.every(x=>x.eps!=null)?sum(s4):null,e4p=p4.length===4&&p4.every(x=>x.eps!=null)?sum(p4):null;
+  // 近 4 季合計：必須是連續 4 季、每季都有 EPS 才加；前 4 季也要和近 4 季接得上
+  const qi=x=>+x.d.slice(0,4)*4+Math.ceil(+x.d.slice(5,7)/3),consec=a=>a.length===4&&a.every((x,k)=>x.eps!=null&&(k===0||qi(x)===qi(a[k-1])+1));
+  const s4=A.slice(-4),p4=A.slice(-8,-4),sum=a=>a.reduce((t,x)=>t+x.eps,0);
+  const e4=consec(s4)?sum(s4):null,e4p=e4!=null&&consec(p4)&&qi(s4[0])===qi(p4[3])+1?sum(p4):null;
   let up=0;for(let i=A.length-1;i>=0;i--){const y=ly(A[i]);if(y&&A[i].eps!=null&&y.eps!=null&&A[i].eps>y.eps)up++;else break}
   const f1=(x,u='%')=>x==null?'—':x.toFixed(1)+u,yo=(a,b)=>a==null||b==null||b<=0?'—':pc((a/b-1)*100);
-  const line=[e4!=null&&`近 4 季 EPS 合計 <b>${e4.toFixed(2)}</b> 元${e4p!=null?`（前 4 季 ${e4p.toFixed(2)} 元，${e4p>0?pc((e4/e4p-1)*100):'—'}）`:''}`,
+  const line=[e4==null&&A.length>=4&&'最近 4 季的財報不連續或有缺，不計算近 4 季 EPS 合計',e4!=null&&`近 4 季 EPS 合計 <b>${e4.toFixed(2)}</b> 元${e4p!=null?`（前 4 季 ${e4p.toFixed(2)} 元，${e4p>0?pc((e4/e4p-1)*100):'—'}）`:''}`,
     n.gm!=null&&`最新一季（${n.q}）毛利率 <b>${n.gm.toFixed(1)}%</b>${p?.gm!=null?`（去年同季 ${p.gm.toFixed(1)}%）`:''}`,
     n.roe!=null&&`ROE（年化）<b>${n.roe.toFixed(1)}%</b>${p?.roe!=null?`（去年同季 ${p.roe.toFixed(1)}%）`:''}`,
     up>=2&&`EPS 已連續 ${up} 季比去年同季成長`].filter(Boolean).join('；');
   return `<p>${line}。</p><div class="scroll"><table><tr><th>季別</th><th>EPS（元）</th><th>EPS 年增</th><th>營收（億）</th><th>毛利率</th><th>營業利益率</th><th>ROE（年化）</th></tr>${L.map(x=>{const y=ly(x);return `<tr><td>${x.q}</td><td>${x.eps==null?'—':x.eps.toFixed(2)}</td><td>${yo(x.eps,y?.eps)}</td><td>${x.rev==null?'—':(x.rev/1e8).toLocaleString(undefined,{maximumFractionDigits:0})}</td><td>${f1(x.gm)}</td><td>${f1(x.om)}</td><td>${f1(x.roe)}</td></tr>`}).join('')}</table></div>
-  <p class="small">每一列都是「單季」數字。季報在季底後約 45 天才公布（第 4 季要到隔年 3 月底），不是即時資料。ROE 用單季歸屬母公司淨利 ×4 ÷ 平均股東權益估算。金融股沒有毛利率。這一段只供參考，沒有算進上面的綜合判讀分數。</p>`;
+  <p class="small">每一列都是「單季」數字。季報在季底後約 45 天才公布（第 4 季要到隔年 3 月底），不是即時資料。ROE 用單季歸屬母公司淨利 ×4 ÷ 平均股東權益估算。「近 4 季 EPS 合計」是把各季 EPS 直接相加；如果這段期間有無償配股（股數變多），各季 EPS 的股數基準不同，合計和年增率只是近似值。金融股沒有毛利率。這一段只供參考，沒有算進上面的綜合判讀分數。</p>`;
 }
 
 async function renderHold(){
   const H=holds();
-  if(!H.length){$('holdT').innerHTML='';$('holdSum').innerHTML='<p class="small">還沒有持股紀錄，用上面的表單新增。</p>';return}
+  if(!H.length){$('holdT').innerHTML='';$('holdRisk').innerHTML='';$('holdSum').innerHTML='<p class="small">還沒有持股紀錄，用上面的表單新增。</p>';return}
   $('holdSum').innerHTML='<p class="small">計算中…</p>';
   const Q=await Promise.all(H.map(h=>quick(h.id)));
   let cost=0,mv=0;
@@ -809,7 +811,7 @@ async function renderRisk(H,Q,mv){
   // 用目前權重回推近 200 個交易日：年化波動、最大回落、對大盤的 Beta
   const tx=await getTX(),txc={};tx.forEach(r=>txc[r.date]=+r.close);
   const maps=it.map(x=>{const m={};x.q.t.forEach((d,i)=>m[d]=x.q.cs[i]);return m});
-  const ds=it[0].q.t.filter(d=>maps.every(m=>m[d]!=null)&&txc[d]!=null);
+  const ds=it[0].q.t.filter(d=>maps.every(m=>m[d]!=null)&&txc[d]!=null).slice(-201);  // 最多 200 個交易日的報酬
   let vol=null,mdd=null,beta=null;
   if(ds.length>40){const pr=[],xr=[];for(let k=1;k<ds.length;k++){let r=0;it.forEach((x,j)=>r+=x.ws*(maps[j][ds[k]]/maps[j][ds[k-1]]-1));pr.push(r);xr.push(txc[ds[k]]/txc[ds[k-1]]-1)}
     const mu=a=>a.reduce((s,x)=>s+x,0)/a.length,mp=mu(pr),mx=mu(xr);
@@ -823,10 +825,10 @@ async function renderRisk(H,Q,mv){
     beta!=null&&beta>1.3&&`組合的 Beta 是 ${beta.toFixed(2)}，大盤跌 10% 時，這個組合歷史上大約會跌 ${(beta*10).toFixed(0)}%`,
     it.some(x=>x.maxQty!=null&&x.h.qty>x.maxQty*1.05)&&`有持股超過「每一檔停損最多虧 ${rk*100}%」的建議張數（見下表）`].filter(Boolean);
   const t=(a,b)=>`<div><span class="small">${a}</span><b>${b}</b></div>`;
-  box.innerHTML=`<div class="stats">${cap?t('股票占總資金',p1(mv/cap*100)):''}${t('最大單一持股',p1(top.w*100))}${t('最大產業',topInd?esc(topInd[0])+' '+p1(topInd[1]*100):'—')}${t('全部停損會虧',f0(slLoss)+'（'+p1(slLoss/base*100)+'）')}${t('年化波動',vol==null?'—':p1(vol))}${t('近 200 天最大回落',mdd==null?'—':p1(mdd))}${t('Beta（對大盤）',beta==null?'—':beta.toFixed(2))}</div>
+  box.innerHTML=`<div class="stats">${cap?t('股票占總資金',p1(mv/cap*100)):''}${t('最大單一持股',p1(top.w*100))}${t('最大產業',topInd?esc(topInd[0])+' '+p1(topInd[1]*100):'—')}${t('全部停損會虧',f0(slLoss)+'（'+p1(slLoss/base*100)+'）')}${t('年化波動',vol==null?'—':p1(vol))}${t(`近 ${Math.max(0,ds.length-1)} 個交易日最大回落`,mdd==null?'—':p1(mdd))}${t('Beta（對大盤）',beta==null?'—':beta.toFixed(2))}</div>
   ${warn.length?`<div class="warnbox" style="margin-top:8px"><b>要注意：</b><ul style="margin:4px 0 0;padding-left:20px">${warn.map(w=>`<li>${w}</li>`).join('')}</ul></div>`:'<p class="up"><b>✅ 沒有超過常見的風控上限。</b></p>'}
   <div class="scroll"><table style="margin-top:10px"><tr><th>股票</th><th>占比</th><th>離停損</th><th>跌到停損會虧</th><th>建議最多張數</th><th>狀態</th></tr>${it.map(x=>`<tr><td>${esc(x.h.id)} ${esc(INFO[x.h.id]?.name||'')}</td><td>${p1(x.w*100)}</td><td>${+x.h.sl?p1((x.q.close-x.h.sl)/x.q.close*100):'—'}</td><td>${x.loss==null?'—':f0(x.loss)+'<br><span class="small">'+p1(x.loss/base*100)+'</span>'}</td><td>${x.maxQty==null?'—':x.maxQty.toFixed(x.maxQty<10?2:0)}</td><td>${x.loss==null?'<span class="dn">沒設停損</span>':x.q.close<=x.h.sl?'<span class="dn">已跌破停損</span>':x.h.qty>x.maxQty*1.05?'<span class="dn">部位太大</span>':'在範圍內'}</td></tr>`).join('')}</table></div>
-  <p class="small">「建議最多張數」＝總資金 × ${rk*100}% ÷（現價 − 停損價）÷ 1000，意思是就算跌到停損，這一檔最多只虧總資金的 ${rk*100}%。單檔不超過 25%、全部停損合計不超過 6%，是常見的風控經驗法則，不是保證。波動、回落和 Beta 是用「現在的持股比例」回推近 200 個交易日算的，${cap?'':'沒填總資金時，占比都以股票部位計算；'}未計入現金。</p>`;
+  <p class="small">「建議最多張數」＝總資金 × ${rk*100}% ÷（現價 − 停損價）÷ 1000，意思是就算跌到停損，這一檔最多只虧總資金的 ${rk*100}%。單檔不超過 25%、全部停損合計不超過 6%，是常見的風控經驗法則，不是保證。波動、回落和 Beta 是用「現在的持股比例」回推近 ${Math.max(0,ds.length-1)} 個交易日算的（最多 200 個；持股上市不久或資料不足時會比較短），${cap?'':'沒填總資金時，占比都以股票部位計算；'}未計入現金。</p>`;
 }
 
 // ---------- 組合回測 ----------
