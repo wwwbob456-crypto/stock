@@ -41,9 +41,12 @@ class BuildTest(unittest.TestCase):
         out = history.build(snaps(months), [], rev)
         self.assertAlmostEqual(out["rows"][1][0][7], 50.0)  # 2 月底只看 1 月營收，不看 2 月
 
-    def test_gap_keeps_last_chain(self):
-        s = snaps({"2024-01": {"1101": 1}, "2024-03": {"1101": 1}, "2024-04": {"1101": 1}})
-        self.assertEqual(len(history.build(s, [], {})["months"]), 2)
+    def test_gap_is_tolerated(self):
+        s = snaps({"2024-01": {"1101": 10}, "2024-03": {"1101": 12}, "2024-04": {"1101": 12}})
+        out = history.build(s, [], {})
+        self.assertEqual(len(out["months"]), 3)  # 缺 2 月也不丟掉 1 月
+        self.assertEqual(out["gaps"], [["2024-01", "2024-03"]])
+        self.assertAlmostEqual(out["rows"][0][0][2], 20.0)  # 1 月底到 3 月底的報酬
 
     def test_etf_not_in_pool_but_benchmark(self):
         s = snaps({"2024-01": {"0050": 100, "1101": 10}, "2024-02": {"0050": 110, "1101": 10}})
