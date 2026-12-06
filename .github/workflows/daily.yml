@@ -51,7 +51,8 @@ jobs:
           git config user.email "daily-bot@users.noreply.github.com"
           git add data/
           git diff --cached --quiet && exit 0
-          git commit -m "每日報告 $(date -u +%F)"
+          if [ "${{ inputs.only_history }}" = "true" ]; then MSG="組合回測資料回補"; else MSG="每日報告"; fi
+          git commit -m "$MSG $(TZ=Asia/Taipei date +%F)"
           for i in 1 2 3; do
             git pull --rebase origin main && git push && exit 0
             sleep 5
