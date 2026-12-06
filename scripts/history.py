@@ -6,7 +6,9 @@
 - 報酬用收盤價加回除權息（證交所 TWT49U）與股票分割（FinMind TaiwanStockSplitPrice）。
 - 月營收（FinMind，逐檔查、存快取）：月底只用「上個月」的營收，因為上個月營收在本月 10 日前已公布，不會偷看未來。
 成交：月底收盤後產生訊號，在「下一個交易日的開盤價」買賣（沒有開盤價就用那天收盤價）。
-下市：之後的月底再也找不到的股票，標記 dl=1，報酬由網頁決定（預設 −100% 保守情境）；暫停交易後又恢復的，報酬算到恢復那天。
+下市：之後的月底再也找不到的股票，標記 dl=1，報酬由網頁決定（預設以最後一個月底價出場，因為多半是合併或收購；−100% 是壓力測試選項）；暫停交易後又恢復的，報酬算到恢復那天。
+股票分割存在 data/hist_split.json（只增不減）；查不到又沒有快取時不更新 port.json，避免 0050 一拆四這類事件沒還原。
+每次執行的結果（成功或哪裡失敗）寫在 data/hist_status.json，網頁會顯示。
 限制：只含上市股票（不含上櫃）；減資沒有還原（單月報酬異常的略過）。
 """
 import json, os, re, sys, time
@@ -38,9 +40,56 @@ def load(path, default):
 def save(path, obj):
     """先寫暫存檔再改名：中途被中斷也不會留下寫一半的 JSON。"""
     tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
-    os.replace(tmp, path)
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def clean_tmp():
+    """上次被強制中斷（例如 Actions 逾時）可能留下 .tmp，開始前清掉。"""
+    for f in os.listdir(D()):
+        if f.endswith(".tmp"):
+            os.remove(D(f))
+
+
+class SplitMissing(Exception):
+    """股票分割資料查不到，也沒有快取。"""
+
+
+def split_events(now):
+    """股票分割事件：查到就和快取合併（只增不減）；查不到就沿用快取，連快取都沒有才失敗。"""
+    cache = load(D("hist_split.json"), None)
+    try:
+        rows = daily.get("TaiwanStockSplitPrice", start_date=f"{START[0]}-01-01")
+    except Exception as e:  # 額度用完（Quota）或其他錯誤
+        rows, err = None, e
+    if not rows:  # 2010 年以後一定有分割事件，回傳空的就是沒查到
+        if cache and cache.get("events"):
+            print("⚠️ 這次查不到股票分割，沿用", cache.get("at"), "的快取", len(cache["events"]), "筆")
+            return cache["events"], cache.get("at")
+        raise SplitMissing(f"查不到股票分割資料（{err if rows is None else '回傳空的'}），也沒有快取")
+    merged = {(e[0], e[1]): e for e in (cache or {}).get("events", [])}
+    for r in rows:
+        if r.get("before_price") and r.get("after_price") and r["after_price"] != r["before_price"]:
+            merged[(r["date"], r["stock_id"])] = [r["date"], r["stock_id"], float(r["before_price"]), float(r["after_price"])]
+    ev = [merged[k] for k in sorted(merged)]
+    at = now.strftime("%Y-%m-%d")
+    save(D("hist_split.json"), {"at": at, "events": ev})
+    return ev, at
+
+
+def sanity(out):
+    """明顯的資料錯誤：0050 單月報酬低於 −30%（2008 年金融海嘯最差的一個月也沒這麼慘），
+    幾乎一定是分割或減資沒還原。回傳問題清單。"""
+    bad = []
+    for d, r in zip(out["months"], out["b50"]):
+        if r is not None and r < -30:
+            bad.append(f"0050 在 {d} 之後一個月報酬 {r}%，資料可能少了股票分割")
+    return bad
 
 
 def twse(url):
@@ -134,13 +183,16 @@ def next_day(date_str):
     raise FetchError(f"{date_str} 之後 12 天都沒有行情")
 
 
-def revenue_todo(seen, rev, now, budget):
+def revenue_todo(seen, rev, now, budget, listed=None):
     """這次要抓月營收的股票（最多 budget 檔）。
-    優先：沒有資料 → 舊快取（只有 2018 年以後、缺 from）→ 還沒有上個月營收、3 天內沒查過的。
-    最新營收比目標月份舊 3 個月以上（約 90 天沒更新，多半是下市或合併）就不再重抓。"""
+    優先：舊快取（只有 2018 年以後、缺 from）→ 沒有資料 → 還沒有上個月營收、3 天內沒查過的
+    → 很久沒更新（最新營收比目標月份舊 4 個月以上，或第一次抓回空的）但還在上市的，每 30 天重試一次。
+    很久沒更新、而且最新月底快照裡已經沒有這檔股票（下市或合併）的，就不再抓。
+    listed：最新月底快照裡的股票代號；None 表示不知道，當作都還在上市。"""
     target = "%d-%02d" % prev_month(now.year, now.month)
     dead = "%d-%02d" % prev_month(now.year, now.month, 4)
     recent = (now - timedelta(days=3)).strftime("%Y-%m-%d")
+    month_ago = (now - timedelta(days=30)).strftime("%Y-%m-%d")
 
     def rank(s):
         c = rev.get(s)
@@ -149,8 +201,12 @@ def revenue_todo(seen, rev, now, budget):
         if c.get("from", "2018-01") > "2009-01":
             return 0
         last = max(c.get("m") or {"0000-00": 0})
-        if last >= target or last < dead or c.get("at", "") >= recent:
+        if last >= target or c.get("at", "") >= recent:
             return None
+        if last < dead:
+            if listed is not None and s not in listed:
+                return None
+            return 3 if c.get("at", "") < month_ago else None
         return 2
 
     pri = {s: rank(s) for s in seen}
@@ -333,6 +389,7 @@ def build(snaps, events, rev, today=None):
 
 def main():
     os.makedirs(D(), exist_ok=True)
+    clean_tmp()
     snaps = load(D("hist_snap.json"), {})
     now = datetime.now(daily.TW)
     last = prev_month(now.year, now.month)
@@ -380,12 +437,14 @@ def main():
             exr[str(y)] = e
     save(D("hist_exr.json"), exr)
     events = [e for v in exr.values() for e in v]
+    split_ok, split_at = True, None
     try:
-        for r in daily.get("TaiwanStockSplitPrice", start_date=f"{START[0]}-01-01"):
-            if r.get("before_price") and r.get("after_price") and r["after_price"] != r["before_price"]:
-                events.append([r["date"], r["stock_id"], float(r["before_price"]), float(r["after_price"])])
-    except daily.Quota:
-        print("FinMind 額度用完，這次沒有股票分割資料")
+        sp, split_at = split_events(now)
+        events += sp
+    except SplitMissing as e:
+        split_ok = False
+        errors.append(str(e))
+        print("⚠️", e)
 
     # 月營收：曾經進過股票池的股票，每次最多查 budget 檔
     rev = load(D("hist_rev.json"), {})
@@ -395,7 +454,8 @@ def main():
         top = sorted((s for s in p if not s.startswith("0")), key=lambda s: p[s][2], reverse=True)[:TOP]
         seen.update(top)
     today = now.strftime("%Y-%m-%d")
-    todo = revenue_todo(seen, rev, now, os.environ.get("REV_BUDGET") or 60)
+    listed = set(snaps[max(snaps)]["px"]) if snaps else None
+    todo = revenue_todo(seen, rev, now, os.environ.get("REV_BUDGET") or 60, listed)
     print("月營收這次要抓", len(todo), "檔")
     for s in todo:
         try:
@@ -408,8 +468,20 @@ def main():
     save(D("hist_rev.json"), rev)
     print("月營收已有", len(rev), "/", len(seen), "檔")
 
-    if len(snaps) >= 14:
+    wrote = False
+    if len(snaps) >= 14 and split_ok:
         out = build(snaps, events, rev)
+        out["split_at"] = split_at
+        bad = sanity(out)
+        if bad:
+            errors += bad
+            print("⚠️ 資料檢查沒過，不更新 port.json：", bad)
+            out = None
+    else:
+        out = None
+        if not split_ok:
+            print("⚠️ 沒有股票分割資料，不更新 port.json（沿用上一版）")
+    if out:
         out["errors"] = errors
         old = load(D("port.json"), {})
         same = {k: v for k, v in old.items() if k != "generated"} == {k: v for k, v in out.items() if k != "generated"}
@@ -417,9 +489,13 @@ def main():
             print("port.json 內容沒有變，不重寫（避免 git 歷史每天多一份）")
         else:
             save(D("port.json"), out)
+            wrote = True
             print("port.json：", out["months"][0], "到", out["months"][-1], len(out["months"]), "個月")
+    # 這次執行的結果，網頁「組合回測」分頁會顯示
+    save(D("hist_status.json"), {"at": now.strftime("%Y-%m-%d %H:%M"), "ok": not errors, "errors": errors,
+                                  "port_updated": wrote, "split_at": split_at})
     if errors:
-        raise SystemExit("證交所資料沒抓完：" + "；".join(errors) + "（已抓到的已存檔，下次排程會接著補）")
+        raise SystemExit("組合回測資料有問題：" + "；".join(errors) + "（已抓到的已存檔，下次排程會接著補）")
 
 
 if __name__ == "__main__":
