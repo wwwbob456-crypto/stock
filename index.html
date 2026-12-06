@@ -96,7 +96,7 @@ details{margin-top:24px;font-size:14px}
 .nav button{flex:none;min-height:40px;background:transparent;color:var(--ink);border:1px solid var(--rule);font-weight:500}
 .nav button.on{background:#0b5d63;color:#fff;border-color:#0b5d63}
 .warnbox{background:light-dark(#fff4e5,#2a2114);padding:8px 10px;border-radius:8px}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.pgrid label{display:flex;flex-direction:column;gap:4px;font-size:14px}.pgrid select{width:100%}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.pgrid label{display:flex;flex-direction:column;gap:4px;font-size:14px}.pgrid select,.pgrid input{width:100%;flex:none}
 @media(max-width:640px){.nav{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;gap:6px;padding:8px 10px}.nav button{min-width:0;padding:6px 2px;font-size:14px;white-space:nowrap}}
 .vh{font-size:clamp(24px,4vw,32px);margin:6px 0}
 .card,.wc{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px;margin-top:10px}
@@ -132,7 +132,7 @@ select{min-width:0;flex:1 1 200px}
 <nav class="nav" id="nav"><button data-v="stock" class="on">個股分析</button><button data-v="lab">策略實驗室</button><button data-v="hold">我的持股</button><button data-v="scan">選股掃描</button><button data-v="report">每日報告</button><button data-v="port">組合回測</button></nav>
 <main>
 <div id="mkt" class="mkt" hidden></div>
-<div id="quota" class="rule" hidden style="background:light-dark(#fff1f0,#2a1514)"><b>連不到 FinMind，多半是免費額度用完了</b><br><span class="small">沒填 token 時，同一個網路每小時約 300 次。到 finmindtrade.com 免費註冊，把 token 貼到下面設定就能提高額度；或等約一小時再試。</span><div class="bar" style="margin-top:8px"><button type="button" id="goTk">去貼 token</button></div></div>
+<div id="quota" class="rule" hidden style="background:light-dark(#fff1f0,#2a1514)"><b>連不到 FinMind，多半是免費額度用完了</b><br><span class="small" id="quotaTxt">沒填 token 時，同一個網路每小時約 300 次。到 finmindtrade.com 免費註冊，把 token 貼到下面設定就能提高額度；或等約一小時再試。</span><div class="bar" style="margin-top:8px"><button type="button" id="goTk">去貼 token</button></div></div>
 <div id="v-stock">
   <div id="msg">載入股票清單中…</div>
   <div id="out" hidden>
@@ -239,14 +239,14 @@ select{min-width:0;flex:1 1 200px}
   <p class="small" id="portInfo">讀取歷史資料中…</p>
   <div class="card">
     <div class="pgrid">
-      <label>股票池<select id="pPool"><option value="50">每月上市成交值前 50 名</option><option value="100" selected>每月上市成交值前 100 名</option><option value="150">每月上市成交值前 150 名</option><option value="200">每月上市成交值前 200 名</option></select></label>
+      <label>股票池<select id="pPool"><option value="50">每月底上市成交值前 50 名</option><option value="100" selected>每月底上市成交值前 100 名</option><option value="150">每月底上市成交值前 150 名</option><option value="200">每月底上市成交值前 200 名</option></select></label>
       <label>挑股依據<select id="pF"></select></label>
       <label>買幾檔<select id="pN"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label>
       <label>多久換一次<select id="pReb"><option value="1" selected>每月</option><option value="3">每季（3 個月）</option></select></label>
       <label>單檔上限<select id="pCap"><option value="100" selected>不限（平均分配）</option><option value="15">15%</option><option value="10">10%</option><option value="5">5%</option></select></label>
       <label>從哪一年開始<select id="pFrom"></select></label>
       <label>核心 0050<select id="pCore"><option value="0" selected>不放（全部照策略）</option><option value="50">0050 50%＋策略 50%</option><option value="70">0050 70%＋策略 30%</option></select></label>
-      <label>下市的股票<select id="pDl"><option value="-100" selected>當作 −100%（保守）</option><option value="0">當作 0%（用最後一個月底價出場）</option></select></label>
+      <label>下市的股票<select id="pDl"><option value="0" selected>以最後一個月底價出場（多半是合併、收購）</option><option value="-100">壓力測試：全部當作倒閉（−100%）</option></select></label>
       <label>沒分配到的資金<select id="pCash"><option value="0" selected>留現金</option><option value="1">放 0050</option></select></label>
     </div>
     <p class="small" style="margin:8px 0 0">每個月底依「挑股依據」從股票池選出前幾名、平均分配資金（超過上限的部分留現金），到下次調整日再重選。已扣手續費 0.1425%（買賣各一次）和證交稅 0.3%。</p>
@@ -259,7 +259,7 @@ select{min-width:0;flex:1 1 200px}
   <details class="card" style="margin-top:14px"><summary><b>這個回測怎麼避免「事後挑股」的偏差？有什麼限制？</b></summary>
     <p class="small">一般人回測時，常拿「現在的熱門股」去測過去，等於只挑了最後活下來、變大的公司，結果會被高估。這裡每個月的股票池都是用<b>那個月當時</b>的成交值排名決定，後來下市或變冷門的股票也都包含在內。</p>
     <p class="small">報酬有加回除權息與股票分割。月營收只用「上個月」的數字，因為上個月營收在本月 10 日前已經公布，不會偷看未來。</p>
-    <p class="small">成交時點：每個月底收盤後依當時資料選股，在<b>下一個交易日的開盤價</b>買賣（那天沒有開盤價就用收盤價）。下市：之後的月底再也找不到的股票，預設當作 −100%（保守情境，可改成 0%）；暫停交易後又恢復的，報酬算到恢復那天。限制：只含上市股票（不含上櫃）；減資沒有還原（報酬異常的那個月會略過）；0050 對照線和同股票池平均買都沒有扣手續費和稅（0050 只在一開始買一次，影響很小；同池平均每月調整，實際會比圖上差一些）。過去的結果不代表未來。</p>
+    <p class="small">成交時點：每個月底收盤後依當時資料選股，在<b>下一個交易日的開盤價</b>買賣（那天沒有開盤價就用收盤價）。下市：之後的月底再也找不到的股票。大部分是合併、換股或被收購（例如日月光、矽品、晶電、新光金），所以預設以最後一個月底價出場；真正倒閉的很少（例如勝華），可以用「壓力測試」選項把全部下市當作 −100% 看最壞情況。換代號的（例如敦泰 5280 → 3545）也會被當成下市。暫停交易後又恢復的，報酬算到恢復那天。股票池：用每個月最後一個交易日「當天」的成交值排名，不是整個月加總。費用：股票買賣各收手續費 0.1425%、賣出收證交稅 0.3%；0050 部分賣出時證交稅 0.1%。沒有計算滑價（實際成交價可能比開盤價差一點），也沒有模擬漲停買不到、跌停賣不掉的情況，所以實際結果通常會比回測差一些。限制：只含上市股票（不含上櫃）；減資沒有還原（報酬異常的那個月會略過）；0050 對照線和同股票池平均買都沒有扣手續費和稅（0050 只在一開始買一次，影響很小；同池平均每月調整，實際會比圖上差一些）。過去的結果不代表未來。</p>
   </details>
 </div>
 <div id="v-report" hidden>
@@ -270,6 +270,7 @@ select{min-width:0;flex:1 1 200px}
 </main>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script src="score.js"></script>
+<script src="port.js"></script>
 <script>
 {
 const API='https://api.finmindtrade.com/api/v4/data';
@@ -281,9 +282,17 @@ const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
 let INFO={},favs=ls.get('favs',['2330','2317','2454','3702']),cur=null,charts=[],tab='kd',last=null;
 
 let QUOTA=false,LASTERR='';
-const QMSG='FinMind 免費額度用完了（沒填 token 時，每個網路每小時約 300 次）。';
-function quotaHit(){QUOTA=true;$('quota').hidden=false}
-async function get(dataset,params){
+const QMSG=()=>ls.get('tk','')?'FinMind 額度用完了（你的 token 每小時 600 次，每日自動掃描也共用這組額度），請約一小時後再試。':'FinMind 免費額度用完了（沒填 token 時，每個網路每小時約 300 次）。';
+function quotaHit(){QUOTA=true;$('quota').hidden=false;if(ls.get('tk',''))$('quotaTxt').textContent='你已經填了 token（每小時 600 次），但這一小時的額度用完了；每日自動掃描和回補也共用這組額度。請約一小時後再試。'}
+// 同一個請求 10 分鐘內只送一次（不同功能抓同一檔股票時共用），省 FinMind 額度
+const GETC=new Map();
+function get(dataset,params){
+  const key=dataset+JSON.stringify(params),hit=GETC.get(key);
+  if(hit&&Date.now()-hit.at<600e3)return hit.p;
+  const p=get0(dataset,params).then(rows=>dataset==='TaiwanStockPrice'?rows.filter(r=>[r.open,r.max,r.min,r.close].every(x=>x!=null&&+x>0)):rows);  // 去掉沒有成交或價格缺漏的日子，避免圖表壞掉
+  p.catch(()=>GETC.delete(key));GETC.set(key,{at:Date.now(),p});return p;
+}
+async function get0(dataset,params){
   const u=new URL(API);u.searchParams.set('dataset',dataset);
   for(const k in params)u.searchParams.set(k,params[k]);
   const tk=ls.get('tk','');let r=null;
@@ -292,7 +301,7 @@ async function get(dataset,params){
   catch(e){
     if(!r){quotaHit();throw new Error('連不到 FinMind，最常見的原因是免費額度用完（也可能是網路不穩）')}}
   let j;try{j=await r.json()}catch(e){throw new Error('FinMind 回應異常（HTTP '+r.status+'）')}
-  if(r.status===402||j.status===402||/upper limit|limit/i.test(j.msg||'')){quotaHit();throw new Error(QMSG)}
+  if(r.status===402||j.status===402||/upper limit|limit/i.test(j.msg||'')){quotaHit();throw new Error(QMSG())}
   if(j.status!==200)throw new Error('FinMind：'+(j.msg||('HTTP '+r.status)));
   return j.data||[];
 }
@@ -834,76 +843,47 @@ async function renderRisk(H,Q,mv){
 
 // ---------- 組合回測 ----------
 let PD=null,portCh=null;
-const PF={m3:3,m6:4,m12:5,vol:6,rev:7};
 const PFACT=[['m6','近 6 個月漲最多（動能）'],['m3','近 3 個月漲最多'],['m12','近 12 個月漲最多'],['vol','波動最小（低波動）'],['rev','月營收年增最高'],['tv','成交值最大（大型股）']];
-async function getPort(){if(PD!==null)return PD;try{const r=await fetch('data/port.json?_='+Date.now());if(!r.ok)throw 0;PD=await r.json()}catch(e){PD=false}return PD}
+let PERR='';
+async function getPort(){if(PD)return PD;let r;
+  try{r=await fetch('data/port.json?_='+Date.now())}catch(e){PERR='網路連不上，讀不到歷史資料，請稍後再試。';return null}
+  if(r.status===404){PERR='歷史資料還沒產生：要等每日掃描（交易日 18:10）跑完一次才會出現。';return null}
+  if(!r.ok){PERR=`讀取歷史資料失敗（HTTP ${r.status}），請稍後再試。`;return null}
+  try{PD=await r.json()}catch(e){PERR='歷史資料檔內容損壞（可能更新到一半），請等下一次每日掃描或通知維護者。';return null}
+  return PD}
 function portOpts(){return{pool:+$('pPool').value,f:$('pF').value,n:+$('pN').value,reb:+$('pReb').value,cap:+$('pCap').value/100,from:$('pFrom').value,core:+$('pCore').value/100,cash50:$('pCash').value==='1',dl:+$('pDl').value/100}}
-function pickAt(D,i,o){const pool=D.rows[i].filter(r=>r[1]<=o.pool);let c;
-  if(o.f==='tv')c=pool.slice().sort((a,b)=>a[1]-b[1]);else{const k=PF[o.f];c=pool.filter(r=>r[k]!=null).sort((a,b)=>o.f==='vol'?a[k]-b[k]:b[k]-a[k])}
-  return c.slice(0,o.n)}
-function runPort(D,o){
-  const T=D.months.length,FEE=0.001425,TAX=0.003,ETAX=0.001,K='__0050';
-  let s=D.months.findIndex(d=>d.slice(0,4)>=o.from);if(s<0)return null;
-  while(s<T-1&&pickAt(D,s,o).length<o.n)s++;
-  if(s>=T-2)return null;
-  let eq=1,e50=1,eP=1,w={},cost=0,sold=0,nreb=0,keep=1,dlHit=0;const C=[{t:D.months[s],a:1,b:1,c:1}],yr={},M=[];
-  for(let i=s;i<T-1;i++){
-    // r[2]＝到下次成交（隔天開盤）的報酬；r[8]＝之後下市，報酬用選項（預設 −100%）
-    const b=(D.b50[i]??0)/100,fm={},gone={};D.rows[i].forEach(r=>{fm[r[0]]=r[2]!=null?r[2]/100:r[8]?o.dl:0;if(r[8])gone[r[0]]=1});fm[K]=b;let c=0;
-    if((i-s)%o.reb===0){
-      // 衛星（策略選股）占 1-core；沒分配到的錢（單檔上限、選不滿）留現金或放 0050
-      const pick=pickAt(D,i,o),sat=1-o.core,wt=pick.length?Math.min(1/pick.length,o.cap)*sat:0,tg={};pick.forEach(r=>tg[r[0]]=wt);
-      const k50=o.core+(o.cash50?sat-wt*pick.length:0);if(k50>1e-9)tg[K]=k50;
-      new Set([...Object.keys(w),...Object.keys(tg)]).forEach(k=>{const d=(tg[k]||0)-(w[k]||0);if(d>0)c+=d*FEE;else{c+=-d*(FEE+(k===K?ETAX:TAX));if(k!==K)sold+=-d}});
-      cost+=c;keep*=1-c;nreb++;w=tg}
-    for(const k in w)if(gone[k]&&w[k]>0)dlHit++;
-    let R=0;for(const k in w)R+=w[k]*(fm[k]||0);
-    for(const k in w)w[k]=w[k]*(1+(fm[k]||0))/(1+R);
-    const mA=(1-c)*(1+R);
-    const pr=D.rows[i].filter(r=>r[1]<=o.pool&&(r[2]!=null||r[8])),pR=pr.reduce((a,r)=>a+fm[r[0]],0)/Math.max(1,pr.length);
-    eq*=mA;e50*=1+b;eP*=1+pR;C.push({t:D.months[i+1],a:eq,b:e50,c:eP});M.push({t:D.months[i+1],a:mA-1,b,c:pR});
-    const y=D.months[i+1].slice(0,4);(yr[y]??=[1,1,1]);yr[y][0]*=mA;yr[y][1]*=1+b;yr[y][2]*=1+pR;
-  }
-  // 區間統計：start＝區間開始的月底日期，arr＝之後每個月的報酬
-  const per=(arr,start)=>{const g=k=>{let v=1,pk=1,mdd=0;arr.forEach(x=>{v*=1+x[k];pk=Math.max(pk,v);mdd=Math.min(mdd,v/pk-1)});const yrs=(new Date(arr[arr.length-1].t)-new Date(start))/31557600000;return{tot:(v-1)*100,cagr:(Math.pow(v,1/yrs)-1)*100,mdd:mdd*100}};
-    const ys={};arr.forEach(x=>{const y=x.t.slice(0,4);(ys[y]??=[1,1]);ys[y][0]*=1+x.a;ys[y][1]*=1+x.b});const yl=Object.values(ys);
-    return{A:g('a'),B:g('b'),P:g('c'),lost:yl.filter(v=>v[0]<v[1]).length,years:yl.length}};
-  const all=per(M,D.months[s]);
-  const ex=M.map(x=>x.a-x.b),mu=ex.reduce((a,x)=>a+x,0)/ex.length,sd=Math.sqrt(ex.reduce((a,x)=>a+(x-mu)**2,0)/(ex.length-1)),tstat=mu/(sd/Math.sqrt(ex.length));
-  const r3=M.length>36?per(M.slice(-36),M[M.length-37].t):null;if(r3){r3.from=M[M.length-37].t;r3.to=M[M.length-1].t}
-  const periods=[];const cut=M.findIndex(x=>x.t>='2019-01');
-  if(cut>0)periods.push(['~2018',per(M.slice(0,cut),D.months[s])]);
-  if(cut>=0)periods.push(['2019~',per(M.slice(cut),cut>0?M[cut-1].t:D.months[s])]);
-  return{C,s,dlHit,A:all.A,B:all.B,P:all.P,lost:all.lost,years:all.years,tstat,r3,periods,cost:cost*100,avgCost:cost/nreb*100,drag:(1-keep)*100,nreb,turn:sold/nreb*100,yr,months:M.length};
-}
+const {pickAt,runPort,judge,yearTag}=PORT;  // 計算在 port.js（有自動測試）
 async function renderPort(){
   const D=await getPort();
-  if(!D){$('portInfo').textContent='歷史資料還沒產生：第一次要等每日掃描（交易日 18:10）跑完，之後就會出現。';return}
+  if(!D){$('portInfo').textContent=PERR;return}
+  // 資料過舊：每月 5 日以後還沒有上個月底的資料
+  const nowD=new Date(),exp=new Date(nowD.getFullYear(),nowD.getMonth(),0),lastD=new Date(D.months[D.months.length-1]);
+  const stale=nowD.getDate()>5&&(exp-lastD)/86400000>20;
   if(!$('pF').options.length){
     const rc=D.rev_cover.slice(-24).reduce((a,x)=>a+x,0)/Math.min(24,D.rev_cover.length);
     $('pF').innerHTML=PFACT.map(([k,t])=>`<option value="${k}">${t}${k==='rev'&&rc<0.9?`（資料補齊中，目前約 ${Math.round(rc*100)}%）`:''}</option>`).join('');
     const ys=[...new Set(D.months.map(d=>d.slice(0,4)))];$('pFrom').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');$('pFrom').value=ys[Math.min(1,ys.length-1)];
     ['pPool','pF','pN','pReb','pCap','pFrom','pCore','pCash','pDl'].forEach(k=>$(k).addEventListener('change',renderPort));
   }
-  $('portInfo').textContent=`資料：${D.months[0]} 到 ${D.months[D.months.length-1]} 每月月底，共 ${D.months.length} 個月・只含上市股票（不含上櫃）・${D.exec==='next_open'?'月底出訊號、隔一個交易日開盤價成交'+(D.exec_fallback?`（有 ${D.exec_fallback} 個月抓不到隔天行情，用月底收盤）`:''):'月底收盤價成交（資料還沒更新成隔天開盤）'}・更新於 ${D.generated}${(D.gaps||[]).length?`・缺 ${D.gaps.length} 段月份（${D.gaps.map(g=>g[0]+'→'+g[1]).join('、')}），那段報酬算到前一個月`:''}`;
+  $('portInfo').innerHTML=(stale?`<span class="warnbox" style="display:block">⚠️ 歷史資料過舊：最新只到 ${esc(D.months[D.months.length-1])}，正常應該已經有 ${exp.getFullYear()}-${String(exp.getMonth()+1).padStart(2,'0')} 月底的資料，可能是排程沒有成功執行。</span>`:'')+esc(`資料：${D.months[0]} 到 ${D.months[D.months.length-1]} 每月月底，共 ${D.months.length} 個月・只含上市股票（不含上櫃）・${D.exec==='next_open'?'月底出訊號、隔一個交易日開盤價成交'+(D.exec_fallback?`（有 ${D.exec_fallback} 個月抓不到隔天行情，用月底收盤）`:''):'月底收盤價成交（資料還沒更新成隔天開盤）'}・股票池用每個月最後一個交易日「當天」的成交值排名・更新於 ${D.generated}${(D.gaps||[]).length?`・缺 ${D.gaps.length} 段月份（${D.gaps.map(g=>g[0]+'→'+g[1]).join('、')}），那段報酬算到前一個月`:''}`);
   const o=portOpts(),R=runPort(D,o);
   if(!R){$('portRes').innerHTML='<p class="small">這個起始年份之後的資料不夠，請選早一點的年份或少買幾檔。</p>';return}
   const t=(a,b)=>`<div><span class="small">${a}</span><b>${b}</b></div>`,p1=x=>(x>0?'+':'')+x.toFixed(1)+'%';
   const cov=o.f==='rev'?D.rev_cover.slice(R.s).reduce((a,x)=>a+x,0)/(D.rev_cover.length-R.s):1;
-  // 判定不只看年化：還要統計顯著（t≥2）、回落不比 0050 深超過 10 點、輸 0050 的年數不超過一半
-  const higher=R.A.cagr>R.B.cagr,sig=R.tstat>=2,mddOk=R.A.mdd>=R.B.mdd-10,yrsOk=R.lost<=R.years/2;
-  const why=[!sig&&`每月超額報酬在統計上不顯著（t=${R.tstat.toFixed(2)}，要 2 以上）`,!mddOk&&`最大回落比 0050 深 ${(R.B.mdd-R.A.mdd).toFixed(0)} 個百分點`,!yrsOk&&`${R.years} 年裡有 ${R.lost} 年輸 0050`].filter(Boolean);
-  const verdict=higher&&!why.length?`✅ 這組設定<b>穩定贏過買 0050 抱著</b>：年化多 ${(R.A.cagr-R.B.cagr).toFixed(1)} 個百分點，統計上顯著，回落也沒有深太多。`
-    :higher?`🟡 這組設定的年化報酬比 0050 高 ${(R.A.cagr-R.B.cagr).toFixed(1)} 個百分點，<b>但不能算贏</b>：${why.join('；')}。`
+  // 判定在 port.js 的 judge()：年化較高、t≥2、回落不比 0050 深超過 10 點、輸 0050 的完整年度不超過一半
+  const J=judge(R),yt=yearTag(D.months[D.months.length-1]);
+  const why=J.why.map(w=>w.k==='sig'?`每月超額報酬在統計上不顯著（t=${w.t.toFixed(2)}，要 2 以上）`:w.k==='mdd'?`最大回落比 0050 深 ${w.d.toFixed(0)} 個百分點`:`${w.years} 個完整年度裡有 ${w.lost} 年輸 0050`);
+  const verdict=J.level==='win'?`✅ 這組設定<b>穩定贏過買 0050 抱著</b>：年化多 ${J.diff.toFixed(1)} 個百分點，統計上顯著，回落也沒有深太多。`
+    :J.level==='mixed'?`🟡 這組設定的年化報酬比 0050 高 ${J.diff.toFixed(1)} 個百分點，<b>但不能算贏</b>：${why.join('；')}。`
     :`⚠️ 這組設定在這段期間<b>沒有贏過買 0050 抱著</b>，不如直接買 0050。`;
-  const lastM=D.months[D.months.length-1],pm=+lastM.slice(5,7),py=pm<12?lastM.slice(0,4):null,yt=y=>y===py?`${y}（截至 ${pm} 月）`:y;
-  const r3=R.r3?`近 3 年（${R.r3.from.slice(0,7)} 到 ${R.r3.to.slice(0,7)}）年化：策略 ${pc(R.r3.A.cagr)}，0050 ${pc(R.r3.B.cagr)}。`:'';
+  const r3=R.r3?`近 3 年（${R.r3.start.slice(0,7)} 到 ${R.r3.end.slice(0,7)}）年化：策略 ${pc(R.r3.A.cagr)}，0050 ${pc(R.r3.B.cagr)}。`:'';
+  const part=R.partial.map(p=>`${p.y} 年 ${p.from}–${p.to} 月${p.a<p.b?'（輸）':p.a>p.b?'（贏）':'（平）'}`).join('、');
   $('portRes').innerHTML=`<h3 style="--c:#f08a24">結果（${D.months[R.s].slice(0,7)} 起，${R.months} 個月）</h3>
   <div class="stats">${t('策略 累積',pc(R.A.tot))}${t('策略 年化',pc(R.A.cagr))}${t('策略 最大回落',R.A.mdd.toFixed(1)+'%')}${t('0050 累積*',pc(R.B.tot))}${t('0050 年化*',pc(R.B.cagr))}${t('0050 最大回落',R.B.mdd.toFixed(1)+'%')}${t('同池平均 累積*',pc(R.P.tot))}${t('同池平均 年化*',pc(R.P.cagr))}${t('同池平均 最大回落',R.P.mdd.toFixed(1)+'%')}</div><p class="small">策略已扣手續費和稅${o.core?`（含 ${o.core*100}% 的 0050 核心）`:''}；* 0050 和同池平均沒有扣。最大回落是用每月月底的數字算的，實際盤中會更深。</p>
-  <p class="${higher&&!why.length?'':'warnbox'}" style="padding:8px 10px;border-radius:8px">${verdict}</p>
-  <p class="small"><b>輸 0050 的年份：${R.lost} / ${R.years} 年</b>（${Object.entries(R.yr).filter(([y,v])=>v[0]<v[1]).map(([y])=>yt(y)).join('、')||'無'}）${py&&R.yr[py]?`；${py} 年還沒結束，以截至 ${pm} 月計算`:''}。${r3}每月超額報酬 t 值 ${R.tstat.toFixed(2)}（2 以上才算統計上顯著）。</p>
-  <div class="scroll"><table><tr><th>期間</th><th>策略 年化／回落</th><th>0050 年化／回落</th><th>同池平均 年化</th><th>輸 0050 年數</th></tr>${R.periods.map(([n,p])=>`<tr><td>${n.replace('~2018',D.months[R.s].slice(0,4)+'–2018').replace('2019~','2019–'+yt(lastM.slice(0,4)))}</td><td>${pc(p.A.cagr)}／${p.A.mdd.toFixed(0)}%</td><td>${pc(p.B.cagr)}／${p.B.mdd.toFixed(0)}%</td><td>${pc(p.P.cagr)}</td><td>${p.lost} / ${p.years}</td></tr>`).join('')}</table></div>
-  <p class="small">${R.dlHit?`持有期間碰到 ${R.dlHit} 次「之後下市」的股票，以 ${o.dl===0?'0%':'−100%'} 計算。`:''}每次調整平均賣掉 ${R.turn.toFixed(0)}% 的持股，每次換股的手續費和稅平均約為當時資產的 ${R.avgCost.toFixed(2)}%。${R.nreb} 次換股累積下來，最後的資產比「完全不用付成本」少了約 ${R.drag.toFixed(0)}%（不是本金被扣掉這麼多，而且上面的報酬已經扣好了）。${o.f==='rev'?`<b class="dn">${cov<0.9?'⚠️ 月營收歷史還在補（每天補 120 檔），':''}這段期間月營收資料只涵蓋股票池約 ${(cov*100).toFixed(0)}%</b>，沒有資料的股票不會被選到，${cov<0.9?'結果暫時不可信。':''}`:''}換參數、換年份多測幾次，結果穩定才可信。</p>`;
+  <p class="${J.level==='win'?'':'warnbox'}" style="padding:8px 10px;border-radius:8px">${verdict}</p>
+  <p class="small"><b>輸 0050 的完整年度：${R.lost} / ${R.years} 年</b>（${R.lostYears.join('、')||'無'}）${part?`；不完整的年度另外看：${part}，不算進年數`:''}。${r3}每月超額報酬 t 值 ${R.tstat.toFixed(2)}（2 以上才算統計上顯著）。<br>⚠️ 如果你是試了很多組設定、挑出表現最好的一組，那組的報酬通常會被高估（過度配適）；換一段期間，很可能就沒有這麼好。</p>
+  <div class="scroll"><table><tr><th>期間</th><th>策略 年化／回落</th><th>0050 年化／回落</th><th>同池平均 年化</th><th>輸 0050 年數</th></tr>${R.periods.map(([n,p])=>`<tr><td>${n.replace(/–(\d{4})$/,(m,y)=>'–'+yt(y))}</td><td>${pc(p.A.cagr)}／${p.A.mdd.toFixed(0)}%</td><td>${pc(p.B.cagr)}／${p.B.mdd.toFixed(0)}%</td><td>${pc(p.P.cagr)}</td><td>${p.lost} / ${p.years}</td></tr>`).join('')}</table></div>
+  <p class="small">${R.dlHit?`持有期間碰到 ${R.dlHit} 次「之後下市」的股票，${o.dl===0?'以最後一個月底價出場計算（下市多半是合併或收購；真正倒閉的話會更差）':'以 −100% 的壓力測試計算（實際多半是合併或收購，不會全部歸零）'}。`:''}每次調整平均賣掉 ${R.turn.toFixed(0)}% 的持股，每次換股的手續費和稅平均約為當時資產的 ${R.avgCost.toFixed(2)}%。${R.nreb} 次換股累積下來，最後的資產比「完全不用付成本」少了約 ${R.drag.toFixed(0)}%（不是本金被扣掉這麼多，而且上面的報酬已經扣好了）。${o.f==='rev'?`<b class="dn">${cov<0.9?'⚠️ 月營收歷史還在補（每天補 120 檔），':''}這段期間月營收資料只涵蓋股票池約 ${(cov*100).toFixed(0)}%</b>，沒有資料的股票不會被選到，${cov<0.9?'結果暫時不可信。':''}`:''}換參數、換年份多測幾次，結果穩定才可信。</p>`;
   if(portCh)portCh.remove();
   portCh=LightweightCharts.createChart($('c7'),{layout:{background:{color:'transparent'},textColor:getComputedStyle(document.body).color},grid:{vertLines:{visible:false},horzLines:{color:'rgba(128,128,128,.15)'}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,fixLeftEdge:true,fixRightEdge:true,lockVisibleTimeRangeOnResize:true},autoSize:true});
   [['c','#9aa5ab'],['b','#2f6fdb'],['a','#f08a24']].forEach(([k,col])=>portCh.addLineSeries({color:col,lineWidth:2,priceLineVisible:false}).setData(R.C.map(x=>({time:x.t,value:+x[k].toFixed(4)}))));
