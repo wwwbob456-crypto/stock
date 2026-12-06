@@ -338,7 +338,7 @@ async function fetchStock(id,full){
   const split=(await getSplits()).filter(x=>x.stock_id===id);
   const o={raw,div,inst,split,at:Date.now(),full:false};
   if(full){const etf=id.startsWith('0');[o.news,o.per,o.rev,o.fs,o.bs]=await Promise.all([loadNews(id),get('TaiwanStockPER',{data_id:id,start_date:ago(20)}).catch(()=>[]),get('TaiwanStockMonthRevenue',{data_id:id,start_date:ago(800)}).catch(()=>[]),
-    etf?[]:get('TaiwanStockFinancialStatements',{data_id:id,start_date:ago(1000)}).catch(()=>[]),etf?[]:get('TaiwanStockBalanceSheet',{data_id:id,start_date:ago(1000)}).catch(()=>[])]);o.full=true}
+    etf?[]:get('TaiwanStockFinancialStatements',{data_id:id,start_date:ago(1200)}).catch(()=>[]),etf?[]:get('TaiwanStockBalanceSheet',{data_id:id,start_date:ago(1200)}).catch(()=>[])]);o.full=true}
   return CACHE[id]=Object.assign(c&&c.full?c:{},o,c&&c.full&&!full?{news:c.news,per:c.per,rev:c.rev,fs:c.fs,bs:c.bs,full:true}:{});
 }
 async function load(id){
@@ -797,7 +797,7 @@ $('h_capital').value=ls.get('hcap','')||'';$('h_risk').value=String(ls.get('hris
 $('h_capital').addEventListener('change',()=>{ls.set('hcap',+$('h_capital').value||'');renderHold()});
 $('h_risk').addEventListener('change',()=>{ls.set('hrisk',+$('h_risk').value);renderHold()});
 async function renderRisk(H,Q,mv){
-  const box=$('holdRisk'),cap=+ls.get('hcap',0)||0,rk=(+ls.get('hrisk',1)||1)/100,base=Math.max(cap,mv);
+  const box=$('holdRisk'),cap0=+ls.get('hcap',0)||0,badCap=cap0>0&&cap0<mv,cap=badCap?0:cap0,rk=(+ls.get('hrisk',1)||1)/100,base=cap||mv;
   const it=H.map((h,i)=>({h,q:Q[i]})).filter(x=>x.q&&mv>0);if(!it.length){box.innerHTML='';return}
   const f0=x=>Math.round(x).toLocaleString(),p1=x=>x.toFixed(1)+'%';
   it.forEach(x=>{x.v=x.q.close*x.h.qty*1000;x.w=x.v/base;x.ws=x.v/mv;
@@ -816,7 +816,7 @@ async function renderRisk(H,Q,mv){
     vol=Math.sqrt(pr.reduce((s,x)=>s+(x-mp)**2,0)/(pr.length-1)*252)*100;
     beta=pr.reduce((s,x,i)=>s+(x-mp)*(xr[i]-mx),0)/xr.reduce((s,x)=>s+(x-mx)**2,0);
     let v=1,pk=1,dd=0;pr.forEach(r=>{v*=1+r;pk=Math.max(pk,v);dd=Math.min(dd,v/pk-1)});mdd=dd*100}
-  const warn=[top.w>0.25&&`單一持股「${esc(top.h.id)} ${esc(INFO[top.h.id]?.name||'')}」占${cap?'總資金':'股票部位'} ${p1(top.w*100)}，超過 25%，一檔出事影響很大`,
+  const warn=[badCap&&`填的總資金（${f0(cap0)} 元）比持股市值（${f0(mv)} 元）還少，請確認；下面先用持股市值計算`,top.w>0.25&&`單一持股「${esc(top.h.id)} ${esc(INFO[top.h.id]?.name||'')}」占${cap?'總資金':'股票部位'} ${p1(top.w*100)}，超過 25%，一檔出事影響很大`,
     topInd&&topInd[1]>0.5&&it.length>1&&`「${esc(topInd[0])}」產業占 ${p1(topInd[1]*100)}，超過一半，同產業常常一起漲跌`,
     slLoss/base>0.06&&`如果全部跌到停損價，會虧掉${cap?'總資金':'股票部位'}的 ${p1(slLoss/base*100)}，超過常見的 6% 上限`,
     noSl.length&&`有 ${noSl.length} 檔沒設停損（${noSl.map(x=>esc(x.h.id)).join('、')}），最壞情況算不出來`,
