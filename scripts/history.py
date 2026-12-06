@@ -69,8 +69,8 @@ def split_events(now):
         rows, err = None, e
     if not rows:  # 2010 年以後一定有分割事件，回傳空的就是沒查到
         if cache and cache.get("events"):
-            print("⚠️ 這次查不到股票分割，沿用", cache.get("at"), "的快取", len(cache["events"]), "筆")
-            return cache["events"], cache.get("at")
+            print("⚠️ 這次查不到股票分割，沿用快取（最後更新", cache.get("at"), "）", len(cache["events"]), "筆")
+            return cache["events"], "快取 " + str(cache.get("at"))
         raise SplitMissing(f"查不到股票分割資料（{err if rows is None else '回傳空的'}），也沒有快取")
     merged = {(e[0], e[1]): e for e in (cache or {}).get("events", [])}
     for r in rows:
@@ -78,17 +78,20 @@ def split_events(now):
             merged[(r["date"], r["stock_id"])] = [r["date"], r["stock_id"], float(r["before_price"]), float(r["after_price"])]
     ev = [merged[k] for k in sorted(merged)]
     at = now.strftime("%Y-%m-%d")
-    save(D("hist_split.json"), {"at": at, "events": ev})
+    if not cache or cache.get("events") != ev:  # 有新事件才重寫，at＝最後一次有變動的日期
+        save(D("hist_split.json"), {"at": at, "events": ev})
     return ev, at
 
 
-def sanity(out):
+def sanity(out, allow=()):
     """明顯的資料錯誤：0050 單月報酬低於 −30%（2008 年金融海嘯最差的一個月也沒這麼慘），
-    幾乎一定是分割或減資沒還原。回傳問題清單。"""
+    幾乎一定是分割或減資沒還原。回傳問題清單。
+    allow：確認是真的大跌、要放行的月底日期（手動執行時填 allow_months，例如 2025-05-29）。"""
     bad = []
     for d, r in zip(out["months"], out["b50"]):
-        if r is not None and r < -30:
-            bad.append(f"0050 在 {d} 之後一個月報酬 {r}%，資料可能少了股票分割")
+        if r is not None and r < -30 and d not in allow:
+            bad.append(f"0050 在 {d} 之後一個月報酬 {r}%，資料可能少了股票分割"
+                       f"（先查 data/hist_split.json；確認是真的大跌，手動執行時在 allow_months 填 {d} 放行）")
     return bad
 
 
@@ -471,8 +474,8 @@ def main():
     wrote = False
     if len(snaps) >= 14 and split_ok:
         out = build(snaps, events, rev)
-        out["split_at"] = split_at
-        bad = sanity(out)
+        allow = [x.strip() for x in (os.environ.get("SANITY_ALLOW") or "").split(",") if x.strip()]
+        bad = sanity(out, allow)
         if bad:
             errors += bad
             print("⚠️ 資料檢查沒過，不更新 port.json：", bad)
@@ -484,7 +487,7 @@ def main():
     if out:
         out["errors"] = errors
         old = load(D("port.json"), {})
-        same = {k: v for k, v in old.items() if k != "generated"} == {k: v for k, v in out.items() if k != "generated"}
+        same = {k: v for k, v in old.items() if k != "generated"} == {k: v for k, v in out.items() if k != "generated"}  # port.json 不放任何「每次執行都會變」的欄位
         if same:
             print("port.json 內容沒有變，不重寫（避免 git 歷史每天多一份）")
         else:
@@ -498,5 +501,28 @@ def main():
         raise SystemExit("組合回測資料有問題：" + "；".join(errors) + "（已抓到的已存檔，下次排程會接著補）")
 
 
+def status(**kw):
+    save(D("hist_status.json"), {"at": datetime.now(daily.TW).strftime("%Y-%m-%d %H:%M"), **kw})
+
+
+def run():
+    """包住 main()：開始時先把狀態標成「執行中」，中途出現沒處理的錯誤或被中止（逾時），
+    狀態就會留下錯誤訊息，網頁會警告，不會還是上一次的 ok。"""
+    import signal
+    os.makedirs(D(), exist_ok=True)
+    status(ok=False, running=True, errors=["上一次更新沒有正常結束（可能逾時或被中止），結果可能不完整"], port_updated=False)
+
+    def stop(sig, frame):
+        raise KeyboardInterrupt(f"收到中止訊號 {sig}（可能是 Actions 逾時）")
+    signal.signal(signal.SIGTERM, stop)
+    try:
+        main()
+    except SystemExit:
+        raise  # main() 自己已經寫好狀態
+    except BaseException as e:
+        status(ok=False, errors=[f"程式中途停止：{type(e).__name__}: {e}"], port_updated=False)
+        raise
+
+
 if __name__ == "__main__":
-    main()
+    run()
