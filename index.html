@@ -95,6 +95,9 @@ details{margin-top:24px;font-size:14px}
 .nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,14px);background:light-dark(#fff,#132024);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5}
 .nav button{flex:none;min-height:40px;background:transparent;color:var(--ink);border:1px solid var(--rule);font-weight:500}
 .nav button.on{background:#0b5d63;color:#fff;border-color:#0b5d63}
+.warnbox{background:light-dark(#fff4e5,#2a2114);padding:8px 10px;border-radius:8px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.pgrid label{display:flex;flex-direction:column;gap:4px;font-size:14px}.pgrid select{width:100%}
+@media(max-width:640px){.nav{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;gap:6px;padding:8px 10px}.nav button{min-width:0;padding:6px 2px;font-size:14px;white-space:nowrap}}
 .vh{font-size:clamp(24px,4vw,32px);margin:6px 0}
 .card,.wc{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px;margin-top:10px}
 .wc .hd{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}.wc a{color:inherit}
@@ -126,7 +129,7 @@ select{min-width:0;flex:1 1 200px}
   </form>
   <div class="chips" id="chips"></div>
 </header>
-<nav class="nav" id="nav"><button data-v="stock" class="on">個股分析</button><button data-v="lab">策略實驗室</button><button data-v="hold">我的持股</button><button data-v="scan">選股掃描</button><button data-v="report">每日報告</button></nav>
+<nav class="nav" id="nav"><button data-v="stock" class="on">個股分析</button><button data-v="lab">策略實驗室</button><button data-v="hold">我的持股</button><button data-v="scan">選股掃描</button><button data-v="report">每日報告</button><button data-v="port">組合回測</button></nav>
 <main>
 <div id="mkt" class="mkt" hidden></div>
 <div id="quota" class="rule" hidden style="background:light-dark(#fff1f0,#2a1514)"><b>連不到 FinMind，多半是免費額度用完了</b><br><span class="small">沒填 token 時，同一個網路每小時約 300 次。到 finmindtrade.com 免費註冊，把 token 貼到下面設定就能提高額度；或等約一小時再試。</span><div class="bar" style="margin-top:8px"><button type="button" id="goTk">去貼 token</button></div></div>
@@ -155,7 +158,7 @@ select{min-width:0;flex:1 1 200px}
     <h3 style="--c:#0b5d63">大盤對照：比加權指數強還是弱？</h3>
     <p id="rsTxt"></p>
     <div class="sub" id="c4" style="height:220px"></div>
-    <div class="small">青線＝這檔股票、灰線＝加權指數，都以 120 個交易日前為 100 起算</div>
+    <div class="small">青線＝這檔股票、灰線＝加權指數，都從 120 個交易日前的 0% 起算的累積報酬</div>
     <h3 id="btTop" style="--c:#f2a93b">回測教室：如果照規則買賣，過去會怎樣？</h3>
     <p class="small">用這檔股票近 3 年日線，訊號出現的「隔天開盤」買進或賣出，<span id="btFee"></span>。點下面任一策略切換；K 線圖上會標出 ▲買 ▼賣。點任一筆交易，圖會跳到那段。</p>
     <div class="scroll"><table id="btsum"></table></div>
@@ -182,6 +185,7 @@ select{min-width:0;flex:1 1 200px}
 <div id="v-lab" hidden>
   <h2 class="vh">策略實驗室</h2>
   <p id="labStock" class="small"></p>
+  <p class="small warnbox" style="margin:8px 0 0">⚠️ 內建策略是<b>學習用範例，不是推薦</b>：回測專員在「去掉事後挑股偏差」的股票池上測過其中 6 組，扣掉手續費和稅之後，<b>沒有一組贏過直接買 0050 抱著</b>（第 7 組「大盤濾網」還沒做過同樣的測試）。自己改條件時，也請看結果裡「買 0050 抱著」那格有沒有贏。</p>
   <div class="bar" style="margin:8px 0"><select id="preset"></select><button type="button" id="labRun">執行回測</button><button type="button" class="ghost2" id="labSave">儲存這組策略</button><button type="button" class="ghost2" id="labMulti">用這組策略測全部自選股</button></div>
   <div id="multiRes"></div>
   <div class="labgrid">
@@ -222,6 +226,31 @@ select{min-width:0;flex:1 1 200px}
   <div class="bar" id="sf"><button type="button" data-f="sig" class="on">今天有訊號</button><button type="button" data-f="bull">偏多</button><button type="button" data-f="bear">偏空</button><button type="button" data-f="rs">比大盤強</button><button type="button" data-f="rev">營收成長</button><button type="button" data-f="all">全部</button></div>
   <div class="scroll"><table id="scanT" style="margin-top:12px"></table></div>
 </div>
+<div id="v-port" hidden>
+  <h2 class="vh">組合回測：一次買一籃股票，定期換股</h2>
+  <p class="small" id="portInfo">讀取歷史資料中…</p>
+  <div class="card">
+    <div class="pgrid">
+      <label>股票池<select id="pPool"><option value="50">每月成交值前 50 名</option><option value="100" selected>每月成交值前 100 名</option><option value="150">每月成交值前 150 名</option><option value="200">每月成交值前 200 名</option></select></label>
+      <label>挑股依據<select id="pF"></select></label>
+      <label>買幾檔<select id="pN"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label>
+      <label>多久換一次<select id="pReb"><option value="1" selected>每月</option><option value="3">每季（3 個月）</option></select></label>
+      <label>單檔上限<select id="pCap"><option value="100" selected>不限（平均分配）</option><option value="15">15%</option><option value="10">10%</option><option value="5">5%</option></select></label>
+      <label>從哪一年開始<select id="pFrom"></select></label>
+    </div>
+    <p class="small" style="margin:8px 0 0">每個月底依「挑股依據」從股票池選出前幾名、平均分配資金（超過上限的部分留現金），到下次調整日再重選。已扣手續費 0.1425%（買賣各一次）和證交稅 0.3%。</p>
+  </div>
+  <div id="portRes"></div>
+  <div class="small" style="margin-top:10px">橘線＝這組策略，藍線＝買 0050 抱著，灰線＝同股票池全部平均買（每月調整）；起點都是 1</div>
+  <div class="sub" id="c7" style="height:280px"></div>
+  <div id="portYears"></div>
+  <div id="portNow"></div>
+  <details class="card" style="margin-top:14px"><summary><b>這個回測怎麼避免「事後挑股」的偏差？有什麼限制？</b></summary>
+    <p class="small">一般人回測時，常拿「現在的熱門股」去測過去，等於只挑了最後活下來、變大的公司，結果會被高估。這裡每個月的股票池都是用<b>那個月當時</b>的成交值排名決定，後來下市或變冷門的股票也都包含在內。</p>
+    <p class="small">報酬有加回除權息與股票分割。月營收只用「上個月」的數字，因為上個月營收在本月 10 日前已經公布，不會偷看未來。</p>
+    <p class="small">限制：只含上市股票（不含上櫃）；減資沒有還原（報酬異常的那個月會略過）；假設在月底收盤價成交（實際只能隔天買）；下市後的報酬當作 0；同股票池平均買沒有扣交易成本。過去的結果不代表未來。</p>
+  </details>
+</div>
 <div id="v-report" hidden>
   <h2 class="vh">每日報告</h2>
   <p class="small" id="repInfo"></p>
@@ -229,6 +258,7 @@ select{min-width:0;flex:1 1 200px}
 </div>
 </main>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="score.js"></script>
 <script>
 {
 const API='https://api.finmindtrade.com/api/v4/data';
@@ -346,7 +376,8 @@ function render(){
   const allDays=Object.keys(byDay).sort(),days=allDays.slice(-5);
   const instD=t.map(x=>byDay[x]?Object.values(byDay[x]).reduce((a,b)=>a+b,0):null);
   const txm=last.txm||{},tx=t.map(x=>txm[x]??null);
-  if(tx[n]&&tx[n-20]){const a=(c[n]/c[n-20]-1)*100,b=(tx[n]/tx[n-20]-1)*100,dd=a-b;add('相對強弱',dd>3?1:dd<-3?-1:0,`近20日 個股 ${a.toFixed(1)}% vs 大盤 ${b.toFixed(1)}%，${dd>=0?'比大盤強':'比大盤弱'}`)}
+  let RS20=null;
+  if(tx[n]&&tx[n-20]){const a=(c[n]/c[n-20]-1)*100,b=(tx[n]/tx[n-20]-1)*100,dd=a-b;RS20=dd;add('相對強弱',dd>3?1:dd<-3?-1:0,`近20日 個股 ${a.toFixed(1)}% vs 大盤 ${b.toFixed(1)}%，${dd>=0?'比大盤強':'比大盤弱'}`)}
   const instNet=allDays.map(d=>({time:d,value:Math.round(Object.values(byDay[d]).reduce((a,b)=>a+b,0))}));
   add('乖離率',BI[n]>10?-1:BI[n]<-10?1:0,`與月線乖離 ${BI[n].toFixed(1)}%，${BI[n]>10?'正乖離過大，易回檔':BI[n]<-10?'負乖離過大，易反彈':'在合理範圍'}`);
   // 基本面
@@ -365,10 +396,14 @@ function render(){
   // 新聞
   const ns=news.map(x=>({...x,s:senti(x.title||'')}));const tot=ns.reduce((a,x)=>a+x.s,0);
   if(ns.length)add('新聞',tot>2?1:tot<-2?-1:0,`近幾日 ${ns.length} 則，正面詞 vs 負面詞淨分 ${tot>0?'+':''}${tot}`);
-  const score=S.reduce((a,x)=>a+x.score,0),max=S.length*1.5,ratio=Math.max(-1,Math.min(1,score/max));
+  // 計分統一用 score.js（與每日報告 daily.py 同一套規則）；殖利率、本益比、新聞只列出參考
+  const CORE=SCORE.scoreCore({c,h,l,v:px.map(r=>r.Trading_Volume/1000),inst5:days.length?sum5:null,rs20:RS20,ryoy:ly});
+  const cm={};CORE.S.forEach(x=>cm[x.name]=x.score);
+  S.forEach(x=>{if(x.name in cm)x.score=cm[x.name];else x.ref=true});
+  const score=CORE.score,ratio=CORE.ratio;
   $('vt').textContent=ratio>0.25?'偏多':ratio<-0.25?'偏空':'中性觀望';$('vt').className='big '+(ratio>0.25?'up':ratio<-0.25?'dn':'');
   $('mi').style.left=`calc(${(ratio+1)*50}% - 2px)`;
-  $('sig').innerHTML=S.map(x=>`<li><span class="${x.score>0?'up':x.score<0?'dn':'mu'}">${esc(x.name)}</span><span>${esc(x.txt)}</span></li>`).join('');
+  $('sig').innerHTML=S.map(x=>`<li><span class="${x.ref?'mu':x.score>0?'up':x.score<0?'dn':'mu'}">${esc(x.name)}${x.ref?'<span class="small">（參考）</span>':''}</span><span>${esc(x.txt)}</span></li>`).join('')+'<li class="small" style="display:block">判讀規則和每日報告、選股掃描是同一套；標「參考」的項目只列出來，不算進分數。</li>';
 
   // 法人表
   const nm={Foreign_Investor:'外資',Investment_Trust:'投信',Dealer_self:'自營商',Dealer_Hedging:'自營避險'};
@@ -502,13 +537,16 @@ function drawCharts(d){
     if(+hd.sl)CANDLE.createPriceLine({price:+hd.sl,color:'#13a05a',lineWidth:1,lineStyle:2,title:'停損'});
     if(+hd.tp)CANDLE.createPriceLine({price:+hd.tp,color:'#e0312b',lineWidth:1,lineStyle:2,title:'停利'})}
   // 大盤對照
-  const st=Math.max(0,d.t.length-120);
+  let st=Math.max(0,d.t.length-120);while(st<d.t.length-1&&d.tx[st]==null)st++;
   if(d.tx[st]&&d.tx[d.t.length-1]){
-    const c4=LightweightCharts.createChart($('c4'),base);charts.push(c4);
-    const nm=(a)=>a.slice(st).map((y,i)=>y==null?null:{time:d.t[st+i],value:+(y/a[st]*100).toFixed(2)}).filter(Boolean);
+    const c4=LightweightCharts.createChart($('c4'),{...base,timeScale:{borderVisible:false,fixLeftEdge:true,fixRightEdge:true,lockVisibleTimeRangeOnResize:true},localization:{priceFormatter:x=>(x>0?'+':'')+x.toFixed(1)+'%'}});charts.push(c4);
+    // 只用兩邊都有資料的日子，從 0% 起算，鋪滿整個寬度
+    const idx=[];for(let i=st;i<d.t.length;i++)if(d.tx[i]!=null)idx.push(i);
+    const nm=a=>idx.map(i=>({time:d.t[i],value:+((a[i]/a[st]-1)*100).toFixed(2)}));
     c4.addLineSeries(lo('#0b5d63',2)).setData(nm(d.c));
     c4.addLineSeries(lo('#9aa5ab',2)).setData(nm(d.tx));
-    c4.timeScale().fitContent();
+    c4.addLineSeries({color:'rgba(128,128,128,.5)',lineWidth:1,lineStyle:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}).setData(idx.map(i=>({time:d.t[i],value:0})));
+    c4.timeScale().fitContent();new ResizeObserver(()=>{try{c4.timeScale().fitContent()}catch(e){}}).observe($('c4'));
     const n=d.t.length-1,rr=(a,k)=>(a[n]/a[n-k]-1)*100;
     const rows=[[20,'近 20 日'],[60,'近 60 日'],[120,'近 120 日']].filter(([k])=>d.tx[n-k]).map(([k,lb])=>{const a=rr(d.c,k),b=rr(d.tx,k);return `${lb}：個股 ${pc(a)}，大盤 ${pc(b)} → <b class="${a>=b?'up':'dn'}">${a>=b?'比大盤強':'比大盤弱'}</b>`});
     $('rsTxt').innerHTML=rows.join('<br>');
@@ -529,12 +567,12 @@ async function showRegime(){
 }
 
 // ---------- 分頁 ----------
-const VIEWS=['stock','lab','hold','scan','report'];
+const VIEWS=['stock','lab','hold','scan','report','port'];
 const view=()=>VIEWS.find(x=>!$('v-'+x).hidden);
 function show(v){
   VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
   [...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  if(v==='lab')renderLab();if(v==='hold')renderHold();if(v==='scan')renderScan();if(v==='report')renderReport();
+  if(v==='lab')renderLab();if(v==='hold')renderHold();if(v==='scan')renderScan();if(v==='report')renderReport();if(v==='port')renderPort();
 }
 function route(){
   const h=location.hash,m=h.match(/^#s(\d\w*)$/);
@@ -566,7 +604,7 @@ function buildLab(){
   fillPresets();labBuilt=true;
   setCfg(ls.get('labCfg',null)||PRESETS['均線黃金交叉']);
 }
-function fillPresets(){const sv=ls.get('labSaved',{});$('preset').innerHTML='<option value="">載入策略…</option>'+Object.keys(PRESETS).map(k=>`<option>${esc(k)}</option>`).join('')+Object.keys(sv).map(k=>`<option value="saved:${esc(k)}">★ ${esc(k)}</option>`).join('')}
+function fillPresets(){const sv=ls.get('labSaved',{});$('preset').innerHTML='<option value="">載入策略…</option>'+Object.keys(PRESETS).map(k=>`<option value="${esc(k)}">${esc(k)}${k.startsWith('大盤濾網')?'（範例・未經去偏差測試）':'（範例・未贏 0050）'}</option>`).join('')+Object.keys(sv).map(k=>`<option value="saved:${esc(k)}">★ ${esc(k)}</option>`).join('')}
 const PDEF={p_kd:30,p_rsi:30,p_brk:20,p_vol:1.5,p_inst:5,q_kd:70,q_rsi:70,sl:10,tp:0,tr:0,mh:0};
 function setCfg(cfg){
   [...ENT,...EXT].forEach(([k,,...r])=>{$(k).checked=!!cfg[k];r.forEach(x=>{if(Array.isArray(x))$(x[0]).value=cfg[x[0]]??PDEF[x[0]]})});
@@ -681,9 +719,8 @@ const QC={};
 async function quick(id){
   if(QC[id])return QC[id];
   QC[id]=(async()=>{const [raw,dv]=await Promise.all([get('TaiwanStockPrice',{data_id:id,start_date:ago(200)}),ADJ?get('TaiwanStockDividendResult',{data_id:id,start_date:ago(200)}).catch(()=>[]):[]]);const px=adjust(raw,dv,(await getSplits()).filter(x=>x.stock_id===id));const c=px.map(r=>+r.close),n=c.length-1;if(n<61)return null;
-    const m5=sma(c,5),m20=sma(c,20),m60=sma(c,60),R=rsi(c),M=macd(c);let s=0;
-    s+=m5[n]>m20[n]&&m20[n]>m60[n]?2:m5[n]<m20[n]&&m20[n]<m60[n]?-2:0;s+=c[n]>m60[n]?1:-1;s+=R[n]>70?-1:R[n]<30?1:R[n]>50?0.5:-0.5;s+=M[n].osc>0?(M[n].osc>M[n-1].osc?1:0.5):(M[n].osc<M[n-1].osc?-1:-0.5);
-    const ratio=s/6;return{close:c[n],chg:c[n]-c[n-1],pct:(c[n]/c[n-1]-1)*100,date:px[n].date,verdict:ratio>0.25?'偏多':ratio<-0.25?'偏空':'中性',m20:m20[n],m60:m60[n]}})().catch(()=>null);
+    const CORE=SCORE.scoreCore({c,h:px.map(r=>+r.max),l:px.map(r=>+r.min),v:px.map(r=>r.Trading_Volume/1000)});
+    return{close:c[n],chg:c[n]-c[n-1],pct:(c[n]/c[n-1]-1)*100,date:px[n].date,verdict:CORE.verdict,m20:CORE.vals.m20,m60:CORE.vals.m60}})().catch(()=>null);
   return QC[id];
 }
 function myHold(price){
@@ -712,6 +749,63 @@ $('hf').addEventListener('submit',e=>{e.preventDefault();const id=resolve($('h_i
 $('holdT').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const H=holds();H.splice(+b.dataset.i,1);ls.set('holds',H);renderHold()});
 $('hexp').addEventListener('click',async()=>{$('hio').value=JSON.stringify(holds());try{await navigator.clipboard.writeText($('hio').value);$('hexp').textContent='已複製'}catch(e){$('hio').select()}});
 $('himp').addEventListener('click',()=>{try{const a=JSON.parse($('hio').value);if(!Array.isArray(a))throw 0;const ok=a.filter(x=>x&&x.id&&+x.qty>0&&+x.cost>0).map(x=>({id:String(x.id),qty:+x.qty,cost:+x.cost,sl:+x.sl||0,tp:+x.tp||0}));ls.set('holds',ok);renderHold()}catch(e){$('holdSum').innerHTML='<p class="small">匯入失敗：內容格式不對。</p>'}});
+
+
+// ---------- 組合回測 ----------
+let PD=null,portCh=null;
+const PF={m3:3,m6:4,m12:5,vol:6,rev:7};
+const PFACT=[['m6','近 6 個月漲最多（動能）'],['m3','近 3 個月漲最多'],['m12','近 12 個月漲最多'],['vol','波動最小（低波動）'],['rev','月營收年增最高'],['tv','成交值最大（大型股）']];
+async function getPort(){if(PD!==null)return PD;try{const r=await fetch('data/port.json?_='+Date.now());if(!r.ok)throw 0;PD=await r.json()}catch(e){PD=false}return PD}
+function portOpts(){return{pool:+$('pPool').value,f:$('pF').value,n:+$('pN').value,reb:+$('pReb').value,cap:+$('pCap').value/100,from:$('pFrom').value}}
+function pickAt(D,i,o){const pool=D.rows[i].filter(r=>r[1]<=o.pool);let c;
+  if(o.f==='tv')c=pool.slice().sort((a,b)=>a[1]-b[1]);else{const k=PF[o.f];c=pool.filter(r=>r[k]!=null).sort((a,b)=>o.f==='vol'?a[k]-b[k]:b[k]-a[k])}
+  return c.slice(0,o.n)}
+function runPort(D,o){
+  const T=D.months.length,FEE=0.001425,TAX=0.003;
+  let s=D.months.findIndex(d=>d.slice(0,4)>=o.from);if(s<0)return null;
+  while(s<T-1&&pickAt(D,s,o).length<o.n)s++;
+  if(s>=T-2)return null;
+  let eq=1,e50=1,eP=1,w={},cost=0,sold=0,nreb=0;const C=[{t:D.months[s],a:1,b:1,c:1}],yr={};
+  for(let i=s;i<T-1;i++){
+    const fm={};D.rows[i].forEach(r=>fm[r[0]]=r[2]);let c=0;
+    if((i-s)%o.reb===0){const pick=pickAt(D,i,o),wt=Math.min(1/pick.length,o.cap),tg={};pick.forEach(r=>tg[r[0]]=wt);
+      let buy=0,sell=0;new Set([...Object.keys(w),...Object.keys(tg)]).forEach(k=>{const d=(tg[k]||0)-(w[k]||0);if(d>0)buy+=d;else sell-=d});
+      c=buy*FEE+sell*(FEE+TAX);cost+=c;sold+=sell;nreb++;w=tg}
+    let R=0;for(const k in w)R+=w[k]*((fm[k]??0)/100);
+    for(const k in w)w[k]=w[k]*(1+(fm[k]??0)/100)/(1+R);
+    const mA=(1-c)*(1+R),b=(D.b50[i]??0)/100;
+    const pr=D.rows[i].filter(r=>r[1]<=o.pool&&r[2]!=null),pR=pr.reduce((a,r)=>a+r[2],0)/Math.max(1,pr.length)/100;
+    eq*=mA;e50*=1+b;eP*=1+pR;C.push({t:D.months[i+1],a:eq,b:e50,c:eP});
+    const y=D.months[i+1].slice(0,4);(yr[y]??=[1,1,1]);yr[y][0]*=mA;yr[y][1]*=1+b;yr[y][2]*=1+pR;
+  }
+  const st=k=>{const v=C.map(x=>x[k]);let pk=0,mdd=0;v.forEach(x=>{pk=Math.max(pk,x);mdd=Math.min(mdd,x/pk-1)});const n=v.length-1;return{tot:(v[n]-1)*100,cagr:(Math.pow(v[n],12/n)-1)*100,mdd:mdd*100}};
+  return{C,s,A:st('a'),B:st('b'),P:st('c'),cost:cost*100,turn:sold/nreb*100,yr,months:C.length-1};
+}
+async function renderPort(){
+  const D=await getPort();
+  if(!D){$('portInfo').textContent='歷史資料還沒產生：第一次要等每日掃描（交易日 18:10）跑完，之後就會出現。';return}
+  if(!$('pF').options.length){
+    $('pF').innerHTML=PFACT.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+    const ys=[...new Set(D.months.map(d=>d.slice(0,4)))];$('pFrom').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');$('pFrom').value=ys[Math.min(1,ys.length-1)];
+    ['pPool','pF','pN','pReb','pCap','pFrom'].forEach(k=>$(k).addEventListener('change',renderPort));
+  }
+  $('portInfo').textContent=`資料：${D.months[0]} 到 ${D.months[D.months.length-1]} 每月月底，共 ${D.months.length} 個月・更新於 ${D.generated}`;
+  const o=portOpts(),R=runPort(D,o);
+  if(!R){$('portRes').innerHTML='<p class="small">這個起始年份之後的資料不夠，請選早一點的年份或少買幾檔。</p>';return}
+  const t=(a,b)=>`<div><span class="small">${a}</span><b>${b}</b></div>`,p1=x=>(x>0?'+':'')+x.toFixed(1)+'%';
+  const win=R.A.tot>R.B.tot,cov=o.f==='rev'?D.rev_cover.slice(R.s).reduce((a,x)=>a+x,0)/(D.rev_cover.length-R.s):1;
+  $('portRes').innerHTML=`<h3 style="--c:#f08a24">結果（${D.months[R.s].slice(0,7)} 起，${R.months} 個月）</h3>
+  <div class="stats">${t('策略 累積',pc(R.A.tot))}${t('策略 年化',pc(R.A.cagr))}${t('策略 最大回落',R.A.mdd.toFixed(1)+'%')}${t('0050 累積',pc(R.B.tot))}${t('0050 年化',pc(R.B.cagr))}${t('0050 最大回落',R.B.mdd.toFixed(1)+'%')}${t('同池平均 累積',pc(R.P.tot))}${t('同池平均 年化',pc(R.P.cagr))}${t('同池平均 最大回落',R.P.mdd.toFixed(1)+'%')}</div>
+  <p class="${win?'':'warnbox'}" style="padding:8px 10px;border-radius:8px">${win?`✅ 這組設定在這段期間<b>贏過買 0050 抱著</b>（年化多 ${(R.A.cagr-R.B.cagr).toFixed(1)} 個百分點）。`:`⚠️ 這組設定在這段期間<b>沒有贏過買 0050 抱著</b>，不如直接買 0050。`}${R.A.mdd<R.B.mdd-5?` 但最大回落比 0050 深 ${(R.B.mdd-R.A.mdd).toFixed(1)} 個百分點，抱不住就賺不到。`:''}${R.A.tot>R.P.tot?' 也贏過同股票池平均買，代表挑股方法本身有效果。':' 沒贏過同股票池平均買，代表挑股方法本身沒有加分。'}</p>
+  <p class="small">每次調整平均賣掉 ${R.turn.toFixed(0)}% 的持股，交易成本合計約 ${R.cost.toFixed(1)}%。${o.f==='rev'?`月營收資料涵蓋股票池約 ${(cov*100).toFixed(0)}%（沒有營收資料的不會被選到）。`:''}換參數、換年份多測幾次，結果穩定才可信。</p>`;
+  if(portCh)portCh.remove();
+  portCh=LightweightCharts.createChart($('c7'),{layout:{background:{color:'transparent'},textColor:getComputedStyle(document.body).color},grid:{vertLines:{visible:false},horzLines:{color:'rgba(128,128,128,.15)'}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,fixLeftEdge:true,fixRightEdge:true,lockVisibleTimeRangeOnResize:true},autoSize:true});
+  [['c','#9aa5ab'],['b','#2f6fdb'],['a','#f08a24']].forEach(([k,col])=>portCh.addLineSeries({color:col,lineWidth:2,priceLineVisible:false}).setData(R.C.map(x=>({time:x.t,value:+x[k].toFixed(4)}))));
+  portCh.timeScale().fitContent();
+  $('portYears').innerHTML=`<h3 style="--c:#2f6fdb">每年報酬</h3><div class="scroll"><table><tr><th>年份</th><th>策略</th><th>0050</th><th>同池平均</th><th>贏 0050？</th></tr>${Object.entries(R.yr).map(([y,v])=>`<tr><td>${y}</td><td>${pc((v[0]-1)*100)}</td><td>${pc((v[1]-1)*100)}</td><td>${pc((v[2]-1)*100)}</td><td>${v[0]>v[1]?'<b class="up">贏</b>':'<span class="dn">輸</span>'}</td></tr>`).join('')}</table></div>`;
+  const L=D.months.length-1,now=pickAt(D,L,o),fn=PFACT.find(x=>x[0]===o.f)[1];
+  $('portNow').innerHTML=`<h3 style="--c:#13a05a">照這組設定，${D.months[L]} 月底會選的股票</h3><p class="small">這只是規則算出來的名單，不是推薦；買之前請先看個股分析。</p><div class="scroll"><table><tr><th>股票</th><th>成交值排名</th><th>近 6 月</th><th>近 12 月</th><th>月波動</th><th>營收年增</th></tr>${now.map(r=>`<tr><td><a href="#s${esc(r[0])}">${esc(r[0])} ${esc(D.names[r[0]]||'')}</a></td><td>${r[1]}</td><td>${r[4]==null?'—':pc(r[4])}</td><td>${r[5]==null?'—':pc(r[5])}</td><td>${r[6]==null?'—':r[6].toFixed(1)+'%'}</td><td>${r[7]==null?'—':pc(r[7])}</td></tr>`).join('')}</table></div><p class="small">挑股依據：${esc(fn)}</p>`;
+}
 
 // ---------- 掃描與報告 ----------
 let REP=null,scanF='sig',scanSort=null,repCh=[];
