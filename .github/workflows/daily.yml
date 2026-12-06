@@ -33,7 +33,7 @@ jobs:
         continue-on-error: true   # 證交所連不上時不影響每日報告
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
-          REV_BUDGET: "60"
+          REV_BUDGET: "120"   # 每天補 120 檔月營收歷史，約一週補齊
         run: python scripts/history.py
       - name: 存回報告
         if: ${{ !cancelled() }}   # 測試失敗也照樣出報告（Actions 會顯示紅色提醒）
