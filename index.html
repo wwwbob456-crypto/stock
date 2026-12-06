@@ -778,7 +778,7 @@ function runPort(D,o){
     eq*=mA;e50*=1+b;eP*=1+pR;C.push({t:D.months[i+1],a:eq,b:e50,c:eP});
     const y=D.months[i+1].slice(0,4);(yr[y]??=[1,1,1]);yr[y][0]*=mA;yr[y][1]*=1+b;yr[y][2]*=1+pR;
   }
-  const st=k=>{const v=C.map(x=>x[k]);let pk=0,mdd=0;v.forEach(x=>{pk=Math.max(pk,x);mdd=Math.min(mdd,x/pk-1)});const n=v.length-1;return{tot:(v[n]-1)*100,cagr:(Math.pow(v[n],12/n)-1)*100,mdd:mdd*100}};
+  const st=k=>{const v=C.map(x=>x[k]);let pk=0,mdd=0;v.forEach(x=>{pk=Math.max(pk,x);mdd=Math.min(mdd,x/pk-1)});const n=v.length-1,yrs=(new Date(C[n].t)-new Date(C[0].t))/31557600000;return{tot:(v[n]-1)*100,cagr:(Math.pow(v[n],1/yrs)-1)*100,mdd:mdd*100}};
   return{C,s,A:st('a'),B:st('b'),P:st('c'),cost:cost*100,avgCost:cost/nreb*100,drag:(1-keep)*100,nreb,turn:sold/nreb*100,yr,months:C.length-1};
 }
 async function renderPort(){
@@ -790,7 +790,7 @@ async function renderPort(){
     const ys=[...new Set(D.months.map(d=>d.slice(0,4)))];$('pFrom').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');$('pFrom').value=ys[Math.min(1,ys.length-1)];
     ['pPool','pF','pN','pReb','pCap','pFrom'].forEach(k=>$(k).addEventListener('change',renderPort));
   }
-  $('portInfo').textContent=`資料：${D.months[0]} 到 ${D.months[D.months.length-1]} 每月月底，共 ${D.months.length} 個月・更新於 ${D.generated}`;
+  $('portInfo').textContent=`資料：${D.months[0]} 到 ${D.months[D.months.length-1]} 每月月底，共 ${D.months.length} 個月・更新於 ${D.generated}${(D.gaps||[]).length?`・缺 ${D.gaps.length} 段月份（${D.gaps.map(g=>g[0]+'→'+g[1]).join('、')}），那段報酬算到前一個月`:''}`;
   const o=portOpts(),R=runPort(D,o);
   if(!R){$('portRes').innerHTML='<p class="small">這個起始年份之後的資料不夠，請選早一點的年份或少買幾檔。</p>';return}
   const t=(a,b)=>`<div><span class="small">${a}</span><b>${b}</b></div>`,p1=x=>(x>0?'+':'')+x.toFixed(1)+'%';
