@@ -96,6 +96,7 @@ details{margin-top:24px;font-size:14px}
 .nav button{flex:none;min-height:40px;background:transparent;color:var(--ink);border:1px solid var(--rule);font-weight:500}
 .nav button.on{background:#0b5d63;color:#fff;border-color:#0b5d63}
 .warnbox{background:light-dark(#fff4e5,#2a2114);padding:8px 10px;border-radius:8px}
+.errbox{background:light-dark(#fdecea,#3a1616);color:light-dark(#b71c1c,#ffb4ab);border:1px solid light-dark(#f5c2c0,#7a2a2a);padding:8px 10px;border-radius:8px;display:block}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.pgrid label{display:flex;flex-direction:column;gap:4px;font-size:14px}.pgrid select,.pgrid input{width:100%;flex:none}
 @media(max-width:640px){.nav{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;gap:6px;padding:8px 10px}.nav button{min-width:0;padding:6px 2px;font-size:14px;white-space:nowrap}}
 .vh{font-size:clamp(24px,4vw,32px);margin:6px 0}
@@ -871,7 +872,9 @@ async function renderPort(){
     ['pPool','pF','pN','pReb','pCap','pFrom','pCore','pCash','pDl'].forEach(k=>$(k).addEventListener('change',renderPort));
   }
   const er=PST&&PST.errors&&PST.errors.length?PST:(D.errors&&D.errors.length?{at:D.generated,errors:D.errors,port_updated:true}:null);
-  $('portInfo').innerHTML=(er?`<span class="warnbox" style="display:block">⚠️ 最近一次更新歷史資料（${esc(er.at)}）有問題：${er.errors.map(esc).join('；')}。${er.port_updated?'下面的結果可能不完整。':`下面仍是上一版（${esc(D.generated)}）的結果，沒有被這次的錯誤資料覆蓋。`}</span>`:'')+(stale?`<span class="warnbox" style="display:block">⚠️ 歷史資料過舊：最新只到 ${esc(D.months[D.months.length-1])}，正常應該已經有 ${exp.getFullYear()}-${String(exp.getMonth()+1).padStart(2,'0')} 月底的資料，可能是排程沒有成功執行。</span>`:'')+esc(`資料：${D.months[0]} 到 ${D.months[D.months.length-1]} 每月月底，共 ${D.months.length} 個月・只含上市股票（不含上櫃）・${D.exec==='next_open'?'月底出訊號、隔一個交易日開盤價成交'+(D.exec_fallback?`（有 ${D.exec_fallback} 個月抓不到隔天行情，用月底收盤）`:''):'月底收盤價成交（資料還沒更新成隔天開盤）'}・股票池用每個月最後一個交易日「當天」的成交值排名・更新於 ${D.generated}${(D.gaps||[]).length?`・缺 ${D.gaps.length} 段月份（${D.gaps.map(g=>g[0]+'→'+g[1]).join('、')}），那段報酬算到前一個月`:''}`);
+  const stAge=PST&&PST.at?(Date.now()-new Date(PST.at.replace(' ','T')+':00+08:00'))/864e5:null;
+  const old=stAge!=null&&stAge>5?`<span class="warnbox" style="display:block">⚠️ 歷史資料的更新程式已經 ${Math.floor(stAge)} 天沒有回報（最後一次 ${esc(PST.at)}），每日排程可能沒有執行。</span>`:'';
+  $('portInfo').innerHTML=old+(er?`<span class="errbox">❌ 最近一次更新歷史資料（${esc(er.at)}）有問題：${er.errors.map(esc).join('；')}。${er.port_updated?'下面的結果可能不完整。':`下面仍是上一版（${esc(D.generated)}）的結果，沒有被這次的錯誤資料覆蓋。`}</span>`:'')+(stale?`<span class="warnbox" style="display:block">⚠️ 歷史資料過舊：最新只到 ${esc(D.months[D.months.length-1])}，正常應該已經有 ${exp.getFullYear()}-${String(exp.getMonth()+1).padStart(2,'0')} 月底的資料，可能是排程沒有成功執行。</span>`:'')+esc(`資料：${D.months[0]} 到 ${D.months[D.months.length-1]} 每月月底，共 ${D.months.length} 個月・只含上市股票（不含上櫃）・${D.exec==='next_open'?'月底出訊號、隔一個交易日開盤價成交'+(D.exec_fallback?`（有 ${D.exec_fallback} 個月抓不到隔天行情，用月底收盤）`:''):'月底收盤價成交（資料還沒更新成隔天開盤）'}・股票池用每個月最後一個交易日「當天」的成交值排名・更新於 ${D.generated}${(D.gaps||[]).length?`・缺 ${D.gaps.length} 段月份（${D.gaps.map(g=>g[0]+'→'+g[1]).join('、')}），那段報酬算到前一個月`:''}`);
   const o=portOpts(),R=runPort(D,o);
   if(!R){$('portRes').innerHTML='<p class="small">這個起始年份之後的資料不夠，請選早一點的年份或少買幾檔。</p>';return}
   const t=(a,b)=>`<div><span class="small">${a}</span><b>${b}</b></div>`,p1=x=>(x>0?'+':'')+x.toFixed(1)+'%';
