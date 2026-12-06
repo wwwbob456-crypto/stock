@@ -31,6 +31,7 @@ jobs:
       - name: 組合回測歷史資料
         if: ${{ !cancelled() }}   # 測試失敗也照樣出報告（Actions 會顯示紅色提醒）
         continue-on-error: true   # 證交所連不上時不影響每日報告
+        timeout-minutes: 35
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
           REV_BUDGET: "120"   # 每天補 120 檔月營收歷史，約一週補齊
