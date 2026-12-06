@@ -11,6 +11,9 @@ on:
       rev_budget:
         description: "這次最多補幾檔月營收歷史（FinMind 每小時上限 600）"
         default: "120"
+      allow_months:
+        description: "放行 0050 單月跌超過 30% 的月底日期（確認是真的大跌才填，逗號分隔，例如 2025-05-29）"
+        default: ""
 # 19:21 的收盤報告推播不在這裡：那是 Claude 排程任務，讀 data/report.json 寫白話報告推到手機
 permissions:
   contents: write
@@ -44,6 +47,7 @@ jobs:
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
           REV_BUDGET: ${{ inputs.rev_budget || '120' }}   # 排程每天補 120 檔月營收歷史
+          SANITY_ALLOW: ${{ inputs.allow_months }}
         run: python scripts/history.py
       - name: 存回報告
         if: ${{ !cancelled() }}   # 測試失敗也照樣出報告（Actions 會顯示紅色提醒）
