@@ -239,13 +239,14 @@ select{min-width:0;flex:1 1 200px}
   <p class="small" id="portInfo">讀取歷史資料中…</p>
   <div class="card">
     <div class="pgrid">
-      <label>股票池<select id="pPool"><option value="50">每月成交值前 50 名</option><option value="100" selected>每月成交值前 100 名</option><option value="150">每月成交值前 150 名</option><option value="200">每月成交值前 200 名</option></select></label>
+      <label>股票池<select id="pPool"><option value="50">每月上市成交值前 50 名</option><option value="100" selected>每月上市成交值前 100 名</option><option value="150">每月上市成交值前 150 名</option><option value="200">每月上市成交值前 200 名</option></select></label>
       <label>挑股依據<select id="pF"></select></label>
       <label>買幾檔<select id="pN"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label>
       <label>多久換一次<select id="pReb"><option value="1" selected>每月</option><option value="3">每季（3 個月）</option></select></label>
       <label>單檔上限<select id="pCap"><option value="100" selected>不限（平均分配）</option><option value="15">15%</option><option value="10">10%</option><option value="5">5%</option></select></label>
       <label>從哪一年開始<select id="pFrom"></select></label>
       <label>核心 0050<select id="pCore"><option value="0" selected>不放（全部照策略）</option><option value="50">0050 50%＋策略 50%</option><option value="70">0050 70%＋策略 30%</option></select></label>
+      <label>下市的股票<select id="pDl"><option value="-100" selected>當作 −100%（保守）</option><option value="0">當作 0%（用最後一個月底價出場）</option></select></label>
       <label>沒分配到的資金<select id="pCash"><option value="0" selected>留現金</option><option value="1">放 0050</option></select></label>
     </div>
     <p class="small" style="margin:8px 0 0">每個月底依「挑股依據」從股票池選出前幾名、平均分配資金（超過上限的部分留現金），到下次調整日再重選。已扣手續費 0.1425%（買賣各一次）和證交稅 0.3%。</p>
@@ -258,7 +259,7 @@ select{min-width:0;flex:1 1 200px}
   <details class="card" style="margin-top:14px"><summary><b>這個回測怎麼避免「事後挑股」的偏差？有什麼限制？</b></summary>
     <p class="small">一般人回測時，常拿「現在的熱門股」去測過去，等於只挑了最後活下來、變大的公司，結果會被高估。這裡每個月的股票池都是用<b>那個月當時</b>的成交值排名決定，後來下市或變冷門的股票也都包含在內。</p>
     <p class="small">報酬有加回除權息與股票分割。月營收只用「上個月」的數字，因為上個月營收在本月 10 日前已經公布，不會偷看未來。</p>
-    <p class="small">限制：只含上市股票（不含上櫃）；減資沒有還原（報酬異常的那個月會略過）；假設在月底收盤價成交（實際只能隔天買）；下市後的報酬當作 0；0050 對照線和同股票池平均買都沒有扣手續費和稅（0050 只在一開始買一次，影響很小；同池平均每月調整，實際會比圖上差一些）。過去的結果不代表未來。</p>
+    <p class="small">成交時點：每個月底收盤後依當時資料選股，在<b>下一個交易日的開盤價</b>買賣（那天沒有開盤價就用收盤價）。下市：之後的月底再也找不到的股票，預設當作 −100%（保守情境，可改成 0%）；暫停交易後又恢復的，報酬算到恢復那天。限制：只含上市股票（不含上櫃）；減資沒有還原（報酬異常的那個月會略過）；0050 對照線和同股票池平均買都沒有扣手續費和稅（0050 只在一開始買一次，影響很小；同池平均每月調整，實際會比圖上差一些）。過去的結果不代表未來。</p>
   </details>
 </div>
 <div id="v-report" hidden>
@@ -836,7 +837,7 @@ let PD=null,portCh=null;
 const PF={m3:3,m6:4,m12:5,vol:6,rev:7};
 const PFACT=[['m6','近 6 個月漲最多（動能）'],['m3','近 3 個月漲最多'],['m12','近 12 個月漲最多'],['vol','波動最小（低波動）'],['rev','月營收年增最高'],['tv','成交值最大（大型股）']];
 async function getPort(){if(PD!==null)return PD;try{const r=await fetch('data/port.json?_='+Date.now());if(!r.ok)throw 0;PD=await r.json()}catch(e){PD=false}return PD}
-function portOpts(){return{pool:+$('pPool').value,f:$('pF').value,n:+$('pN').value,reb:+$('pReb').value,cap:+$('pCap').value/100,from:$('pFrom').value,core:+$('pCore').value/100,cash50:$('pCash').value==='1'}}
+function portOpts(){return{pool:+$('pPool').value,f:$('pF').value,n:+$('pN').value,reb:+$('pReb').value,cap:+$('pCap').value/100,from:$('pFrom').value,core:+$('pCore').value/100,cash50:$('pCash').value==='1',dl:+$('pDl').value/100}}
 function pickAt(D,i,o){const pool=D.rows[i].filter(r=>r[1]<=o.pool);let c;
   if(o.f==='tv')c=pool.slice().sort((a,b)=>a[1]-b[1]);else{const k=PF[o.f];c=pool.filter(r=>r[k]!=null).sort((a,b)=>o.f==='vol'?a[k]-b[k]:b[k]-a[k])}
   return c.slice(0,o.n)}
@@ -845,19 +846,21 @@ function runPort(D,o){
   let s=D.months.findIndex(d=>d.slice(0,4)>=o.from);if(s<0)return null;
   while(s<T-1&&pickAt(D,s,o).length<o.n)s++;
   if(s>=T-2)return null;
-  let eq=1,e50=1,eP=1,w={},cost=0,sold=0,nreb=0,keep=1;const C=[{t:D.months[s],a:1,b:1,c:1}],yr={},M=[];
+  let eq=1,e50=1,eP=1,w={},cost=0,sold=0,nreb=0,keep=1,dlHit=0;const C=[{t:D.months[s],a:1,b:1,c:1}],yr={},M=[];
   for(let i=s;i<T-1;i++){
-    const b=(D.b50[i]??0)/100,fm={};D.rows[i].forEach(r=>fm[r[0]]=(r[2]??0)/100);fm[K]=b;let c=0;
+    // r[2]＝到下次成交（隔天開盤）的報酬；r[8]＝之後下市，報酬用選項（預設 −100%）
+    const b=(D.b50[i]??0)/100,fm={},gone={};D.rows[i].forEach(r=>{fm[r[0]]=r[2]!=null?r[2]/100:r[8]?o.dl:0;if(r[8])gone[r[0]]=1});fm[K]=b;let c=0;
     if((i-s)%o.reb===0){
       // 衛星（策略選股）占 1-core；沒分配到的錢（單檔上限、選不滿）留現金或放 0050
       const pick=pickAt(D,i,o),sat=1-o.core,wt=pick.length?Math.min(1/pick.length,o.cap)*sat:0,tg={};pick.forEach(r=>tg[r[0]]=wt);
       const k50=o.core+(o.cash50?sat-wt*pick.length:0);if(k50>1e-9)tg[K]=k50;
       new Set([...Object.keys(w),...Object.keys(tg)]).forEach(k=>{const d=(tg[k]||0)-(w[k]||0);if(d>0)c+=d*FEE;else{c+=-d*(FEE+(k===K?ETAX:TAX));if(k!==K)sold+=-d}});
       cost+=c;keep*=1-c;nreb++;w=tg}
+    for(const k in w)if(gone[k]&&w[k]>0)dlHit++;
     let R=0;for(const k in w)R+=w[k]*(fm[k]||0);
     for(const k in w)w[k]=w[k]*(1+(fm[k]||0))/(1+R);
     const mA=(1-c)*(1+R);
-    const pr=D.rows[i].filter(r=>r[1]<=o.pool&&r[2]!=null),pR=pr.reduce((a,r)=>a+r[2],0)/Math.max(1,pr.length)/100;
+    const pr=D.rows[i].filter(r=>r[1]<=o.pool&&(r[2]!=null||r[8])),pR=pr.reduce((a,r)=>a+fm[r[0]],0)/Math.max(1,pr.length);
     eq*=mA;e50*=1+b;eP*=1+pR;C.push({t:D.months[i+1],a:eq,b:e50,c:eP});M.push({t:D.months[i+1],a:mA-1,b,c:pR});
     const y=D.months[i+1].slice(0,4);(yr[y]??=[1,1,1]);yr[y][0]*=mA;yr[y][1]*=1+b;yr[y][2]*=1+pR;
   }
@@ -867,11 +870,11 @@ function runPort(D,o){
     return{A:g('a'),B:g('b'),P:g('c'),lost:yl.filter(v=>v[0]<v[1]).length,years:yl.length}};
   const all=per(M,D.months[s]);
   const ex=M.map(x=>x.a-x.b),mu=ex.reduce((a,x)=>a+x,0)/ex.length,sd=Math.sqrt(ex.reduce((a,x)=>a+(x-mu)**2,0)/(ex.length-1)),tstat=mu/(sd/Math.sqrt(ex.length));
-  const r3=M.length>36?per(M.slice(-36),M[M.length-37].t):null;
+  const r3=M.length>36?per(M.slice(-36),M[M.length-37].t):null;if(r3){r3.from=M[M.length-37].t;r3.to=M[M.length-1].t}
   const periods=[];const cut=M.findIndex(x=>x.t>='2019-01');
   if(cut>0)periods.push(['~2018',per(M.slice(0,cut),D.months[s])]);
   if(cut>=0)periods.push(['2019~',per(M.slice(cut),cut>0?M[cut-1].t:D.months[s])]);
-  return{C,s,A:all.A,B:all.B,P:all.P,lost:all.lost,years:all.years,tstat,r3,periods,cost:cost*100,avgCost:cost/nreb*100,drag:(1-keep)*100,nreb,turn:sold/nreb*100,yr,months:M.length};
+  return{C,s,dlHit,A:all.A,B:all.B,P:all.P,lost:all.lost,years:all.years,tstat,r3,periods,cost:cost*100,avgCost:cost/nreb*100,drag:(1-keep)*100,nreb,turn:sold/nreb*100,yr,months:M.length};
 }
 async function renderPort(){
   const D=await getPort();
@@ -880,9 +883,9 @@ async function renderPort(){
     const rc=D.rev_cover.slice(-24).reduce((a,x)=>a+x,0)/Math.min(24,D.rev_cover.length);
     $('pF').innerHTML=PFACT.map(([k,t])=>`<option value="${k}">${t}${k==='rev'&&rc<0.9?`（資料補齊中，目前約 ${Math.round(rc*100)}%）`:''}</option>`).join('');
     const ys=[...new Set(D.months.map(d=>d.slice(0,4)))];$('pFrom').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');$('pFrom').value=ys[Math.min(1,ys.length-1)];
-    ['pPool','pF','pN','pReb','pCap','pFrom','pCore','pCash'].forEach(k=>$(k).addEventListener('change',renderPort));
+    ['pPool','pF','pN','pReb','pCap','pFrom','pCore','pCash','pDl'].forEach(k=>$(k).addEventListener('change',renderPort));
   }
-  $('portInfo').textContent=`資料：${D.months[0]} 到 ${D.months[D.months.length-1]} 每月月底，共 ${D.months.length} 個月・更新於 ${D.generated}${(D.gaps||[]).length?`・缺 ${D.gaps.length} 段月份（${D.gaps.map(g=>g[0]+'→'+g[1]).join('、')}），那段報酬算到前一個月`:''}`;
+  $('portInfo').textContent=`資料：${D.months[0]} 到 ${D.months[D.months.length-1]} 每月月底，共 ${D.months.length} 個月・只含上市股票（不含上櫃）・${D.exec==='next_open'?'月底出訊號、隔一個交易日開盤價成交'+(D.exec_fallback?`（有 ${D.exec_fallback} 個月抓不到隔天行情，用月底收盤）`:''):'月底收盤價成交（資料還沒更新成隔天開盤）'}・更新於 ${D.generated}${(D.gaps||[]).length?`・缺 ${D.gaps.length} 段月份（${D.gaps.map(g=>g[0]+'→'+g[1]).join('、')}），那段報酬算到前一個月`:''}`;
   const o=portOpts(),R=runPort(D,o);
   if(!R){$('portRes').innerHTML='<p class="small">這個起始年份之後的資料不夠，請選早一點的年份或少買幾檔。</p>';return}
   const t=(a,b)=>`<div><span class="small">${a}</span><b>${b}</b></div>`,p1=x=>(x>0?'+':'')+x.toFixed(1)+'%';
@@ -893,18 +896,19 @@ async function renderPort(){
   const verdict=higher&&!why.length?`✅ 這組設定<b>穩定贏過買 0050 抱著</b>：年化多 ${(R.A.cagr-R.B.cagr).toFixed(1)} 個百分點，統計上顯著，回落也沒有深太多。`
     :higher?`🟡 這組設定的年化報酬比 0050 高 ${(R.A.cagr-R.B.cagr).toFixed(1)} 個百分點，<b>但不能算贏</b>：${why.join('；')}。`
     :`⚠️ 這組設定在這段期間<b>沒有贏過買 0050 抱著</b>，不如直接買 0050。`;
-  const r3=R.r3?`近 3 年年化：策略 ${pc(R.r3.A.cagr)}，0050 ${pc(R.r3.B.cagr)}。`:'';
+  const lastM=D.months[D.months.length-1],pm=+lastM.slice(5,7),py=pm<12?lastM.slice(0,4):null,yt=y=>y===py?`${y}（截至 ${pm} 月）`:y;
+  const r3=R.r3?`近 3 年（${R.r3.from.slice(0,7)} 到 ${R.r3.to.slice(0,7)}）年化：策略 ${pc(R.r3.A.cagr)}，0050 ${pc(R.r3.B.cagr)}。`:'';
   $('portRes').innerHTML=`<h3 style="--c:#f08a24">結果（${D.months[R.s].slice(0,7)} 起，${R.months} 個月）</h3>
   <div class="stats">${t('策略 累積',pc(R.A.tot))}${t('策略 年化',pc(R.A.cagr))}${t('策略 最大回落',R.A.mdd.toFixed(1)+'%')}${t('0050 累積*',pc(R.B.tot))}${t('0050 年化*',pc(R.B.cagr))}${t('0050 最大回落',R.B.mdd.toFixed(1)+'%')}${t('同池平均 累積*',pc(R.P.tot))}${t('同池平均 年化*',pc(R.P.cagr))}${t('同池平均 最大回落',R.P.mdd.toFixed(1)+'%')}</div><p class="small">策略已扣手續費和稅${o.core?`（含 ${o.core*100}% 的 0050 核心）`:''}；* 0050 和同池平均沒有扣。最大回落是用每月月底的數字算的，實際盤中會更深。</p>
   <p class="${higher&&!why.length?'':'warnbox'}" style="padding:8px 10px;border-radius:8px">${verdict}</p>
-  <p class="small"><b>輸 0050 的年份：${R.lost} / ${R.years} 年</b>（${Object.entries(R.yr).filter(([y,v])=>v[0]<v[1]).map(([y])=>y).join('、')||'無'}）。${r3}每月超額報酬 t 值 ${R.tstat.toFixed(2)}（2 以上才算統計上顯著）。</p>
-  <div class="scroll"><table><tr><th>期間</th><th>策略 年化／回落</th><th>0050 年化／回落</th><th>同池平均 年化</th><th>輸 0050 年數</th></tr>${R.periods.map(([n,p])=>`<tr><td>${n.replace('~2018',D.months[R.s].slice(0,4)+'–2018').replace('2019~','2019–'+D.months[D.months.length-1].slice(0,4))}</td><td>${pc(p.A.cagr)}／${p.A.mdd.toFixed(0)}%</td><td>${pc(p.B.cagr)}／${p.B.mdd.toFixed(0)}%</td><td>${pc(p.P.cagr)}</td><td>${p.lost} / ${p.years}</td></tr>`).join('')}</table></div>
-  <p class="small">每次調整平均賣掉 ${R.turn.toFixed(0)}% 的持股，每次換股的手續費和稅平均約為當時資產的 ${R.avgCost.toFixed(2)}%。${R.nreb} 次換股累積下來，最後的資產比「完全不用付成本」少了約 ${R.drag.toFixed(0)}%（不是本金被扣掉這麼多，而且上面的報酬已經扣好了）。${o.f==='rev'?`<b class="dn">${cov<0.9?'⚠️ 月營收歷史還在補（每天補 120 檔），':''}這段期間月營收資料只涵蓋股票池約 ${(cov*100).toFixed(0)}%</b>，沒有資料的股票不會被選到，${cov<0.9?'結果暫時不可信。':''}`:''}換參數、換年份多測幾次，結果穩定才可信。</p>`;
+  <p class="small"><b>輸 0050 的年份：${R.lost} / ${R.years} 年</b>（${Object.entries(R.yr).filter(([y,v])=>v[0]<v[1]).map(([y])=>yt(y)).join('、')||'無'}）${py&&R.yr[py]?`；${py} 年還沒結束，以截至 ${pm} 月計算`:''}。${r3}每月超額報酬 t 值 ${R.tstat.toFixed(2)}（2 以上才算統計上顯著）。</p>
+  <div class="scroll"><table><tr><th>期間</th><th>策略 年化／回落</th><th>0050 年化／回落</th><th>同池平均 年化</th><th>輸 0050 年數</th></tr>${R.periods.map(([n,p])=>`<tr><td>${n.replace('~2018',D.months[R.s].slice(0,4)+'–2018').replace('2019~','2019–'+yt(lastM.slice(0,4)))}</td><td>${pc(p.A.cagr)}／${p.A.mdd.toFixed(0)}%</td><td>${pc(p.B.cagr)}／${p.B.mdd.toFixed(0)}%</td><td>${pc(p.P.cagr)}</td><td>${p.lost} / ${p.years}</td></tr>`).join('')}</table></div>
+  <p class="small">${R.dlHit?`持有期間碰到 ${R.dlHit} 次「之後下市」的股票，以 ${o.dl===0?'0%':'−100%'} 計算。`:''}每次調整平均賣掉 ${R.turn.toFixed(0)}% 的持股，每次換股的手續費和稅平均約為當時資產的 ${R.avgCost.toFixed(2)}%。${R.nreb} 次換股累積下來，最後的資產比「完全不用付成本」少了約 ${R.drag.toFixed(0)}%（不是本金被扣掉這麼多，而且上面的報酬已經扣好了）。${o.f==='rev'?`<b class="dn">${cov<0.9?'⚠️ 月營收歷史還在補（每天補 120 檔），':''}這段期間月營收資料只涵蓋股票池約 ${(cov*100).toFixed(0)}%</b>，沒有資料的股票不會被選到，${cov<0.9?'結果暫時不可信。':''}`:''}換參數、換年份多測幾次，結果穩定才可信。</p>`;
   if(portCh)portCh.remove();
   portCh=LightweightCharts.createChart($('c7'),{layout:{background:{color:'transparent'},textColor:getComputedStyle(document.body).color},grid:{vertLines:{visible:false},horzLines:{color:'rgba(128,128,128,.15)'}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,fixLeftEdge:true,fixRightEdge:true,lockVisibleTimeRangeOnResize:true},autoSize:true});
   [['c','#9aa5ab'],['b','#2f6fdb'],['a','#f08a24']].forEach(([k,col])=>portCh.addLineSeries({color:col,lineWidth:2,priceLineVisible:false}).setData(R.C.map(x=>({time:x.t,value:+x[k].toFixed(4)}))));
   portCh.timeScale().fitContent();
-  $('portYears').innerHTML=`<h3 style="--c:#2f6fdb">每年報酬</h3><div class="scroll"><table><tr><th>年份</th><th>策略</th><th>0050</th><th>同池平均</th><th>對 0050</th></tr>${Object.entries(R.yr).map(([y,v])=>`<tr><td>${y}</td><td>${pc((v[0]-1)*100)}</td><td>${pc((v[1]-1)*100)}</td><td>${pc((v[2]-1)*100)}</td><td>${Math.abs(v[0]-v[1])<1e-12?'平':v[0]>v[1]?'<b class="up">贏</b>':'<span class="dn">輸</span>'}</td></tr>`).join('')}</table></div>`;
+  $('portYears').innerHTML=`<h3 style="--c:#2f6fdb">每年報酬</h3><div class="scroll"><table><tr><th>年份</th><th>策略</th><th>0050</th><th>同池平均</th><th>對 0050</th></tr>${Object.entries(R.yr).map(([y,v])=>`<tr><td>${yt(y)}</td><td>${pc((v[0]-1)*100)}</td><td>${pc((v[1]-1)*100)}</td><td>${pc((v[2]-1)*100)}</td><td>${Math.abs(v[0]-v[1])<1e-12?'平':v[0]>v[1]?'<b class="up">贏</b>':'<span class="dn">輸</span>'}</td></tr>`).join('')}</table></div>`;
   const L=D.months.length-1,now=pickAt(D,L,o),fn=PFACT.find(x=>x[0]===o.f)[1];
   $('portNow').innerHTML=`<h3 style="--c:#13a05a">照這組設定，${D.months[L]} 月底會選的股票</h3><p class="small">這只是規則算出來的名單，不是推薦；買之前請先看個股分析。</p><div class="scroll"><table><tr><th>股票</th><th>成交值排名</th><th>近 6 月</th><th>近 12 月</th><th>月波動</th><th>營收年增</th></tr>${now.map(r=>`<tr><td><a href="#s${esc(r[0])}">${esc(r[0])} ${esc(D.names[r[0]]||'')}</a></td><td>${r[1]}</td><td>${r[4]==null?'—':pc(r[4])}</td><td>${r[5]==null?'—':pc(r[5])}</td><td>${r[6]==null?'—':r[6].toFixed(1)+'%'}</td><td>${r[7]==null?'—':pc(r[7])}</td></tr>`).join('')}</table></div><p class="small">挑股依據：${esc(fn)}</p>`;
 }
