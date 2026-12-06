@@ -22,10 +22,28 @@ class BuildTest(unittest.TestCase):
         self.assertAlmostEqual(r["1101"][2], 0.0)
         self.assertAlmostEqual(r["2330"][2], 10.0)
 
-    def test_delisted_counts_as_zero(self):
-        s = snaps({"2024-01": {"1101": 100, "9999": 10}, "2024-02": {"1101": 100}})
+    def test_delisted_is_flagged(self):
+        s = snaps({"2024-01": {"1101": 100, "9999": 10}, "2024-02": {"1101": 100}, "2024-03": {"1101": 100}})
         r = {row[0]: row for row in history.build(s, [], {})["rows"][0]}
-        self.assertEqual(r["9999"][2], 0.0)
+        self.assertIsNone(r["9999"][2])
+        self.assertEqual(r["9999"][8], 1)  # 下市：交給網頁用 −100% 或 0% 處理
+        self.assertEqual(r["1101"][8], 0)
+
+    def test_suspended_then_back(self):
+        s = snaps({"2024-01": {"1101": 100}, "2024-02": {"2330": 1}, "2024-03": {"1101": 150, "2330": 1}})
+        r = {row[0]: row for row in history.build(s, [], {})["rows"][0]}
+        self.assertAlmostEqual(r["1101"][2], 50.0)  # 停牌一個月後恢復：報酬算到恢復那次
+        self.assertEqual(r["1101"][8], 0)
+
+    def test_next_day_open_execution(self):
+        s = snaps({"2024-01": {"1101": 100}, "2024-02": {"1101": 120}, "2024-03": {"1101": 120}})
+        s["2024-01"]["exec"] = {"date": "2024-02-01", "px": {"1101": [110, 111]}}
+        s["2024-02"]["exec"] = {"date": "2024-03-01", "px": {"1101": [132, 130]}}
+        s["2024-03"]["exec"] = {"date": "2024-04-01", "px": {"1101": [132, 132]}}
+        out = history.build(s, [["2024-02-01", "1101", 10, 9]], {})  # 除息日剛好在成交日：已經買不到這次股利
+        self.assertAlmostEqual(out["rows"][0][0][2], 20.0)  # 110 → 132，不加回 2/1 的除息
+        self.assertAlmostEqual(out["rows"][1][0][3] if out["rows"][1][0][3] is not None else 0, 0)
+        self.assertEqual(out["exec_fallback"], 0)
 
     def test_momentum_uses_only_past(self):
         months = {f"2024-{m:02d}": {"1101": 100 * 1.1 ** m} for m in range(1, 8)}
@@ -64,12 +82,12 @@ class BuildTest(unittest.TestCase):
     def test_parse_mi_index(self):
         j = {"stat": "OK", "tables": [{"fields": ["證券代號", "證券名稱", "成交股數", "成交筆數", "成交金額", "開盤價", "最高價", "最低價", "收盤價"],
                                         "data": [["2330", "台積電", "1", "1", "1,234,567", "1", "1", "1", "1,050.00"], ["03001R", "權證", "1", "1", "5", "1", "1", "1", "1"], ["1101", "台泥", "1", "1", "9", "1", "1", "1", "--"]]}]}
-        self.assertEqual(history.parse_mi_index(j), {"2330": ["台積電", 1050.0, 1234567.0]})
+        self.assertEqual(history.parse_mi_index(j), {"2330": ["台積電", 1050.0, 1234567.0, 1.0]})
 
     def test_parse_old_format(self):
         j = {"stat": "OK", "fields9": ["證券代號", "證券名稱", "成交股數", "成交筆數", "成交金額", "開盤價", "最高價", "最低價", "收盤價"],
              "data9": [["1101", "台泥", "1", "1", "500,000", "1", "1", "1", "30.5"]]}
-        self.assertEqual(history.parse_mi_index(j), {"1101": ["台泥", 30.5, 500000.0]})
+        self.assertEqual(history.parse_mi_index(j), {"1101": ["台泥", 30.5, 500000.0, 1.0]})
 
     def test_roc_date(self):
         self.assertEqual(history.roc_date("113年07月18日"), "2024-07-18")
