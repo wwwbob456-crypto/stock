@@ -167,12 +167,19 @@ def build(snaps, events, rev, today=None):
         stocks.sort(key=lambda s: px[i][s][2], reverse=True)
         ranks.append({s: k + 1 for k, s in enumerate(stocks)})
 
-    def back(i, sid, k):
+    pos = {k: n for n, k in enumerate(chain)}
+
+    def back(i, sid, k, need_monthly=False):
+        """從 k 個月前（用日期算，不是第幾筆）到這個月底的每段報酬。
+        中間缺月時，缺月那段已併在前一段報酬裡，乘起來仍是 k 個月的報酬；
+        need_monthly=True（算月波動）時，窗口內不能缺月。"""
+        y, m = map(int, chain[i].split("-"))
+        j = pos.get("%d-%02d" % prev_month(y, m, k))
+        if j is None or (need_monthly and i - j != k):
+            return None
         rs = []
-        for j in range(i - k, i):
-            if j < 0:
-                return None
-            r = F[j].get(sid)
+        for t in range(j, i):
+            r = F[t].get(sid)
             if r is None:
                 return None
             rs.append(r)
@@ -188,7 +195,7 @@ def build(snaps, events, rev, today=None):
         return p - 1
 
     def vol12(i, sid):
-        rs = back(i, sid, 12)
+        rs = back(i, sid, 12, need_monthly=True)
         if rs is None:
             return None
         mu = sum(rs) / 12
