@@ -53,6 +53,8 @@ class HistoryMainTest(Sandbox):
             calls.append(ds)
             if ds == "TaiwanStockMonthRevenue":
                 return [{"revenue_year": 2026, "revenue_month": 1, "revenue": 1e9}]
+            if ds == "TaiwanStockSplitPrice":
+                return self.SPLIT
             return []
         daily.get, history.twse = fake_get, self.fake_twse
         start, history.START = history.START, (2025, 10)
@@ -80,6 +82,71 @@ class HistoryMainTest(Sandbox):
             history.mi_index(date(2024, 1, 31))
 
 
+    def run_main(self, split):
+        """split：TaiwanStockSplitPrice 要回傳的資料，或要丟出的例外。"""
+        def fake_get(ds, **p):
+            if ds == "TaiwanStockSplitPrice":
+                if isinstance(split, Exception):
+                    raise split
+                return split
+            return []
+        daily.get, history.twse = fake_get, self.fake_twse
+        start, history.START = history.START, (2025, 1)
+        os.environ["REV_BUDGET"] = "0"
+        try:
+            history.main()
+        finally:
+            history.START = start
+            del os.environ["REV_BUDGET"]
+
+    def data(self, name):
+        return os.path.join(self.dir, "data", name)
+
+    SPLIT = [{"date": "2025-06-18", "stock_id": "0050", "before_price": 188.65, "after_price": 47.16}]
+
+    def test_split_quota_without_cache_keeps_port_json(self):
+        with open(self.data("port.json"), "w") as f:
+            f.write('{"old": true}')
+        with self.assertRaises(SystemExit):
+            self.run_main(daily.Quota("limit"))
+        self.assertEqual(open(self.data("port.json")).read(), '{"old": true}')
+        st = json.load(open(self.data("hist_status.json")))
+        self.assertFalse(st["ok"])
+        self.assertFalse(st["port_updated"])
+        self.assertIn("股票分割", st["errors"][0])
+
+    def test_split_quota_uses_cache(self):
+        self.run_main(self.SPLIT)  # 第一次成功：建立快取
+        cache = json.load(open(self.data("hist_split.json")))
+        self.assertEqual(len(cache["events"]), 1)
+        os.remove(self.data("port.json"))
+        self.run_main(daily.Quota("limit"))  # 第二次額度用完：用快取，照樣產生 port.json
+        self.assertTrue(os.path.exists(self.data("port.json")))
+        self.assertTrue(json.load(open(self.data("hist_status.json")))["ok"])
+        self.run_main([])  # 回傳空的也當成沒查到：快取不會被清掉
+        self.assertEqual(len(json.load(open(self.data("hist_split.json")))["events"]), 1)
+
+    def test_split_cache_only_grows(self):
+        self.run_main(self.SPLIT)
+        self.run_main([{"date": "2025-07-01", "stock_id": "1101", "before_price": 20, "after_price": 10}])
+        ev = json.load(open(self.data("hist_split.json")))["events"]
+        self.assertEqual([e[1] for e in ev], ["0050", "1101"])
+
+    def test_leftover_tmp_is_removed(self):
+        open(self.data("port.json.tmp"), "w").write("{")
+        self.run_main(self.SPLIT)
+        self.assertFalse(os.path.exists(self.data("port.json.tmp")))
+
+
+class SanityTest(unittest.TestCase):
+    def test_0050_crash_is_flagged(self):
+        out = {"months": ["2025-04-30", "2025-05-30", "2025-06-30"], "b50": [1.2, -72.8, None]}
+        bad = history.sanity(out)
+        self.assertEqual(len(bad), 1)
+        self.assertIn("2025-05-30", bad[0])
+        self.assertEqual(history.sanity({"months": ["2020-02-28"], "b50": [-15.0]}), [])
+
+
 class RevenueTodoTest(unittest.TestCase):
     def test_priorities_budget_and_dead_stocks(self):
         now = datetime(2026, 12, 20)
@@ -93,6 +160,17 @@ class RevenueTodoTest(unittest.TestCase):
         seen = ["1101", "1102", "1103", "1104", "1105", "1106"]                    # 1106 沒資料
         self.assertEqual(history.revenue_todo(seen, rev, now, 10), ["1104", "1106", "1101"])
         self.assertEqual(history.revenue_todo(seen, rev, now, 2), ["1104", "1106"])
+
+    def test_stale_stocks_retry_monthly_if_still_listed(self):
+        now = datetime(2026, 12, 20)
+        rev = {
+            "2001": {"at": "2026-11-01", "from": "2009-01", "m": {"2026-05": 1}},   # 很久沒更新、還在上市、30 天前查過：重試
+            "2002": {"at": "2026-11-01", "from": "2009-01", "m": {"2026-05": 1}},   # 很久沒更新、已不在快照（下市）：不抓
+            "2003": {"at": "2026-11-01", "from": "2009-01", "m": {}},               # 第一次抓回空的、還在上市：重試
+            "2004": {"at": "2026-12-10", "from": "2009-01", "m": {}},               # 空的但 30 天內查過：先不抓
+        }
+        listed = {"2001", "2003", "2004"}
+        self.assertEqual(history.revenue_todo(list(rev), rev, now, 10, listed), ["2001", "2003"])
 
 
 if __name__ == "__main__":
