@@ -118,6 +118,14 @@ def revenue_stats(rows):
     return out
 
 
+def write_json(path, obj, **kw):
+    """先寫暫存檔再改名，避免中斷時留下寫一半的檔案。"""
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, **kw)
+    os.replace(tmp, path)
+
+
 def ago(n):
     return (datetime.now(TW) - timedelta(days=n)).strftime("%Y-%m-%d")
 
@@ -425,7 +433,7 @@ def main():
         if c.get("stats"):
             a.update(c["stats"])
     print("月營收今天重新查詢", n_rev, "檔")
-    json.dump(cache, open(cache_path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    write_json(cache_path, cache, separators=(",", ":"))
 
     # 最後用同一套規則（與網頁 score.js 相同）把法人、相對強弱、營收一起算進分數
     for sid, (a, px, inst) in list(results.items()):
@@ -448,7 +456,7 @@ def main():
         # 一檔都沒掃到：保留上一份報告的內容，標明是舊資料
         old["stale_at"] = datetime.now(TW).strftime("%Y-%m-%d %H:%M")  # generated 保留原本的產生時間
         old["partial"], old["stale"], old["errors"] = True, True, errors + ["這次沒有掃到任何股票，內容是上一次的報告"]
-        json.dump(old, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        write_json(out_path, old, indent=1)
         print("沒有掃到股票，保留舊報告")
         return
     dates = [a["date"] for a, _, _ in results.values()]
@@ -470,7 +478,7 @@ def main():
         },
     }
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    json.dump(report, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    write_json(out_path, report, indent=1)
     print("done", report["date"], len(results), "stocks")
 
 
