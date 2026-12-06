@@ -6,23 +6,45 @@ on:
 # 19:21 的收盤報告推播不在這裡：那是 Claude 排程任務，讀 data/report.json 寫白話報告推到手機
 permissions:
   contents: write
+concurrency:
+  group: daily-scan
+  cancel-in-progress: false
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: 單元測試（含網頁與 Python 評分是否一致）
+        run: python -m unittest discover -s tests -v
       - name: 執行掃描
+        if: ${{ !cancelled() }}   # 測試失敗也照樣出報告（Actions 會顯示紅色提醒）
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: python scripts/daily.py
+      - name: 組合回測歷史資料
+        if: ${{ !cancelled() }}   # 測試失敗也照樣出報告（Actions 會顯示紅色提醒）
+        continue-on-error: true   # 證交所連不上時不影響每日報告
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          REV_BUDGET: "60"
+        run: python scripts/history.py
       - name: 存回報告
+        if: ${{ !cancelled() }}   # 測試失敗也照樣出報告（Actions 會顯示紅色提醒）
         run: |
           git config user.name "daily-bot"
           git config user.email "daily-bot@users.noreply.github.com"
-          git add data/report.json data/cache.json
-          git diff --cached --quiet || git commit -m "每日報告 $(date -u +%F)"
-          git push
+          git add data/
+          git diff --cached --quiet && exit 0
+          git commit -m "每日報告 $(date -u +%F)"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
