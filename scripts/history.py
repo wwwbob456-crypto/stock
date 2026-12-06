@@ -20,7 +20,12 @@ ROOT = os.path.dirname(HERE)
 D = lambda *p: os.path.join(ROOT, "data", *p)
 START = (2010, 1)
 TOP = 200
+MIN_ROWS = 700  # 2010 年起每天實際有 757–1,095 檔上市股票；少於這個數字代表資料不完整
 _last_call = [0.0]
+
+
+class FetchError(Exception):
+    """證交所連不上或資料不完整：這次就停，下次排程再補，不默默改抓別天。"""
 
 
 def load(path, default):
@@ -31,7 +36,11 @@ def load(path, default):
 
 
 def save(path, obj):
-    json.dump(obj, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    """先寫暫存檔再改名：中途被中斷也不會留下寫一半的 JSON。"""
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, path)
 
 
 def twse(url):
@@ -77,22 +86,38 @@ def parse_mi_index(j):
     return out
 
 
+def mi_index(d):
+    """抓某一天的全市場行情。連線錯誤重試 3 次，還是失敗就丟出 FetchError。
+    回傳 None 代表那天沒有開市（證交所回「沒有符合條件的資料」）。"""
+    url = f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={d:%Y%m%d}&type=ALLBUT0999&response=json"
+    err = None
+    for k in range(3):
+        try:
+            j = twse(url)
+            break
+        except Exception as e:  # 連線錯誤、HTTP 錯誤、回應不是 JSON
+            err = e
+            time.sleep(5 * (k + 1))
+    else:
+        raise FetchError(f"{d} 連不到證交所（重試 3 次）：{err}")
+    if j.get("stat") != "OK":
+        return None
+    rows = parse_mi_index(j)
+    if len(rows) < MIN_ROWS:
+        raise FetchError(f"{d} 只有 {len(rows)} 檔，少於 {MIN_ROWS}，資料可能不完整")
+    return rows
+
+
 def snapshot(y, m):
-    """當月最後一個交易日的全市場資料。"""
+    """當月最後一個交易日的全市場資料（往前找沒開市的日子）。"""
     d = (date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1))
     for _ in range(12):
         if d.weekday() < 5:
-            try:
-                j = twse(f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={d:%Y%m%d}&type=ALLBUT0999&response=json")
-            except Exception as e:
-                print("MI_INDEX 失敗", d, e)
-                j = {}
-            if j.get("stat") == "OK":
-                rows = parse_mi_index(j)
-                if len(rows) >= 300:
-                    return d.isoformat(), rows
+            rows = mi_index(d)
+            if rows:
+                return d.isoformat(), rows
         d -= timedelta(days=1)
-    return None, None
+    raise FetchError(f"{y}-{m:02d} 最後 12 天都沒有行情")
 
 
 def next_day(date_str):
@@ -100,19 +125,36 @@ def next_day(date_str):
     d = date.fromisoformat(date_str) + timedelta(days=1)
     for _ in range(12):
         if d > date.today():
-            return None, None
+            return None, None  # 還沒到：下次再抓
         if d.weekday() < 5:
-            try:
-                j = twse(f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={d:%Y%m%d}&type=ALLBUT0999&response=json")
-            except Exception as e:
-                print("MI_INDEX 失敗", d, e)
-                j = {}
-            if j.get("stat") == "OK":
-                rows = parse_mi_index(j)
-                if len(rows) >= 300:
-                    return d.isoformat(), {k: [v[3], v[1]] for k, v in rows.items()}
+            rows = mi_index(d)
+            if rows:
+                return d.isoformat(), {k: [v[3], v[1]] for k, v in rows.items()}
         d += timedelta(days=1)
-    return None, None
+    raise FetchError(f"{date_str} 之後 12 天都沒有行情")
+
+
+def revenue_todo(seen, rev, now, budget):
+    """這次要抓月營收的股票（最多 budget 檔）。
+    優先：沒有資料 → 舊快取（只有 2018 年以後、缺 from）→ 還沒有上個月營收、3 天內沒查過的。
+    最新營收比目標月份舊 3 個月以上（約 90 天沒更新，多半是下市或合併）就不再重抓。"""
+    target = "%d-%02d" % prev_month(now.year, now.month)
+    dead = "%d-%02d" % prev_month(now.year, now.month, 4)
+    recent = (now - timedelta(days=3)).strftime("%Y-%m-%d")
+
+    def rank(s):
+        c = rev.get(s)
+        if not c:
+            return 1
+        if c.get("from", "2018-01") > "2009-01":
+            return 0
+        last = max(c.get("m") or {"0000-00": 0})
+        if last >= target or last < dead or c.get("at", "") >= recent:
+            return None
+        return 2
+
+    pri = {s: rank(s) for s in seen}
+    return sorted((s for s, r in pri.items() if r is not None), key=lambda s: (pri[s], s))[: max(0, int(budget))]
 
 
 def roc_date(s):
@@ -295,30 +337,36 @@ def main():
     now = datetime.now(daily.TW)
     last = prev_month(now.year, now.month)
     fetched = 0
-    for y, m in month_iter(*START, *last):
-        k = f"{y}-{m:02d}"
-        if k in snaps:
-            continue
-        d, rows = snapshot(y, m)
-        if rows:
+    errors = []
+    try:
+        for y, m in month_iter(*START, *last):
+            k = f"{y}-{m:02d}"
+            if k in snaps:
+                continue
+            d, rows = snapshot(y, m)
             snaps[k] = {"date": d, "px": rows}
             fetched += 1
             if fetched % 12 == 0:
                 save(D("hist_snap.json"), snaps)
-        else:
-            print("抓不到月底資料", k)
+    except FetchError as e:
+        errors.append(str(e))
+        print("⚠️ 月底快照中斷：", e)
     save(D("hist_snap.json"), snaps)
     print("月底快照", len(snaps), "個月，本次新增", fetched)
     nx = 0
-    for k in sorted(snaps):
-        if snaps[k].get("exec"):
-            continue
-        d, rows = next_day(snaps[k]["date"])
-        if rows:
-            snaps[k]["exec"] = {"date": d, "px": rows}
-            nx += 1
-            if nx % 12 == 0:
-                save(D("hist_snap.json"), snaps)
+    try:
+        for k in sorted(snaps):
+            if snaps[k].get("exec"):
+                continue
+            d, rows = next_day(snaps[k]["date"])
+            if rows:
+                snaps[k]["exec"] = {"date": d, "px": rows}
+                nx += 1
+                if nx % 12 == 0:
+                    save(D("hist_snap.json"), snaps)
+    except FetchError as e:
+        errors.append(str(e))
+        print("⚠️ 隔天行情中斷：", e)
     save(D("hist_snap.json"), snaps)
     print("隔天開盤成交價，本次新增", nx, "個月")
 
@@ -346,18 +394,9 @@ def main():
         p = snaps[k]["px"]
         top = sorted((s for s in p if not s.startswith("0")), key=lambda s: p[s][2], reverse=True)[:TOP]
         seen.update(top)
-    target = "%d-%02d" % prev_month(now.year, now.month)
     today = now.strftime("%Y-%m-%d")
-
-    def need(s):
-        c = rev.get(s)
-        if not c or c.get("from", "2018-01") > "2009-01":
-            return 0  # 沒有資料，或只抓到 2018 年以後的舊快取
-        if max(c.get("m") or {"0": 0}) < target and c.get("at", "") < (now - timedelta(days=3)).strftime("%Y-%m-%d"):
-            return 1
-        return 9
-
-    todo = sorted((s for s in seen if need(s) < 9), key=lambda s: (need(s), 0 if s in rev else 1))  # 舊快取（缺 from）優先重抓[: int(os.environ.get("REV_BUDGET", "60"))]
+    todo = revenue_todo(seen, rev, now, os.environ.get("REV_BUDGET") or 60)
+    print("月營收這次要抓", len(todo), "檔")
     for s in todo:
         try:
             rows = daily.get("TaiwanStockMonthRevenue", data_id=s, start_date="2009-01-01")
@@ -371,8 +410,16 @@ def main():
 
     if len(snaps) >= 14:
         out = build(snaps, events, rev)
-        save(D("port.json"), out)
-        print("port.json：", out["months"][0], "到", out["months"][-1], len(out["months"]), "個月")
+        out["errors"] = errors
+        old = load(D("port.json"), {})
+        same = {k: v for k, v in old.items() if k != "generated"} == {k: v for k, v in out.items() if k != "generated"}
+        if same:
+            print("port.json 內容沒有變，不重寫（避免 git 歷史每天多一份）")
+        else:
+            save(D("port.json"), out)
+            print("port.json：", out["months"][0], "到", out["months"][-1], len(out["months"]), "個月")
+    if errors:
+        raise SystemExit("證交所資料沒抓完：" + "；".join(errors) + "（已抓到的已存檔，下次排程會接著補）")
 
 
 if __name__ == "__main__":
