@@ -37,6 +37,7 @@ jobs:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: python scripts/daily.py
       - name: 組合回測歷史資料
+        id: hist
         if: ${{ !cancelled() }}   # 測試失敗也照樣出報告（Actions 會顯示紅色提醒）
         continue-on-error: true   # 證交所連不上時不影響每日報告
         timeout-minutes: 35
@@ -57,4 +58,10 @@ jobs:
             git pull --rebase origin main && git push && exit 0
             sleep 5
           done
+          exit 1
+      - name: 回補有錯誤就標紅（每日報告已經存好）
+        if: ${{ !cancelled() && steps.hist.outcome == 'failure' }}
+        run: |
+          cat data/hist_status.json 2>/dev/null || true
+          echo "::error::組合回測歷史資料這一步失敗，詳見上面的訊息與 data/hist_status.json"
           exit 1
