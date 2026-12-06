@@ -168,6 +168,8 @@ select{min-width:0;flex:1 1 200px}
     <div class="stats" id="fund"></div>
     <div class="small" style="margin-top:10px">月營收（億元，柱）與年增率（%，線）</div>
     <div class="sub" id="c3" style="height:220px"></div>
+    <h3 style="--c:#0b5d63">財報：近 8 季 EPS、毛利率、ROE</h3>
+    <div id="fin"></div>
     <h3 style="--c:#c2185b">三大法人買賣超（張）</h3>
     <div class="scroll"><table id="inst"></table></div>
     <h3 style="--c:#2f6fdb">近期新聞與情緒</h3>
@@ -214,6 +216,12 @@ select{min-width:0;flex:1 1 200px}
   </form>
   <div class="stats" id="holdSum" style="margin-top:14px"></div>
   <div class="scroll"><table id="holdT" style="margin-top:12px"></table></div>
+  <h3 style="--c:#c2185b">組合風險與部位大小</h3>
+  <div class="pgrid">
+    <label>總資金（含現金，元）<input id="h_capital" type="number" min="0" step="1000" placeholder="不填就只算股票部位"></label>
+    <label>每一檔停損時，最多虧總資金的<select id="h_risk"><option value="0.5">0.5%</option><option value="1" selected>1%</option><option value="2">2%</option></select></label>
+  </div>
+  <div id="holdRisk"></div>
   <details><summary>搬家：匯出／匯入持股</summary>
     <p class="small">在舊裝置按「匯出並複製」，到新裝置貼上後按「匯入」。</p>
     <textarea id="hio" rows="4" style="width:100%;font-size:14px"></textarea>
@@ -329,8 +337,9 @@ async function fetchStock(id,full){
   const [div,inst]=await Promise.all([get('TaiwanStockDividendResult',{data_id:id,start_date:ago(1100)}).catch(()=>[]),get('TaiwanStockInstitutionalInvestorsBuySell',{data_id:id,start_date:ago(1100)}).catch(()=>[])]);
   const split=(await getSplits()).filter(x=>x.stock_id===id);
   const o={raw,div,inst,split,at:Date.now(),full:false};
-  if(full){[o.news,o.per,o.rev]=await Promise.all([loadNews(id),get('TaiwanStockPER',{data_id:id,start_date:ago(20)}).catch(()=>[]),get('TaiwanStockMonthRevenue',{data_id:id,start_date:ago(800)}).catch(()=>[])]);o.full=true}
-  return CACHE[id]=Object.assign(c&&c.full?c:{},o,c&&c.full&&!full?{news:c.news,per:c.per,rev:c.rev,full:true}:{});
+  if(full){const etf=id.startsWith('0');[o.news,o.per,o.rev,o.fs,o.bs]=await Promise.all([loadNews(id),get('TaiwanStockPER',{data_id:id,start_date:ago(20)}).catch(()=>[]),get('TaiwanStockMonthRevenue',{data_id:id,start_date:ago(800)}).catch(()=>[]),
+    etf?[]:get('TaiwanStockFinancialStatements',{data_id:id,start_date:ago(1000)}).catch(()=>[]),etf?[]:get('TaiwanStockBalanceSheet',{data_id:id,start_date:ago(1000)}).catch(()=>[])]);o.full=true}
+  return CACHE[id]=Object.assign(c&&c.full?c:{},o,c&&c.full&&!full?{news:c.news,per:c.per,rev:c.rev,fs:c.fs,bs:c.bs,full:true}:{});
 }
 async function load(id){
   cur=id;$('msg').textContent=`讀取 ${id} 資料中…`;
@@ -338,7 +347,7 @@ async function load(id){
   try{
     const [s,tx]=await Promise.all([fetchStock(id,true),getTX()]);
     const txm={};tx.forEach(r=>txm[r.date]=+r.close);
-    LASTERR='';last={id,raw:s.raw,div:s.div,split:s.split,px:adjust(s.raw,ADJ?s.div:[],s.split),inst:s.inst,news:s.news,per:s.per,rev:s.rev,txm};render();
+    LASTERR='';last={id,raw:s.raw,div:s.div,split:s.split,px:adjust(s.raw,ADJ?s.div:[],s.split),inst:s.inst,news:s.news,per:s.per,rev:s.rev,fs:s.fs||[],bs:s.bs||[],txm};render();
     $('msg').textContent='';$('out').hidden=false;
     if(view()==='lab')renderLab();else if(location.hash!=='#s'+id)location.hash='s'+id;
   }catch(e){const m='讀取失敗：'+e.message;LASTERR=m;$('msg').textContent=m;LD=null;$('out').hidden=true;if(view()==='lab'){$('labRes').innerHTML='';renderLab()}}
@@ -392,6 +401,7 @@ function render(){
   const yoy=rv.map(r=>{const [Y,Mo]=r.k.split('-');const pv=rmap[`${+Y-1}-${Mo}`];return pv?(r.v-pv)/pv*100:null});
   const ly=yoy[yoy.length-1];
   if(ly!=null)add('營收',ly>15?1:ly<-10?-1:ly>0?0.5:-0.5,`最新月營收(${rv[rv.length-1].k}) 年增 ${ly.toFixed(1)}%`);
+  $('fin').innerHTML=finHTML(id,last.fs,last.bs);
   $('fund').innerHTML=[['本益比',p?.PER,'倍'],['股價淨值比',p?.PBR,'倍'],['殖利率',p?.dividend_yield,'%'],['最新營收年增',ly,'%']].map(([a,b,u])=>`<div><span class="small">${a}</span><b>${b==null||b===''||+b===0&&a!=='最新營收年增'?'—':esc((+b).toFixed(2))+u}</b></div>`).join('');
   const sum5=days.reduce((s,d)=>s+Object.values(byDay[d]).reduce((a,b)=>a+b,0),0);
   if(days.length)add('法人',sum5>0?1:sum5<0?-1:0,`近 ${days.length} 日三大法人合計${sum5>=0?'買超':'賣超'} ${Math.abs(Math.round(sum5)).toLocaleString()} 張`);
@@ -722,7 +732,7 @@ async function quick(id){
   if(QC[id])return QC[id];
   QC[id]=(async()=>{const [raw,dv]=await Promise.all([get('TaiwanStockPrice',{data_id:id,start_date:ago(200)}),ADJ?get('TaiwanStockDividendResult',{data_id:id,start_date:ago(200)}).catch(()=>[]):[]]);const px=adjust(raw,dv,(await getSplits()).filter(x=>x.stock_id===id));const c=px.map(r=>+r.close),n=c.length-1;if(n<61)return null;
     const CORE=SCORE.scoreCore({c,h:px.map(r=>+r.max),l:px.map(r=>+r.min),v:px.map(r=>r.Trading_Volume/1000)});
-    return{close:c[n],chg:c[n]-c[n-1],pct:(c[n]/c[n-1]-1)*100,date:px[n].date,verdict:CORE.verdict,m20:CORE.vals.m20,m60:CORE.vals.m60}})().catch(()=>null);
+    return{close:c[n],chg:c[n]-c[n-1],pct:(c[n]/c[n-1]-1)*100,date:px[n].date,verdict:CORE.verdict,m20:CORE.vals.m20,m60:CORE.vals.m60,t:px.map(r=>r.date),cs:c}})().catch(()=>null);
   return QC[id];
 }
 function myHold(price){
@@ -732,6 +742,34 @@ function myHold(price){
   const warn=+h.sl&&price<=h.sl?'<b class="dn">已跌破停損價</b>':+h.tp&&price>=h.tp?'<b class="up">已達停利價</b>':'';
   $('myhold').innerHTML=`<div class="rule">我的持股：${h.qty} 張，成本 ${f2(h.cost)}，未實現損益 ${pc(pct)}（${Math.round(pl).toLocaleString()} 元）${warn?'・'+warn:''}</div>`;
 }
+
+// ---------- 財報（季） ----------
+function finQ(fs,bs){
+  const F={},Q={};fs.forEach(r=>{(F[r.date]??={})[r.type]=+r.value});bs.forEach(r=>{(Q[r.date]??={})[r.type]=+r.value});
+  const eqOf=d=>Q[d]?.EquityAttributableToOwnersOfParent??Q[d]?.Equity??null;
+  const ds=Object.keys(F).sort();
+  return ds.map((d,i)=>{const f=F[d],eq=eqOf(d),pe=i>0?eqOf(ds[i-1]):null,avg=eq&&pe?(eq+pe)/2:eq,ni=f.EquityAttributableToOwnersOfParent??f.IncomeAfterTaxes??null;
+    return{d,q:`${d.slice(0,4)} Q${Math.ceil(+d.slice(5,7)/3)}`,eps:f.EPS??null,rev:f.Revenue??null,
+      gm:f.Revenue&&f.GrossProfit!=null?f.GrossProfit/f.Revenue*100:null,om:f.Revenue&&f.OperatingIncome!=null?f.OperatingIncome/f.Revenue*100:null,
+      roe:ni!=null&&avg>0?ni/avg*400:null}});
+}
+function finHTML(id,fs,bs){
+  if(id.startsWith('0'))return '<p class="small">ETF 沒有自己的財報，這一段不適用。</p>';
+  const A=finQ(fs||[],bs||[]);if(!A.length)return '<p class="small">抓不到財報資料（可能是 FinMind 額度用完，或這檔沒有季報）。</p>';
+  const by={};A.forEach(x=>by[x.d]=x);const ly=x=>by[(+x.d.slice(0,4)-1)+x.d.slice(4)];
+  const L=A.slice(-8).reverse(),n=A[A.length-1],p=ly(n);
+  const s4=A.slice(-4),p4=A.slice(-8,-4),sum=a=>a.reduce((t,x)=>t+(x.eps??0),0);
+  const e4=s4.length===4&&s4.every(x=>x.eps!=null)?sum(s4):null,e4p=p4.length===4&&p4.every(x=>x.eps!=null)?sum(p4):null;
+  let up=0;for(let i=A.length-1;i>=0;i--){const y=ly(A[i]);if(y&&A[i].eps!=null&&y.eps!=null&&A[i].eps>y.eps)up++;else break}
+  const f1=(x,u='%')=>x==null?'—':x.toFixed(1)+u,yo=(a,b)=>a==null||b==null||b<=0?'—':pc((a/b-1)*100);
+  const line=[e4!=null&&`近 4 季 EPS 合計 <b>${e4.toFixed(2)}</b> 元${e4p!=null?`（前 4 季 ${e4p.toFixed(2)} 元，${e4p>0?pc((e4/e4p-1)*100):'—'}）`:''}`,
+    n.gm!=null&&`最新一季（${n.q}）毛利率 <b>${n.gm.toFixed(1)}%</b>${p?.gm!=null?`（去年同季 ${p.gm.toFixed(1)}%）`:''}`,
+    n.roe!=null&&`ROE（年化）<b>${n.roe.toFixed(1)}%</b>${p?.roe!=null?`（去年同季 ${p.roe.toFixed(1)}%）`:''}`,
+    up>=2&&`EPS 已連續 ${up} 季比去年同季成長`].filter(Boolean).join('；');
+  return `<p>${line}。</p><div class="scroll"><table><tr><th>季別</th><th>EPS（元）</th><th>EPS 年增</th><th>營收（億）</th><th>毛利率</th><th>營業利益率</th><th>ROE（年化）</th></tr>${L.map(x=>{const y=ly(x);return `<tr><td>${x.q}</td><td>${x.eps==null?'—':x.eps.toFixed(2)}</td><td>${yo(x.eps,y?.eps)}</td><td>${x.rev==null?'—':(x.rev/1e8).toLocaleString(undefined,{maximumFractionDigits:0})}</td><td>${f1(x.gm)}</td><td>${f1(x.om)}</td><td>${f1(x.roe)}</td></tr>`}).join('')}</table></div>
+  <p class="small">每一列都是「單季」數字。季報在季底後約 45 天才公布（第 4 季要到隔年 3 月底），不是即時資料。ROE 用單季歸屬母公司淨利 ×4 ÷ 平均股東權益估算。金融股沒有毛利率。這一段只供參考，沒有算進上面的綜合判讀分數。</p>`;
+}
+
 async function renderHold(){
   const H=holds();
   if(!H.length){$('holdT').innerHTML='';$('holdSum').innerHTML='<p class="small">還沒有持股紀錄，用上面的表單新增。</p>';return}
@@ -744,6 +782,7 @@ async function renderHold(){
     return `<tr><td><a href="#s${esc(h.id)}">${esc(h.id)} ${esc(INFO[h.id]?.name||'')}</a></td><td>${h.qty}</td><td>${f2(h.cost)}</td><td>${f2(q.close)}<br><span class="small ${q.chg>=0?'up':'dn'}">${q.pct.toFixed(2)}%</span></td><td class="${v>=c0?'up':'dn'}">${Math.round(v-c0).toLocaleString()}<br><span class="small">${((v/c0-1)*100).toFixed(1)}%</span></td><td>${+h.sl?f2(h.sl):'—'} / ${+h.tp?f2(h.tp):'—'}</td><td class="${st[1]}"><b>${st[0]}</b></td><td>${q.verdict}</td><td><button type="button" class="ghost2 del" data-i="${i}">刪除</button></td></tr>`}).join('');
   $('holdT').innerHTML='<tr><th>股票</th><th>張數</th><th>成本</th><th>現價</th><th>損益(元)</th><th>停損/停利</th><th>狀態</th><th>指標</th><th></th></tr>'+rows;
   const pl=mv-cost;
+  renderRisk(H,Q,mv);
   $('holdSum').innerHTML=[['總成本',Math.round(cost).toLocaleString()],['總市值',Math.round(mv).toLocaleString()],['未實現損益',Math.round(pl).toLocaleString()],['報酬率',(cost?pl/cost*100:0).toFixed(2)+'%']].map(([a,b])=>`<div><span class="small">${a}</span><b>${b}</b></div>`).join('');
 }
 $('hf').addEventListener('submit',e=>{e.preventDefault();const id=resolve($('h_id').value||'');const qty=+$('h_qty').value,cost=+$('h_cost').value;if(!id||!(qty>0)||!(cost>0)){$('holdSum').innerHTML='<p class="small">請填代號、張數和成本。</p>';return}
@@ -752,6 +791,43 @@ $('holdT').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)r
 $('hexp').addEventListener('click',async()=>{$('hio').value=JSON.stringify(holds());try{await navigator.clipboard.writeText($('hio').value);$('hexp').textContent='已複製'}catch(e){$('hio').select()}});
 $('himp').addEventListener('click',()=>{try{const a=JSON.parse($('hio').value);if(!Array.isArray(a))throw 0;const ok=a.filter(x=>x&&x.id&&+x.qty>0&&+x.cost>0).map(x=>({id:String(x.id),qty:+x.qty,cost:+x.cost,sl:+x.sl||0,tp:+x.tp||0}));ls.set('holds',ok);renderHold()}catch(e){$('holdSum').innerHTML='<p class="small">匯入失敗：內容格式不對。</p>'}});
 
+
+// ---------- 組合風險 ----------
+$('h_capital').value=ls.get('hcap','')||'';$('h_risk').value=String(ls.get('hrisk',1));
+$('h_capital').addEventListener('change',()=>{ls.set('hcap',+$('h_capital').value||'');renderHold()});
+$('h_risk').addEventListener('change',()=>{ls.set('hrisk',+$('h_risk').value);renderHold()});
+async function renderRisk(H,Q,mv){
+  const box=$('holdRisk'),cap=+ls.get('hcap',0)||0,rk=(+ls.get('hrisk',1)||1)/100,base=Math.max(cap,mv);
+  const it=H.map((h,i)=>({h,q:Q[i]})).filter(x=>x.q&&mv>0);if(!it.length){box.innerHTML='';return}
+  const f0=x=>Math.round(x).toLocaleString(),p1=x=>x.toFixed(1)+'%';
+  it.forEach(x=>{x.v=x.q.close*x.h.qty*1000;x.w=x.v/base;x.ws=x.v/mv;
+    x.loss=+x.h.sl?Math.max(0,x.q.close-x.h.sl)*x.h.qty*1000:null;
+    x.maxQty=+x.h.sl&&x.q.close>x.h.sl?base*rk/((x.q.close-x.h.sl)*1000):null});
+  const top=it.reduce((a,x)=>x.w>a.w?x:a),ind={};it.forEach(x=>{const k=INFO[x.h.id]?.ind||'其他';ind[k]=(ind[k]||0)+x.w});
+  const topInd=Object.entries(ind).sort((a,b)=>b[1]-a[1])[0];
+  const noSl=it.filter(x=>x.loss==null),slLoss=it.reduce((a,x)=>a+(x.loss||0),0);
+  // 用目前權重回推近 200 個交易日：年化波動、最大回落、對大盤的 Beta
+  const tx=await getTX(),txc={};tx.forEach(r=>txc[r.date]=+r.close);
+  const maps=it.map(x=>{const m={};x.q.t.forEach((d,i)=>m[d]=x.q.cs[i]);return m});
+  const ds=it[0].q.t.filter(d=>maps.every(m=>m[d]!=null)&&txc[d]!=null);
+  let vol=null,mdd=null,beta=null;
+  if(ds.length>40){const pr=[],xr=[];for(let k=1;k<ds.length;k++){let r=0;it.forEach((x,j)=>r+=x.ws*(maps[j][ds[k]]/maps[j][ds[k-1]]-1));pr.push(r);xr.push(txc[ds[k]]/txc[ds[k-1]]-1)}
+    const mu=a=>a.reduce((s,x)=>s+x,0)/a.length,mp=mu(pr),mx=mu(xr);
+    vol=Math.sqrt(pr.reduce((s,x)=>s+(x-mp)**2,0)/(pr.length-1)*252)*100;
+    beta=pr.reduce((s,x,i)=>s+(x-mp)*(xr[i]-mx),0)/xr.reduce((s,x)=>s+(x-mx)**2,0);
+    let v=1,pk=1,dd=0;pr.forEach(r=>{v*=1+r;pk=Math.max(pk,v);dd=Math.min(dd,v/pk-1)});mdd=dd*100}
+  const warn=[top.w>0.25&&`單一持股「${esc(top.h.id)} ${esc(INFO[top.h.id]?.name||'')}」占${cap?'總資金':'股票部位'} ${p1(top.w*100)}，超過 25%，一檔出事影響很大`,
+    topInd&&topInd[1]>0.5&&it.length>1&&`「${esc(topInd[0])}」產業占 ${p1(topInd[1]*100)}，超過一半，同產業常常一起漲跌`,
+    slLoss/base>0.06&&`如果全部跌到停損價，會虧掉${cap?'總資金':'股票部位'}的 ${p1(slLoss/base*100)}，超過常見的 6% 上限`,
+    noSl.length&&`有 ${noSl.length} 檔沒設停損（${noSl.map(x=>esc(x.h.id)).join('、')}），最壞情況算不出來`,
+    beta!=null&&beta>1.3&&`組合的 Beta 是 ${beta.toFixed(2)}，大盤跌 10% 時，這個組合歷史上大約會跌 ${(beta*10).toFixed(0)}%`,
+    it.some(x=>x.maxQty!=null&&x.h.qty>x.maxQty*1.05)&&`有持股超過「每一檔停損最多虧 ${rk*100}%」的建議張數（見下表）`].filter(Boolean);
+  const t=(a,b)=>`<div><span class="small">${a}</span><b>${b}</b></div>`;
+  box.innerHTML=`<div class="stats">${cap?t('股票占總資金',p1(mv/cap*100)):''}${t('最大單一持股',p1(top.w*100))}${t('最大產業',topInd?esc(topInd[0])+' '+p1(topInd[1]*100):'—')}${t('全部停損會虧',f0(slLoss)+'（'+p1(slLoss/base*100)+'）')}${t('年化波動',vol==null?'—':p1(vol))}${t('近 200 天最大回落',mdd==null?'—':p1(mdd))}${t('Beta（對大盤）',beta==null?'—':beta.toFixed(2))}</div>
+  ${warn.length?`<div class="warnbox" style="margin-top:8px"><b>要注意：</b><ul style="margin:4px 0 0;padding-left:20px">${warn.map(w=>`<li>${w}</li>`).join('')}</ul></div>`:'<p class="up"><b>✅ 沒有超過常見的風控上限。</b></p>'}
+  <div class="scroll"><table style="margin-top:10px"><tr><th>股票</th><th>占比</th><th>離停損</th><th>跌到停損會虧</th><th>建議最多張數</th><th>狀態</th></tr>${it.map(x=>`<tr><td>${esc(x.h.id)} ${esc(INFO[x.h.id]?.name||'')}</td><td>${p1(x.w*100)}</td><td>${+x.h.sl?p1((x.q.close-x.h.sl)/x.q.close*100):'—'}</td><td>${x.loss==null?'—':f0(x.loss)+'<br><span class="small">'+p1(x.loss/base*100)+'</span>'}</td><td>${x.maxQty==null?'—':x.maxQty.toFixed(x.maxQty<10?2:0)}</td><td>${x.loss==null?'<span class="dn">沒設停損</span>':x.q.close<=x.h.sl?'<span class="dn">已跌破停損</span>':x.h.qty>x.maxQty*1.05?'<span class="dn">部位太大</span>':'在範圍內'}</td></tr>`).join('')}</table></div>
+  <p class="small">「建議最多張數」＝總資金 × ${rk*100}% ÷（現價 − 停損價）÷ 1000，意思是就算跌到停損，這一檔最多只虧總資金的 ${rk*100}%。單檔不超過 25%、全部停損合計不超過 6%，是常見的風控經驗法則，不是保證。波動、回落和 Beta 是用「現在的持股比例」回推近 200 個交易日算的，${cap?'':'沒填總資金時，占比都以股票部位計算；'}未計入現金。</p>`;
+}
 
 // ---------- 組合回測 ----------
 let PD=null,portCh=null;
@@ -826,7 +902,7 @@ async function renderPort(){
   portCh=LightweightCharts.createChart($('c7'),{layout:{background:{color:'transparent'},textColor:getComputedStyle(document.body).color},grid:{vertLines:{visible:false},horzLines:{color:'rgba(128,128,128,.15)'}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,fixLeftEdge:true,fixRightEdge:true,lockVisibleTimeRangeOnResize:true},autoSize:true});
   [['c','#9aa5ab'],['b','#2f6fdb'],['a','#f08a24']].forEach(([k,col])=>portCh.addLineSeries({color:col,lineWidth:2,priceLineVisible:false}).setData(R.C.map(x=>({time:x.t,value:+x[k].toFixed(4)}))));
   portCh.timeScale().fitContent();
-  $('portYears').innerHTML=`<h3 style="--c:#2f6fdb">每年報酬</h3><div class="scroll"><table><tr><th>年份</th><th>策略</th><th>0050</th><th>同池平均</th><th>贏 0050？</th></tr>${Object.entries(R.yr).map(([y,v])=>`<tr><td>${y}</td><td>${pc((v[0]-1)*100)}</td><td>${pc((v[1]-1)*100)}</td><td>${pc((v[2]-1)*100)}</td><td>${v[0]>v[1]?'<b class="up">贏</b>':'<span class="dn">輸</span>'}</td></tr>`).join('')}</table></div>`;
+  $('portYears').innerHTML=`<h3 style="--c:#2f6fdb">每年報酬</h3><div class="scroll"><table><tr><th>年份</th><th>策略</th><th>0050</th><th>同池平均</th><th>對 0050</th></tr>${Object.entries(R.yr).map(([y,v])=>`<tr><td>${y}</td><td>${pc((v[0]-1)*100)}</td><td>${pc((v[1]-1)*100)}</td><td>${pc((v[2]-1)*100)}</td><td>${Math.abs(v[0]-v[1])<1e-12?'平':v[0]>v[1]?'<b class="up">贏</b>':'<span class="dn">輸</span>'}</td></tr>`).join('')}</table></div>`;
   const L=D.months.length-1,now=pickAt(D,L,o),fn=PFACT.find(x=>x[0]===o.f)[1];
   $('portNow').innerHTML=`<h3 style="--c:#13a05a">照這組設定，${D.months[L]} 月底會選的股票</h3><p class="small">這只是規則算出來的名單，不是推薦；買之前請先看個股分析。</p><div class="scroll"><table><tr><th>股票</th><th>成交值排名</th><th>近 6 月</th><th>近 12 月</th><th>月波動</th><th>營收年增</th></tr>${now.map(r=>`<tr><td><a href="#s${esc(r[0])}">${esc(r[0])} ${esc(D.names[r[0]]||'')}</a></td><td>${r[1]}</td><td>${r[4]==null?'—':pc(r[4])}</td><td>${r[5]==null?'—':pc(r[5])}</td><td>${r[6]==null?'—':r[6].toFixed(1)+'%'}</td><td>${r[7]==null?'—':pc(r[7])}</td></tr>`).join('')}</table></div><p class="small">挑股依據：${esc(fn)}</p>`;
 }
