@@ -16,7 +16,7 @@ import daily  # noqa: E402  共用 get / Quota / fetch_json / num
 
 ROOT = os.path.dirname(HERE)
 D = lambda *p: os.path.join(ROOT, "data", *p)
-START = (2019, 1)
+START = (2010, 1)
 TOP = 200
 _last_call = [0.0]
 
@@ -275,8 +275,8 @@ def main():
 
     def need(s):
         c = rev.get(s)
-        if not c:
-            return 0
+        if not c or c.get("from", "2018-01") > "2009-01":
+            return 0  # 沒有資料，或只抓到 2018 年以後的舊快取
         if max(c.get("m") or {"0": 0}) < target and c.get("at", "") < (now - timedelta(days=3)).strftime("%Y-%m-%d"):
             return 1
         return 9
@@ -284,11 +284,11 @@ def main():
     todo = sorted((s for s in seen if need(s) < 9), key=need)[: int(os.environ.get("REV_BUDGET", "60"))]
     for s in todo:
         try:
-            rows = daily.get("TaiwanStockMonthRevenue", data_id=s, start_date="2018-01-01")
+            rows = daily.get("TaiwanStockMonthRevenue", data_id=s, start_date="2009-01-01")
         except daily.Quota:
             print("FinMind 額度用完，月營收先停")
             break
-        rev[s] = {"at": today, "m": {f"{r['revenue_year']}-{r['revenue_month']:02d}": float(r["revenue"]) for r in rows if r.get("revenue")}}
+        rev[s] = {"at": today, "from": "2009-01", "m": {f"{r['revenue_year']}-{r['revenue_month']:02d}": float(r["revenue"]) for r in rows if r.get("revenue")}}
         time.sleep(0.4)
     save(D("hist_rev.json"), rev)
     print("月營收已有", len(rev), "/", len(seen), "檔")
