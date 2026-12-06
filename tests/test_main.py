@@ -138,6 +138,70 @@ class HistoryMainTest(Sandbox):
         self.assertFalse(os.path.exists(self.data("port.json.tmp")))
 
 
+    def test_unchanged_data_does_not_rewrite(self):
+        self.run_main(self.SPLIT)
+        p = json.load(open(self.data("port.json")))
+        p["generated"] = "OLD"
+        with open(self.data("port.json"), "w") as f:
+            json.dump(p, f)
+        split_before = open(self.data("hist_split.json")).read()
+        self.run_main(self.SPLIT)  # 同樣的資料再跑一次（例如隔天）
+        self.assertEqual(json.load(open(self.data("port.json")))["generated"], "OLD")
+        self.assertNotIn("split_at", p)
+        self.assertEqual(open(self.data("hist_split.json")).read(), split_before)
+        self.assertFalse(json.load(open(self.data("hist_status.json")))["port_updated"])
+
+    def crash_twse(self, url):
+        """0050 在 2025-06 之後價格掉到 3 成（模擬一拆四沒還原）。"""
+        j = HistoryMainTest.fake_twse(self, url)
+        if "tables" in j:
+            d = re.search(r"date=(\d{8})", url).group(1)
+            p = "100" if d < "20250615" else "30"
+            j["tables"][0]["data"].append(["0050", "元大台灣50", "1", "1", "1000", p, p, p, p])
+        return j
+
+    def test_sanity_failure_keeps_port_json_and_allow_releases(self):
+        with open(self.data("port.json"), "w") as f:
+            f.write('{"old": true}')
+        self.fake_twse, orig = self.crash_twse, self.fake_twse
+        try:
+            with self.assertRaises(SystemExit) as cm:
+                self.run_main([{"date": "2020-01-01", "stock_id": "1101", "before_price": 2, "after_price": 1}])  # 沒有 0050 的分割
+            self.assertIn("allow_months", str(cm.exception))
+            self.assertEqual(open(self.data("port.json")).read(), '{"old": true}')
+            bad = [e for e in json.load(open(self.data("hist_status.json")))["errors"] if "0050" in e][0]
+            month = re.search(r"在 (\S+) 之後", bad).group(1)
+            os.environ["SANITY_ALLOW"] = month  # 確認是真的大跌：放行
+            try:
+                self.run_main([{"date": "2020-01-01", "stock_id": "1101", "before_price": 2, "after_price": 1}])
+            finally:
+                del os.environ["SANITY_ALLOW"]
+            self.assertIn("months", json.load(open(self.data("port.json"))))
+        finally:
+            self.fake_twse = orig
+
+    def test_crash_is_recorded_in_status(self):
+        def boom(*a, **k):
+            raise RuntimeError("boom")
+        daily.get, history.twse = boom, boom
+        orig, history.snapshot = history.snapshot, boom
+        try:
+            with self.assertRaises(RuntimeError):
+                history.run()
+        finally:
+            history.snapshot = orig
+        st = json.load(open(self.data("hist_status.json")))
+        self.assertFalse(st["ok"])
+        self.assertIn("boom", st["errors"][0])
+
+    def test_save_failure_leaves_no_tmp(self):
+        history.save(self.data("x.json"), {"a": 1})
+        with self.assertRaises(TypeError):
+            history.save(self.data("x.json"), {"a": object()})  # 寫到一半失敗
+        self.assertEqual(json.load(open(self.data("x.json"))), {"a": 1})
+        self.assertFalse(os.path.exists(self.data("x.json.tmp")))
+
+
 class SanityTest(unittest.TestCase):
     def test_0050_crash_is_flagged(self):
         out = {"months": ["2025-04-30", "2025-05-30", "2025-06-30"], "b50": [1.2, -72.8, None]}
@@ -145,6 +209,7 @@ class SanityTest(unittest.TestCase):
         self.assertEqual(len(bad), 1)
         self.assertIn("2025-05-30", bad[0])
         self.assertEqual(history.sanity({"months": ["2020-02-28"], "b50": [-15.0]}), [])
+        self.assertEqual(history.sanity(out, ["2025-05-30"]), [])
 
 
 class RevenueTodoTest(unittest.TestCase):
