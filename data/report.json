@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31 18:56",
+ "generated": "2027-01-01 18:57",
  "partial": false,
  "pool": "上市成交值前 130、上櫃成交值前 20（每天依成交值自動更新）",
  "errors": [],
@@ -542,7 +542,7 @@
      "key": "inst",
      "name": "法人",
      "score": 1,
-     "txt": "近5日 +3,559 張"
+     "txt": "近5日 +3,558 張"
     },
     {
      "key": "rev",
@@ -557,7 +557,7 @@
    "bias": 1.3,
    "ma20": 2122.19,
    "ma60": 2253.02,
-   "inst5": 3559,
+   "inst5": 3558,
    "score_raw": 1.0,
    "rs20": -0.76,
    "ret20": -6.62,
@@ -846,7 +846,7 @@
      "key": "inst",
      "name": "法人",
      "score": 1,
-     "txt": "近5日 +1,887 張"
+     "txt": "近5日 +2,062 張"
     },
     {
      "key": "rs",
@@ -867,7 +867,7 @@
    "bias": 12.8,
    "ma20": 1662.06,
    "ma60": 1660.82,
-   "inst5": 1887,
+   "inst5": 2062,
    "score_raw": 7.5,
    "rs20": 24.02,
    "ret20": 18.16,
@@ -977,108 +977,6 @@
    "rmom": -3.3,
    "ryoy3": 103.4,
    "prev_score": 4.0,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 111.0,
-   "chg": 10.0,
-   "pct": 9.9,
-   "score": 6.0,
-   "ratio": 0.36,
-   "verdict": "偏多",
-   "signals": [
-    "帶量突破20日高"
-   ],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": 2,
-     "txt": "多頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": 1,
-     "txt": "季線之上"
-    },
-    {
-     "key": "kd",
-     "name": "KD",
-     "score": 0.5,
-     "txt": "K 89 / D 86"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -1,
-     "txt": "RSI 78"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 2.47"
-    },
-    {
-     "key": "boll",
-     "name": "布林",
-     "score": -0.5,
-     "txt": "通道 106%"
-    },
-    {
-     "key": "vol",
-     "name": "成交量",
-     "score": 1,
-     "txt": "2.5 倍均量"
-    },
-    {
-     "key": "bias",
-     "name": "乖離率",
-     "score": -1,
-     "txt": "月線乖離 27.6%"
-    },
-    {
-     "key": "inst",
-     "name": "法人",
-     "score": 1,
-     "txt": "近5日 +2,675 張"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +68.9 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 98.6%"
-    }
-   ],
-   "k": 88.8,
-   "rsi": 77.7,
-   "vr": 2.48,
-   "bias": 27.6,
-   "ma20": 87.01,
-   "ma60": 82.12,
-   "inst5": 2675,
-   "score_raw": 6.0,
-   "rs20": 68.85,
-   "ret20": 63.0,
-   "ret60": 21.31,
-   "id": "3022",
-   "name": "威強電",
-   "adjusted": true,
-   "inst": true,
-   "rym": "2026-11",
-   "rev": 8.34,
-   "ryoy": 98.6,
-   "rmom": 51.8,
-   "ryoy3": 60.4,
-   "prev_score": 2.0,
    "prev_verdict": "中性"
   },
   {
@@ -1274,6 +1172,108 @@
   },
   {
    "date": "2026-12-31",
+   "close": 111.0,
+   "chg": 10.0,
+   "pct": 9.9,
+   "score": 6.0,
+   "ratio": 0.36,
+   "verdict": "偏多",
+   "signals": [
+    "帶量突破20日高"
+   ],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": 2,
+     "txt": "多頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "kd",
+     "name": "KD",
+     "score": 0.5,
+     "txt": "K 89 / D 86"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -1,
+     "txt": "RSI 78"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 2.47"
+    },
+    {
+     "key": "boll",
+     "name": "布林",
+     "score": -0.5,
+     "txt": "通道 106%"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": 1,
+     "txt": "2.5 倍均量"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": -1,
+     "txt": "月線乖離 27.6%"
+    },
+    {
+     "key": "inst",
+     "name": "法人",
+     "score": 1,
+     "txt": "近5日 +2,675 張"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +68.9 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 98.6%"
+    }
+   ],
+   "k": 88.8,
+   "rsi": 77.7,
+   "vr": 2.48,
+   "bias": 27.6,
+   "ma20": 87.01,
+   "ma60": 82.12,
+   "inst5": 2675,
+   "score_raw": 6.0,
+   "rs20": 68.85,
+   "ret20": 63.0,
+   "ret60": 21.31,
+   "id": "3022",
+   "name": "威強電",
+   "adjusted": true,
+   "inst": true,
+   "rym": "2026-11",
+   "rev": 8.34,
+   "ryoy": 98.6,
+   "rmom": 51.8,
+   "ryoy3": 60.4,
+   "prev_score": 2.0,
+   "prev_verdict": "中性"
+  },
+  {
+   "date": "2026-12-31",
    "close": 959.0,
    "chg": 42.0,
    "pct": 4.58,
@@ -1330,7 +1330,7 @@
      "key": "inst",
      "name": "法人",
      "score": 1,
-     "txt": "近5日 +1,224 張"
+     "txt": "近5日 +2,618 張"
     },
     {
      "key": "rs",
@@ -1351,7 +1351,7 @@
    "bias": 26.3,
    "ma20": 759.6,
    "ma60": 751.32,
-   "inst5": 1224,
+   "inst5": 2618,
    "score_raw": 5.5,
    "rs20": 37.41,
    "ret20": 31.55,
@@ -1439,6 +1439,78 @@
    "ryoy3": 35.7,
    "prev_score": 2.5,
    "prev_verdict": "中性"
+  },
+  {
+   "date": "2026-12-31",
+   "close": 129.0,
+   "chg": 0.0,
+   "pct": 0.0,
+   "score": 5.5,
+   "ratio": 0.33,
+   "verdict": "偏多",
+   "signals": [
+    "均線黃金交叉"
+   ],
+   "reasons": [
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": 0.5,
+     "txt": "RSI 56"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 0.17"
+    },
+    {
+     "key": "inst",
+     "name": "法人",
+     "score": 1,
+     "txt": "近5日 +2,296 張"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +11.2 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 19.7%"
+    }
+   ],
+   "k": 60.9,
+   "rsi": 55.7,
+   "vr": 0.92,
+   "bias": 1.9,
+   "ma20": 126.65,
+   "ma60": 127.65,
+   "inst5": 2296,
+   "score_raw": 5.5,
+   "rs20": 11.16,
+   "ret20": 5.31,
+   "ret60": 5.74,
+   "id": "3045",
+   "name": "台灣大",
+   "adjusted": true,
+   "inst": true,
+   "rym": "2026-11",
+   "rev": 276.74,
+   "ryoy": 19.7,
+   "rmom": 62.2,
+   "ryoy3": 14.0,
+   "prev_score": 4.5,
+   "prev_verdict": "偏多"
   },
   {
    "date": "2026-12-31",
@@ -1532,164 +1604,14 @@
   },
   {
    "date": "2026-12-31",
-   "close": 129.0,
-   "chg": 0.0,
-   "pct": 0.0,
-   "score": 5.5,
-   "ratio": 0.33,
-   "verdict": "偏多",
-   "signals": [
-    "均線黃金交叉"
-   ],
-   "reasons": [
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": 1,
-     "txt": "季線之上"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 56"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 0.17"
-    },
-    {
-     "key": "inst",
-     "name": "法人",
-     "score": 1,
-     "txt": "近5日 +2,296 張"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +11.2 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 19.7%"
-    }
-   ],
-   "k": 60.9,
-   "rsi": 55.7,
-   "vr": 0.92,
-   "bias": 1.9,
-   "ma20": 126.65,
-   "ma60": 127.65,
-   "inst5": 2296,
-   "score_raw": 5.5,
-   "rs20": 11.16,
-   "ret20": 5.31,
-   "ret60": 5.74,
-   "id": "3045",
-   "name": "台灣大",
-   "adjusted": true,
-   "inst": true,
-   "rym": "2026-11",
-   "rev": 276.74,
-   "ryoy": 19.7,
-   "rmom": 62.2,
-   "ryoy3": 14.0,
-   "prev_score": 4.5,
-   "prev_verdict": "偏多"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 174.5,
-   "chg": -0.5,
-   "pct": -0.29,
+   "close": 309.0,
+   "chg": 8.0,
+   "pct": 2.66,
    "score": 5.0,
    "ratio": 0.3,
    "verdict": "偏多",
    "signals": [
-    "MACD翻紅"
-   ],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": 2,
-     "txt": "多頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": 1,
-     "txt": "季線之上"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 64"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 0.04"
-    },
-    {
-     "key": "inst",
-     "name": "法人",
-     "score": -1,
-     "txt": "近5日 -5,454 張"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +14.2 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 0.5,
-     "txt": "月營收年增 8.8%"
-    }
-   ],
-   "k": 74.9,
-   "rsi": 64.4,
-   "vr": 0.81,
-   "bias": 3.0,
-   "ma20": 169.45,
-   "ma60": 161.99,
-   "inst5": -5454,
-   "score_raw": 5.0,
-   "rs20": 14.24,
-   "ret20": 8.39,
-   "ret60": 19.52,
-   "id": "2412",
-   "name": "中華電",
-   "adjusted": true,
-   "inst": true,
-   "rym": "2026-11",
-   "rev": 233.44,
-   "ryoy": 8.8,
-   "rmom": -1.7,
-   "ryoy3": 14.2,
-   "prev_score": 5.5,
-   "prev_verdict": "偏多"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 642.0,
-   "chg": -8.0,
-   "pct": -1.23,
-   "score": 5.0,
-   "ratio": 0.3,
-   "verdict": "偏多",
-   "signals": [
-    "KD高檔死亡交叉"
+    "帶量突破20日高"
    ],
    "reasons": [
     {
@@ -1707,157 +1629,73 @@
     {
      "key": "kd",
      "name": "KD",
-     "score": -1,
-     "txt": "K 75 / D 79"
+     "score": -0.5,
+     "txt": "K 90 / D 88"
     },
     {
      "key": "rsi",
      "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 63"
+     "score": -1,
+     "txt": "RSI 73"
     },
     {
      "key": "macd",
      "name": "MACD",
      "score": 0.5,
-     "txt": "柱 11.88"
+     "txt": "柱 6.79"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": 1,
+     "txt": "2.3 倍均量"
     },
     {
      "key": "bias",
      "name": "乖離率",
      "score": -1,
-     "txt": "月線乖離 13.7%"
+     "txt": "月線乖離 19.3%"
     },
     {
      "key": "inst",
      "name": "法人",
      "score": 1,
-     "txt": "近5日 +871 張"
+     "txt": "近5日 +20,053 張"
     },
     {
      "key": "rs",
      "name": "相對強弱",
      "score": 1,
-     "txt": "近20日比大盤 +28.1 個百分點"
+     "txt": "近20日比大盤 +35.4 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
      "score": 1,
-     "txt": "月營收年增 33.4%"
+     "txt": "月營收年增 93.4%"
     }
    ],
-   "k": 75.2,
-   "rsi": 62.8,
-   "vr": 0.73,
-   "bias": 13.7,
-   "ma20": 564.87,
-   "ma60": 558.33,
-   "inst5": 871,
+   "k": 90.4,
+   "rsi": 72.6,
+   "vr": 2.33,
+   "bias": 19.3,
+   "ma20": 258.97,
+   "ma60": 257.25,
+   "inst5": 20053,
    "score_raw": 5.0,
-   "rs20": 28.14,
-   "ret20": 22.29,
-   "ret60": -7.23,
-   "id": "1519",
-   "name": "華城",
+   "rs20": 35.42,
+   "ret20": 29.56,
+   "ret60": 6.55,
+   "id": "2451",
+   "name": "創見",
    "adjusted": true,
    "inst": true,
    "rym": "2026-11",
-   "rev": 26.35,
-   "ryoy": 33.4,
-   "rmom": 39.5,
-   "ryoy3": 7.4,
-   "prev_score": 1.5,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 110.5,
-   "chg": 10.0,
-   "pct": 9.95,
-   "score": 5.0,
-   "ratio": 0.3,
-   "verdict": "偏多",
-   "signals": [
-    "MACD翻紅"
-   ],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": 2,
-     "txt": "多頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": 1,
-     "txt": "季線之上"
-    },
-    {
-     "key": "kd",
-     "name": "KD",
-     "score": 1,
-     "txt": "K 69 / D 60"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 67"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 0.31"
-    },
-    {
-     "key": "bias",
-     "name": "乖離率",
-     "score": -1,
-     "txt": "月線乖離 22.1%"
-    },
-    {
-     "key": "inst",
-     "name": "法人",
-     "score": -1,
-     "txt": "近5日 -480 張"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +53.6 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 0.5,
-     "txt": "月營收年增 1.8%"
-    }
-   ],
-   "k": 68.6,
-   "rsi": 66.9,
-   "vr": 0.47,
-   "bias": 22.1,
-   "ma20": 90.51,
-   "ma60": 68.23,
-   "inst5": -480,
-   "score_raw": 5.0,
-   "rs20": 53.59,
-   "ret20": 47.73,
-   "ret60": 114.98,
-   "id": "2471",
-   "name": "資通",
-   "adjusted": true,
-   "inst": true,
-   "rym": "2026-11",
-   "rev": 0.88,
-   "ryoy": 1.8,
-   "rmom": 1.1,
-   "ryoy3": 2.7,
-   "prev_score": 3.5,
+   "rev": 39.11,
+   "ryoy": 93.4,
+   "rmom": -22.2,
+   "ryoy3": 182.9,
+   "prev_score": 1.0,
    "prev_verdict": "中性"
   },
   {
@@ -2144,18 +1982,98 @@
    "rev": 49.22,
    "ryoy": 35.9,
    "rmom": 38.1,
-   "ryoy3": 38.3
+   "ryoy3": 38.3,
+   "prev_score": null,
+   "prev_verdict": null
   },
   {
    "date": "2026-12-31",
-   "close": 309.0,
-   "chg": 8.0,
-   "pct": 2.66,
+   "close": 174.5,
+   "chg": -0.5,
+   "pct": -0.29,
    "score": 5.0,
    "ratio": 0.3,
    "verdict": "偏多",
    "signals": [
-    "帶量突破20日高"
+    "MACD翻紅"
+   ],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": 2,
+     "txt": "多頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": 0.5,
+     "txt": "RSI 64"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 0.04"
+    },
+    {
+     "key": "inst",
+     "name": "法人",
+     "score": -1,
+     "txt": "近5日 -5,454 張"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +14.2 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 0.5,
+     "txt": "月營收年增 8.8%"
+    }
+   ],
+   "k": 74.9,
+   "rsi": 64.4,
+   "vr": 0.81,
+   "bias": 3.0,
+   "ma20": 169.45,
+   "ma60": 161.99,
+   "inst5": -5454,
+   "score_raw": 5.0,
+   "rs20": 14.24,
+   "ret20": 8.39,
+   "ret60": 19.52,
+   "id": "2412",
+   "name": "中華電",
+   "adjusted": true,
+   "inst": true,
+   "rym": "2026-11",
+   "rev": 233.44,
+   "ryoy": 8.8,
+   "rmom": -1.7,
+   "ryoy3": 14.2,
+   "prev_score": 5.5,
+   "prev_verdict": "偏多"
+  },
+  {
+   "date": "2026-12-31",
+   "close": 110.5,
+   "chg": 10.0,
+   "pct": 9.95,
+   "score": 5.0,
+   "ratio": 0.3,
+   "verdict": "偏多",
+   "signals": [
+    "MACD翻紅"
    ],
    "reasons": [
     {
@@ -2173,73 +2091,157 @@
     {
      "key": "kd",
      "name": "KD",
-     "score": -0.5,
-     "txt": "K 90 / D 88"
+     "score": 1,
+     "txt": "K 69 / D 60"
     },
     {
      "key": "rsi",
      "name": "RSI",
-     "score": -1,
-     "txt": "RSI 73"
+     "score": 0.5,
+     "txt": "RSI 67"
     },
     {
      "key": "macd",
      "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 6.79"
-    },
-    {
-     "key": "vol",
-     "name": "成交量",
      "score": 1,
-     "txt": "2.3 倍均量"
+     "txt": "柱 0.31"
     },
     {
      "key": "bias",
      "name": "乖離率",
      "score": -1,
-     "txt": "月線乖離 19.3%"
+     "txt": "月線乖離 22.1%"
     },
     {
      "key": "inst",
      "name": "法人",
-     "score": 1,
-     "txt": "近5日 +20,053 張"
+     "score": -1,
+     "txt": "近5日 -480 張"
     },
     {
      "key": "rs",
      "name": "相對強弱",
      "score": 1,
-     "txt": "近20日比大盤 +35.4 個百分點"
+     "txt": "近20日比大盤 +53.6 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 0.5,
+     "txt": "月營收年增 1.8%"
+    }
+   ],
+   "k": 68.6,
+   "rsi": 66.9,
+   "vr": 0.47,
+   "bias": 22.1,
+   "ma20": 90.51,
+   "ma60": 68.23,
+   "inst5": -480,
+   "score_raw": 5.0,
+   "rs20": 53.59,
+   "ret20": 47.73,
+   "ret60": 114.98,
+   "id": "2471",
+   "name": "資通",
+   "adjusted": true,
+   "inst": true,
+   "rym": "2026-11",
+   "rev": 0.88,
+   "ryoy": 1.8,
+   "rmom": 1.1,
+   "ryoy3": 2.7,
+   "prev_score": 3.5,
+   "prev_verdict": "中性"
+  },
+  {
+   "date": "2026-12-31",
+   "close": 642.0,
+   "chg": -8.0,
+   "pct": -1.23,
+   "score": 5.0,
+   "ratio": 0.3,
+   "verdict": "偏多",
+   "signals": [
+    "KD高檔死亡交叉"
+   ],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": 2,
+     "txt": "多頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "kd",
+     "name": "KD",
+     "score": -1,
+     "txt": "K 75 / D 79"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": 0.5,
+     "txt": "RSI 63"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 0.5,
+     "txt": "柱 11.88"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": -1,
+     "txt": "月線乖離 13.7%"
+    },
+    {
+     "key": "inst",
+     "name": "法人",
+     "score": 1,
+     "txt": "近5日 +874 張"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +28.1 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
      "score": 1,
-     "txt": "月營收年增 93.4%"
+     "txt": "月營收年增 33.4%"
     }
    ],
-   "k": 90.4,
-   "rsi": 72.6,
-   "vr": 2.33,
-   "bias": 19.3,
-   "ma20": 258.97,
-   "ma60": 257.25,
-   "inst5": 20053,
+   "k": 75.2,
+   "rsi": 62.8,
+   "vr": 0.73,
+   "bias": 13.7,
+   "ma20": 564.87,
+   "ma60": 558.33,
+   "inst5": 874,
    "score_raw": 5.0,
-   "rs20": 35.42,
-   "ret20": 29.56,
-   "ret60": 6.55,
-   "id": "2451",
-   "name": "創見",
+   "rs20": 28.14,
+   "ret20": 22.29,
+   "ret60": -7.23,
+   "id": "1519",
+   "name": "華城",
    "adjusted": true,
    "inst": true,
    "rym": "2026-11",
-   "rev": 39.11,
-   "ryoy": 93.4,
-   "rmom": -22.2,
-   "ryoy3": 182.9,
-   "prev_score": 1.0,
+   "rev": 26.35,
+   "ryoy": 33.4,
+   "rmom": 39.5,
+   "ryoy3": 7.4,
+   "prev_score": 1.5,
    "prev_verdict": "中性"
   },
   {
@@ -2419,6 +2421,200 @@
   },
   {
    "date": "2026-12-31",
+   "close": 60.9,
+   "chg": 4.8,
+   "pct": 8.56,
+   "score": 4.5,
+   "ratio": 0.27,
+   "verdict": "偏多",
+   "signals": [
+    "RSI進入過熱",
+    "帶量突破20日高"
+   ],
+   "reasons": [
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "kd",
+     "name": "KD",
+     "score": 1,
+     "txt": "K 72 / D 67"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -1,
+     "txt": "RSI 70"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 0.87"
+    },
+    {
+     "key": "boll",
+     "name": "布林",
+     "score": -0.5,
+     "txt": "通道 109%"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": 1,
+     "txt": "2.2 倍均量"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": -1,
+     "txt": "月線乖離 14.8%"
+    },
+    {
+     "key": "inst",
+     "name": "法人",
+     "score": 1,
+     "txt": "近5日 +8,029 張"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +32.5 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 35.2%"
+    }
+   ],
+   "k": 72.1,
+   "rsi": 70.1,
+   "vr": 2.17,
+   "bias": 14.8,
+   "ma20": 53.05,
+   "ma60": 54.83,
+   "inst5": 8029,
+   "score_raw": 4.5,
+   "rs20": 32.47,
+   "ret20": 26.61,
+   "ret60": -7.73,
+   "id": "2634",
+   "name": "漢翔",
+   "adjusted": true,
+   "inst": true,
+   "rym": "2026-11",
+   "rev": 42.68,
+   "ryoy": 35.2,
+   "rmom": 26.4,
+   "ryoy3": 10.6
+  },
+  {
+   "date": "2026-12-31",
+   "close": 194.5,
+   "chg": 17.5,
+   "pct": 9.89,
+   "score": 4.5,
+   "ratio": 0.27,
+   "verdict": "偏多",
+   "signals": [
+    "帶量突破20日高"
+   ],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": 2,
+     "txt": "多頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "kd",
+     "name": "KD",
+     "score": -0.5,
+     "txt": "K 93 / D 83"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -1,
+     "txt": "RSI 79"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 7.18"
+    },
+    {
+     "key": "boll",
+     "name": "布林",
+     "score": -0.5,
+     "txt": "通道 124%"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": 1,
+     "txt": "3.9 倍均量"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": -1,
+     "txt": "月線乖離 44.0%"
+    },
+    {
+     "key": "inst",
+     "name": "法人",
+     "score": 1,
+     "txt": "近5日 +634 張"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +57.2 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 0.5,
+     "txt": "月營收年增 14.6%"
+    }
+   ],
+   "k": 92.7,
+   "rsi": 78.9,
+   "vr": 3.92,
+   "bias": 44.0,
+   "ma20": 135.1,
+   "ma60": 132.4,
+   "inst5": 634,
+   "score_raw": 4.5,
+   "rs20": 57.22,
+   "ret20": 51.36,
+   "ret60": 29.67,
+   "id": "6902",
+   "name": "GOGOLOOK",
+   "inst": true,
+   "rym": "2026-11",
+   "rev": 1.17,
+   "ryoy": 14.6,
+   "rmom": 1.7,
+   "ryoy3": 16.9
+  },
+  {
+   "date": "2026-12-31",
    "close": 1845.0,
    "chg": 40.0,
    "pct": 2.22,
@@ -2571,7 +2767,7 @@
      "key": "inst",
      "name": "法人",
      "score": -1,
-     "txt": "近5日 -3,217 張"
+     "txt": "近5日 -3,210 張"
     },
     {
      "key": "rs",
@@ -2592,7 +2788,7 @@
    "bias": 16.8,
    "ma20": 339.5,
    "ma60": 315.63,
-   "inst5": -3217,
+   "inst5": -3210,
    "score_raw": 4.0,
    "rs20": 39.14,
    "ret20": 33.28,
@@ -2778,7 +2974,9 @@
    "rev": 2.92,
    "ryoy": 25.8,
    "rmom": 39.0,
-   "ryoy3": 14.7
+   "ryoy3": 14.7,
+   "prev_score": null,
+   "prev_verdict": null
   },
   {
    "date": "2026-12-31",
@@ -2814,7 +3012,7 @@
      "key": "inst",
      "name": "法人",
      "score": 1,
-     "txt": "近5日 +157 張"
+     "txt": "近5日 +165 張"
     },
     {
      "key": "rs",
@@ -2835,7 +3033,7 @@
    "bias": 4.8,
    "ma20": 6496.0,
    "ma60": 6909.83,
-   "inst5": 157,
+   "inst5": 165,
    "score_raw": 3.5,
    "rs20": 12.6,
    "ret20": 6.74,
@@ -2885,7 +3083,7 @@
      "key": "inst",
      "name": "法人",
      "score": 1,
-     "txt": "近5日 +218 張"
+     "txt": "近5日 +202 張"
     },
     {
      "key": "rs",
@@ -2906,7 +3104,7 @@
    "bias": 7.6,
    "ma20": 5072.0,
    "ma60": 5536.67,
-   "inst5": 218,
+   "inst5": 202,
    "score_raw": 3.5,
    "rs20": 11.78,
    "ret20": 5.92,
@@ -2922,6 +3120,95 @@
    "ryoy3": 88.2,
    "prev_score": 4.5,
    "prev_verdict": "偏多"
+  },
+  {
+   "date": "2026-12-31",
+   "close": 22.1,
+   "chg": 0.95,
+   "pct": 4.49,
+   "score": 3.5,
+   "ratio": 0.21,
+   "verdict": "中性",
+   "signals": [
+    "MACD翻紅",
+    "站上季線"
+   ],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "kd",
+     "name": "KD",
+     "score": 1,
+     "txt": "K 44 / D 33"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": 0.5,
+     "txt": "RSI 56"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 0.02"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": 1,
+     "txt": "1.7 倍均量"
+    },
+    {
+     "key": "inst",
+     "name": "法人",
+     "score": -1,
+     "txt": "近5日 -4,021 張"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +7.0 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 27.7%"
+    }
+   ],
+   "k": 43.9,
+   "rsi": 55.8,
+   "vr": 1.66,
+   "bias": 3.9,
+   "ma20": 21.28,
+   "ma60": 21.32,
+   "inst5": -4021,
+   "score_raw": 3.5,
+   "rs20": 7.0,
+   "ret20": 1.14,
+   "ret60": 8.6,
+   "id": "2610",
+   "name": "華航",
+   "adjusted": true,
+   "inst": true,
+   "rym": "2026-11",
+   "rev": 220.5,
+   "ryoy": 27.7,
+   "rmom": -0.5,
+   "ryoy3": 27.1
   },
   {
    "date": "2026-12-31",
@@ -3187,7 +3474,9 @@
    "rev": 22.46,
    "ryoy": 20.4,
    "rmom": 0.8,
-   "ryoy3": 21.4
+   "ryoy3": 21.4,
+   "prev_score": null,
+   "prev_verdict": null
   },
   {
    "date": "2026-12-31",
@@ -3388,83 +3677,185 @@
    "rev": 8.68,
    "ryoy": 41.5,
    "rmom": -27.2,
-   "ryoy3": 54.6
+   "ryoy3": 54.6,
+   "prev_score": null,
+   "prev_verdict": null
   },
   {
    "date": "2026-12-31",
-   "close": 107.5,
-   "chg": -1.0,
-   "pct": -0.92,
+   "close": 395.0,
+   "chg": 26.5,
+   "pct": 7.19,
    "score": 3.0,
    "ratio": 0.18,
    "verdict": "中性",
    "signals": [
-    "跌破季線"
+    "帶量突破20日高"
    ],
    "reasons": [
     {
      "key": "ma60",
      "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
+     "score": 1,
+     "txt": "季線之上"
     },
     {
      "key": "kd",
      "name": "KD",
      "score": -0.5,
-     "txt": "K 88 / D 82"
+     "txt": "K 85 / D 82"
     },
     {
      "key": "rsi",
      "name": "RSI",
      "score": 0.5,
-     "txt": "RSI 56"
+     "txt": "RSI 68"
     },
     {
      "key": "macd",
      "name": "MACD",
      "score": 1,
-     "txt": "柱 1.22"
+     "txt": "柱 7.72"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": 1,
+     "txt": "2.7 倍均量"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": -1,
+     "txt": "月線乖離 17.5%"
     },
     {
      "key": "inst",
      "name": "法人",
-     "score": 1,
-     "txt": "近5日 +4,247 張"
+     "score": -1,
+     "txt": "近5日 -44 張"
     },
     {
      "key": "rs",
      "name": "相對強弱",
      "score": 1,
-     "txt": "近20日比大盤 +8.2 個百分點"
+     "txt": "近20日比大盤 +29.9 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
      "score": 1,
-     "txt": "月營收年增 113.1%"
+     "txt": "月營收年增 21.7%"
     }
    ],
-   "k": 88.2,
-   "rsi": 56.4,
-   "vr": 0.42,
-   "bias": 5.1,
-   "ma20": 102.28,
-   "ma60": 107.95,
-   "inst5": 4247,
+   "k": 85.1,
+   "rsi": 68.0,
+   "vr": 2.68,
+   "bias": 17.5,
+   "ma20": 336.23,
+   "ma60": 347.72,
+   "inst5": -44,
    "score_raw": 3.0,
-   "rs20": 8.24,
-   "ret20": 2.38,
-   "ret60": -4.87,
-   "id": "2615",
-   "name": "萬海",
+   "rs20": 29.88,
+   "ret20": 24.02,
+   "ret60": -1.62,
+   "id": "6414",
+   "name": "樺漢",
    "adjusted": true,
    "inst": true,
    "rym": "2026-11",
-   "rev": 231.32,
-   "ryoy": 113.1,
-   "rmom": -1.3,
-   "ryoy3": 111.5
+   "rev": 160.91,
+   "ryoy": 21.7,
+   "rmom": -0.8,
+   "ryoy3": 35.0
+  },
+  {
+   "date": "2026-12-31",
+   "close": 141.5,
+   "chg": 12.5,
+   "pct": 9.69,
+   "score": 3.0,
+   "ratio": 0.18,
+   "verdict": "中性",
+   "signals": [
+    "帶量突破20日高"
+   ],
+   "reasons": [
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "kd",
+     "name": "KD",
+     "score": -0.5,
+     "txt": "K 85 / D 79"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": 0.5,
+     "txt": "RSI 63"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 2.71"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": 1,
+     "txt": "2.4 倍均量"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": -1,
+     "txt": "月線乖離 18.5%"
+    },
+    {
+     "key": "inst",
+     "name": "法人",
+     "score": -1,
+     "txt": "近5日 -1,029 張"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +31.1 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 39.8%"
+    }
+   ],
+   "k": 85.3,
+   "rsi": 62.8,
+   "vr": 2.43,
+   "bias": 18.5,
+   "ma20": 119.45,
+   "ma60": 121.86,
+   "inst5": -1029,
+   "score_raw": 3.0,
+   "rs20": 31.08,
+   "ret20": 25.22,
+   "ret60": -4.39,
+   "id": "1597",
+   "name": "直得",
+   "adjusted": true,
+   "inst": true,
+   "rym": "2026-11",
+   "rev": 1.53,
+   "ryoy": 39.8,
+   "rmom": 3.2,
+   "ryoy3": 47.6
   },
   {
    "date": "2026-12-31",
@@ -3555,6 +3946,100 @@
    "ryoy3": 45.8,
    "prev_score": 4.5,
    "prev_verdict": "偏多"
+  },
+  {
+   "date": "2026-12-31",
+   "close": 51.3,
+   "chg": 4.65,
+   "pct": 9.97,
+   "score": 2.5,
+   "ratio": 0.15,
+   "verdict": "中性",
+   "signals": [
+    "RSI進入過熱",
+    "帶量突破20日高"
+   ],
+   "reasons": [
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "kd",
+     "name": "KD",
+     "score": -0.5,
+     "txt": "K 92 / D 85"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -1,
+     "txt": "RSI 74"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 1.67"
+    },
+    {
+     "key": "boll",
+     "name": "布林",
+     "score": -0.5,
+     "txt": "通道 109%"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": 1,
+     "txt": "5.3 倍均量"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": -1,
+     "txt": "月線乖離 32.8%"
+    },
+    {
+     "key": "inst",
+     "name": "法人",
+     "score": 1,
+     "txt": "近5日 +37 張"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +52.6 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 0.5,
+     "txt": "月營收年增 9.2%"
+    }
+   ],
+   "k": 91.5,
+   "rsi": 74.4,
+   "vr": 5.35,
+   "bias": 32.8,
+   "ma20": 38.62,
+   "ma60": 39.28,
+   "inst5": 37,
+   "score_raw": 2.5,
+   "rs20": 52.64,
+   "ret20": 46.78,
+   "ret60": 9.97,
+   "id": "1536",
+   "name": "和大",
+   "inst": true,
+   "rym": "2026-11",
+   "rev": 4.67,
+   "ryoy": 9.2,
+   "rmom": -4.8,
+   "ryoy3": 5.1
   },
   {
    "date": "2026-12-31",
@@ -3708,82 +4193,6 @@
   },
   {
    "date": "2026-12-31",
-   "close": 257.0,
-   "chg": 4.0,
-   "pct": 1.58,
-   "score": 2.0,
-   "ratio": 0.12,
-   "verdict": "中性",
-   "signals": [
-    "KD高檔死亡交叉"
-   ],
-   "reasons": [
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": 1,
-     "txt": "季線之上"
-    },
-    {
-     "key": "kd",
-     "name": "KD",
-     "score": -1,
-     "txt": "K 71 / D 72"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 58"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 4.19"
-    },
-    {
-     "key": "inst",
-     "name": "法人",
-     "score": -1,
-     "txt": "近5日 -719 張"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +23.2 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 60.5%"
-    }
-   ],
-   "k": 71.0,
-   "rsi": 57.7,
-   "vr": 0.49,
-   "bias": 9.7,
-   "ma20": 234.18,
-   "ma60": 251.33,
-   "inst5": -719,
-   "score_raw": 2.0,
-   "rs20": 23.21,
-   "ret20": 17.35,
-   "ret60": -26.99,
-   "id": "6533",
-   "name": "晶心科",
-   "adjusted": true,
-   "inst": true,
-   "rym": "2026-11",
-   "rev": 1.76,
-   "ryoy": 60.5,
-   "rmom": -11.3,
-   "ryoy3": 19.4
-  },
-  {
-   "date": "2026-12-31",
    "close": 1115.0,
    "chg": 25.0,
    "pct": 2.29,
@@ -3853,6 +4262,87 @@
    "ryoy3": 28.5,
    "prev_score": -1.5,
    "prev_verdict": "中性"
+  },
+  {
+   "date": "2026-12-31",
+   "close": 109.0,
+   "chg": -3.0,
+   "pct": -2.68,
+   "score": 1.5,
+   "ratio": 0.09,
+   "verdict": "中性",
+   "signals": [
+    "均線黃金交叉"
+   ],
+   "reasons": [
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": 0.5,
+     "txt": "RSI 57"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 3.22"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": -1,
+     "txt": "4.9 倍均量"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": -1,
+     "txt": "月線乖離 14.3%"
+    },
+    {
+     "key": "inst",
+     "name": "法人",
+     "score": 1,
+     "txt": "近5日 +591 張"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +14.3 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 156.8%"
+    }
+   ],
+   "k": 75.3,
+   "rsi": 57.4,
+   "vr": 4.94,
+   "bias": 14.3,
+   "ma20": 95.38,
+   "ma60": 113.49,
+   "inst5": 591,
+   "score_raw": 1.5,
+   "rs20": 14.32,
+   "ret20": 8.46,
+   "ret60": -29.45,
+   "id": "6706",
+   "name": "惠特",
+   "inst": true,
+   "rym": "2026-11",
+   "rev": 1.04,
+   "ryoy": 156.8,
+   "rmom": 10.5,
+   "ryoy3": 147.4
   },
   {
    "date": "2026-12-31",
@@ -3946,7 +4436,166 @@
    "rev": 4.51,
    "ryoy": -13.6,
    "rmom": -17.4,
-   "ryoy3": -1.9
+   "ryoy3": -1.9,
+   "prev_score": null,
+   "prev_verdict": null
+  },
+  {
+   "date": "2026-12-31",
+   "close": 62.7,
+   "chg": -0.4,
+   "pct": -0.63,
+   "score": 1.0,
+   "ratio": 0.06,
+   "verdict": "中性",
+   "signals": [
+    "KD高檔死亡交叉"
+   ],
+   "reasons": [
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "kd",
+     "name": "KD",
+     "score": -1,
+     "txt": "K 74 / D 78"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": 0.5,
+     "txt": "RSI 61"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 0.5,
+     "txt": "柱 1.03"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": -1,
+     "txt": "月線乖離 12.3%"
+    },
+    {
+     "key": "inst",
+     "name": "法人",
+     "score": -1,
+     "txt": "近5日 -2,412 張"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +39.4 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 27.0%"
+    }
+   ],
+   "k": 74.5,
+   "rsi": 60.7,
+   "vr": 0.94,
+   "bias": 12.3,
+   "ma20": 55.81,
+   "ma60": 56.09,
+   "inst5": -2412,
+   "score_raw": 1.0,
+   "rs20": 39.4,
+   "ret20": 33.55,
+   "ret60": -6.56,
+   "id": "2374",
+   "name": "佳能",
+   "adjusted": true,
+   "inst": true,
+   "rym": "2026-11",
+   "rev": 13.11,
+   "ryoy": 27.0,
+   "rmom": 30.8,
+   "ryoy3": 8.5
+  },
+  {
+   "date": "2026-12-31",
+   "close": 137.5,
+   "chg": 5.0,
+   "pct": 3.77,
+   "score": 0.5,
+   "ratio": 0.03,
+   "verdict": "中性",
+   "signals": [
+    "站上季線"
+   ],
+   "reasons": [
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": 0.5,
+     "txt": "RSI 57"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 0.5,
+     "txt": "柱 2.17"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": -1,
+     "txt": "月線乖離 10.4%"
+    },
+    {
+     "key": "inst",
+     "name": "法人",
+     "score": -1,
+     "txt": "近5日 -1,351 張"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +25.4 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": -0.5,
+     "txt": "月營收年增 -0.8%"
+    }
+   ],
+   "k": 56.0,
+   "rsi": 57.1,
+   "vr": 1.26,
+   "bias": 10.4,
+   "ma20": 124.55,
+   "ma60": 137.38,
+   "inst5": -1351,
+   "score_raw": 0.5,
+   "rs20": 25.42,
+   "ret20": 19.57,
+   "ret60": -21.43,
+   "id": "8033",
+   "name": "雷虎",
+   "inst": true,
+   "rym": "2026-11",
+   "rev": 1.01,
+   "ryoy": -0.8,
+   "rmom": -20.1,
+   "ryoy3": 11.1
   },
   {
    "date": "2026-12-31",
@@ -4034,22 +4683,16 @@
   },
   {
    "date": "2026-12-31",
-   "close": 322.0,
-   "chg": -1.5,
-   "pct": -0.46,
-   "score": -1.5,
-   "ratio": -0.09,
+   "close": 26.25,
+   "chg": -0.35,
+   "pct": -1.32,
+   "score": -1.0,
+   "ratio": -0.06,
    "verdict": "中性",
    "signals": [
-    "MACD翻紅"
+    "KD高檔死亡交叉"
    ],
    "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
     {
      "key": "ma60",
      "name": "季線",
@@ -4057,57 +4700,68 @@
      "txt": "季線之下"
     },
     {
+     "key": "kd",
+     "name": "KD",
+     "score": -1,
+     "txt": "K 72 / D 76"
+    },
+    {
      "key": "rsi",
      "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 41"
+     "score": 0.5,
+     "txt": "RSI 53"
     },
     {
      "key": "macd",
      "name": "MACD",
-     "score": 1,
-     "txt": "柱 0.13"
+     "score": 0.5,
+     "txt": "柱 0.24"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": -1,
+     "txt": "4.8 倍均量"
     },
     {
      "key": "inst",
      "name": "法人",
      "score": 1,
-     "txt": "近5日 +248 張"
+     "txt": "近5日 +3,292 張"
     },
     {
      "key": "rs",
      "name": "相對強弱",
-     "score": -1,
-     "txt": "近20日比大盤 -18.0 個百分點"
+     "score": 1,
+     "txt": "近20日比大盤 +8.6 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 260.2%"
+     "score": -1,
+     "txt": "月營收年增 -19.5%"
     }
    ],
-   "k": 29.2,
-   "rsi": 41.0,
-   "vr": 0.26,
-   "bias": -9.7,
-   "ma20": 356.43,
-   "ma60": 445.23,
-   "inst5": 248,
-   "score_raw": -1.5,
-   "rs20": -18.02,
-   "ret20": -23.88,
-   "ret60": -26.65,
-   "id": "6672",
-   "name": "騰輝電子-KY",
+   "k": 72.0,
+   "rsi": 52.7,
+   "vr": 4.77,
+   "bias": 2.6,
+   "ma20": 25.57,
+   "ma60": 27.1,
+   "inst5": 3292,
+   "score_raw": -1.0,
+   "rs20": 8.6,
+   "ret20": 2.74,
+   "ret60": -9.79,
+   "id": "9945",
+   "name": "潤泰新",
+   "adjusted": true,
    "inst": true,
    "rym": "2026-11",
-   "rev": 12.89,
-   "ryoy": 260.2,
-   "rmom": 10.0,
-   "ryoy3": 229.2,
-   "prev_score": -3.0,
-   "prev_verdict": "中性"
+   "rev": 30.65,
+   "ryoy": -19.5,
+   "rmom": -27.9,
+   "ryoy3": 4.1
   },
   {
    "date": "2026-12-31",
@@ -4255,16 +4909,22 @@
   },
   {
    "date": "2026-12-31",
-   "close": 222.5,
-   "chg": -11.0,
-   "pct": -4.71,
-   "score": -2.5,
-   "ratio": -0.15,
+   "close": 32.4,
+   "chg": 0.05,
+   "pct": 0.15,
+   "score": -3.0,
+   "ratio": -0.18,
    "verdict": "中性",
    "signals": [
-    "跌破季線"
+    "KD低檔黃金交叉"
    ],
    "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
     {
      "key": "ma60",
      "name": "季線",
@@ -4274,65 +4934,66 @@
     {
      "key": "kd",
      "name": "KD",
-     "score": -1,
-     "txt": "K 60 / D 62"
+     "score": 1.5,
+     "txt": "K 17 / D 14"
     },
     {
      "key": "rsi",
      "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 53"
+     "score": 1,
+     "txt": "RSI 30"
     },
     {
      "key": "macd",
      "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 2.48"
+     "score": -0.5,
+     "txt": "柱 -0.06"
     },
     {
      "key": "vol",
      "name": "成交量",
-     "score": -1,
-     "txt": "1.8 倍均量"
+     "score": 1,
+     "txt": "2.6 倍均量"
     },
     {
      "key": "inst",
      "name": "法人",
      "score": -1,
-     "txt": "近5日 -35 張"
+     "txt": "近5日 -33,959 張"
     },
     {
      "key": "rs",
      "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +9.6 個百分點"
+     "score": -1,
+     "txt": "近20日比大盤 -8.7 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
-     "score": -0.5,
-     "txt": "月營收年增 -0.9%"
+     "score": -1,
+     "txt": "月營收年增 -10.2%"
     }
    ],
-   "k": 60.2,
-   "rsi": 53.3,
-   "vr": 1.82,
-   "bias": 5.0,
-   "ma20": 211.95,
-   "ma60": 224.07,
-   "inst5": -35,
-   "score_raw": -2.5,
-   "rs20": 9.59,
-   "ret20": 3.73,
-   "ret60": -6.9,
-   "id": "8454",
-   "name": "富邦媒",
+   "k": 16.8,
+   "rsi": 29.8,
+   "vr": 2.57,
+   "bias": -6.1,
+   "ma20": 34.5,
+   "ma60": 38.54,
+   "inst5": -33959,
+   "score_raw": -3.0,
+   "rs20": -8.65,
+   "ret20": -14.51,
+   "ret60": -15.95,
+   "id": "2892",
+   "name": "第一金",
+   "adjusted": true,
    "inst": true,
    "rym": "2026-11",
-   "rev": 145.52,
-   "ryoy": -0.9,
-   "rmom": 79.8,
-   "ryoy3": 2.7
+   "rev": 56.0,
+   "ryoy": -10.2,
+   "rmom": -10.4,
+   "ryoy3": -7.3
   },
   {
    "date": "2026-12-31",
@@ -4487,82 +5148,6 @@
   },
   {
    "date": "2026-12-31",
-   "close": 251.0,
-   "chg": -5.5,
-   "pct": -2.14,
-   "score": -4.0,
-   "ratio": -0.24,
-   "verdict": "中性",
-   "signals": [
-    "跌破月線"
-   ],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "kd",
-     "name": "KD",
-     "score": -1,
-     "txt": "K 56 / D 58"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 49"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 1.99"
-    },
-    {
-     "key": "inst",
-     "name": "法人",
-     "score": -1,
-     "txt": "近5日 -429 張"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 87.1%"
-    }
-   ],
-   "k": 56.3,
-   "rsi": 49.4,
-   "vr": 0.61,
-   "bias": -0.0,
-   "ma20": 251.12,
-   "ma60": 273.51,
-   "inst5": -429,
-   "score_raw": -4.0,
-   "rs20": -1.18,
-   "ret20": -7.04,
-   "ret60": -30.57,
-   "id": "6426",
-   "name": "統新",
-   "adjusted": true,
-   "inst": true,
-   "rym": "2026-11",
-   "rev": 0.83,
-   "ryoy": 87.1,
-   "rmom": 5.0,
-   "ryoy3": 66.9
-  },
-  {
-   "date": "2026-12-31",
    "close": 127.0,
    "chg": -1.0,
    "pct": -0.78,
@@ -4607,7 +5192,7 @@
      "key": "inst",
      "name": "法人",
      "score": -1,
-     "txt": "近5日 -7,455 張"
+     "txt": "近5日 -7,592 張"
     },
     {
      "key": "rev",
@@ -4622,7 +5207,7 @@
    "bias": 1.1,
    "ma20": 125.65,
    "ma60": 143.37,
-   "inst5": -7455,
+   "inst5": -7592,
    "score_raw": -4.5,
    "rs20": -2.11,
    "ret20": -7.97,
@@ -4883,7 +5468,9 @@
    "rev": 19.7,
    "ryoy": 287.9,
    "rmom": 16.4,
-   "ryoy3": 153.3
+   "ryoy3": 153.3,
+   "prev_score": null,
+   "prev_verdict": null
   },
   {
    "date": "2026-12-31",
@@ -5274,76 +5861,9 @@
    "rev": 233.99,
    "ryoy": 26.6,
    "rmom": 0.9,
-   "ryoy3": 27.0
-  },
-  {
-   "date": "2026-12-31",
-   "close": 145.0,
-   "chg": 2.5,
-   "pct": 1.75,
-   "score": 6.0,
-   "ratio": 0.4,
-   "verdict": "偏多",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": 2,
-     "txt": "多頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": 1,
-     "txt": "季線之上"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 56"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 2.16"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +24.2 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 50.8%"
-    }
-   ],
-   "k": 67.1,
-   "rsi": 56.2,
-   "vr": 0.45,
-   "bias": 8.3,
-   "ma20": 133.93,
-   "ma60": 133.56,
-   "inst5": null,
-   "score_raw": 6.0,
-   "rs20": 24.23,
-   "ret20": 18.37,
-   "ret60": -14.96,
-   "id": "2316",
-   "name": "楠梓電",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 5.78,
-   "ryoy": 50.8,
-   "rmom": 15.1,
-   "ryoy3": 38.5,
-   "prev_score": 2.0,
-   "prev_verdict": "中性"
+   "ryoy3": 27.0,
+   "prev_score": null,
+   "prev_verdict": null
   },
   {
    "date": "2026-12-31",
@@ -5578,81 +6098,6 @@
   },
   {
    "date": "2026-12-31",
-   "close": 801.0,
-   "chg": -4.0,
-   "pct": -0.5,
-   "score": 5.0,
-   "ratio": 0.33,
-   "verdict": "偏多",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": 2,
-     "txt": "多頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": 1,
-     "txt": "季線之上"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 63"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 7.24"
-    },
-    {
-     "key": "bias",
-     "name": "乖離率",
-     "score": -1,
-     "txt": "月線乖離 10.1%"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +36.7 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 97.5%"
-    }
-   ],
-   "k": 72.9,
-   "rsi": 62.8,
-   "vr": 0.6,
-   "bias": 10.1,
-   "ma20": 727.75,
-   "ma60": 667.48,
-   "inst5": null,
-   "score_raw": 5.0,
-   "rs20": 36.74,
-   "ret20": 30.88,
-   "ret60": 11.87,
-   "id": "2395",
-   "name": "研華",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 116.94,
-   "ryoy": 97.5,
-   "rmom": 3.2,
-   "ryoy3": 86.2,
-   "prev_score": 5.0,
-   "prev_verdict": "偏多"
-  },
-  {
-   "date": "2026-12-31",
    "close": 124.5,
    "chg": 1.5,
    "pct": 1.22,
@@ -5724,6 +6169,81 @@
    "rmom": 39.6,
    "ryoy3": 16.5,
    "prev_score": 4.5,
+   "prev_verdict": "偏多"
+  },
+  {
+   "date": "2026-12-31",
+   "close": 801.0,
+   "chg": -4.0,
+   "pct": -0.5,
+   "score": 5.0,
+   "ratio": 0.33,
+   "verdict": "偏多",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": 2,
+     "txt": "多頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": 0.5,
+     "txt": "RSI 63"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 0.5,
+     "txt": "柱 7.24"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": -1,
+     "txt": "月線乖離 10.1%"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +36.7 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 97.5%"
+    }
+   ],
+   "k": 72.9,
+   "rsi": 62.8,
+   "vr": 0.6,
+   "bias": 10.1,
+   "ma20": 727.75,
+   "ma60": 667.48,
+   "inst5": null,
+   "score_raw": 5.0,
+   "rs20": 36.74,
+   "ret20": 30.88,
+   "ret60": 11.87,
+   "id": "2395",
+   "name": "研華",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 116.94,
+   "ryoy": 97.5,
+   "rmom": 3.2,
+   "ryoy3": 86.2,
+   "prev_score": 5.0,
    "prev_verdict": "偏多"
   },
   {
@@ -5878,7 +6398,9 @@
    "rev": 17.26,
    "ryoy": 52.7,
    "rmom": 6.8,
-   "ryoy3": 40.9
+   "ryoy3": 40.9,
+   "prev_score": null,
+   "prev_verdict": null
   },
   {
    "date": "2026-12-31",
@@ -6118,9 +6640,9 @@
   },
   {
    "date": "2026-12-31",
-   "close": 62.7,
-   "chg": 0.2,
-   "pct": 0.32,
+   "close": 388.0,
+   "chg": 13.5,
+   "pct": 3.6,
    "score": 4.0,
    "ratio": 0.27,
    "verdict": "偏多",
@@ -6133,118 +6655,55 @@
      "txt": "季線之上"
     },
     {
-     "key": "kd",
-     "name": "KD",
+     "key": "rsi",
+     "name": "RSI",
+     "score": 0.5,
+     "txt": "RSI 55"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
      "score": -0.5,
-     "txt": "K 93 / D 88"
+     "txt": "柱 -2.71"
     },
     {
-     "key": "rsi",
-     "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 64"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
+     "key": "vol",
+     "name": "成交量",
      "score": 1,
-     "txt": "柱 0.57"
+     "txt": "1.7 倍均量"
     },
     {
      "key": "rs",
      "name": "相對強弱",
      "score": 1,
-     "txt": "近20日比大盤 +15.7 個百分點"
+     "txt": "近20日比大盤 +6.6 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
      "score": 1,
-     "txt": "月營收年增 66.5%"
+     "txt": "月營收年增 20.7%"
     }
    ],
-   "k": 93.1,
-   "rsi": 64.1,
-   "vr": 1.11,
-   "bias": 6.7,
-   "ma20": 58.79,
-   "ma60": 59.53,
+   "k": 31.4,
+   "rsi": 54.9,
+   "vr": 1.68,
+   "bias": 0.6,
+   "ma20": 385.82,
+   "ma60": 356.52,
    "inst5": null,
    "score_raw": 4.0,
-   "rs20": 15.67,
-   "ret20": 9.81,
-   "ret60": 5.03,
-   "id": "2609",
-   "name": "陽明",
+   "rs20": 6.64,
+   "ret20": 0.78,
+   "ret60": 39.57,
+   "id": "1476",
+   "name": "儒鴻",
    "adjusted": true,
    "rym": "2026-11",
-   "rev": 211.7,
-   "ryoy": 66.5,
-   "rmom": 0.6,
-   "ryoy3": 72.7
-  },
-  {
-   "date": "2026-12-31",
-   "close": 1775.0,
-   "chg": 15.0,
-   "pct": 0.85,
-   "score": 4.0,
-   "ratio": 0.27,
-   "verdict": "偏多",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": 1,
-     "txt": "季線之上"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 57"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 19.50"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +10.6 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 15.1%"
-    }
-   ],
-   "k": 65.1,
-   "rsi": 57.2,
-   "vr": 0.48,
-   "bias": 7.6,
-   "ma20": 1649.5,
-   "ma60": 1713.5,
-   "inst5": null,
-   "score_raw": 4.0,
-   "rs20": 10.58,
-   "ret20": 4.72,
-   "ret60": -4.31,
-   "id": "3533",
-   "name": "嘉澤",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 33.74,
-   "ryoy": 15.1,
-   "rmom": 5.6,
-   "ryoy3": 14.6,
-   "prev_score": 3.0,
-   "prev_verdict": "中性"
+   "rev": 34.89,
+   "ryoy": 20.7,
+   "rmom": 2.6,
+   "ryoy3": 13.0
   },
   {
    "date": "2026-12-31",
@@ -6328,11 +6787,77 @@
   },
   {
    "date": "2026-12-31",
-   "close": 92.4,
-   "chg": -2.1,
-   "pct": -2.22,
-   "score": 3.0,
-   "ratio": 0.2,
+   "close": 30.6,
+   "chg": 1.0,
+   "pct": 3.38,
+   "score": 3.5,
+   "ratio": 0.23,
+   "verdict": "中性",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": 0.5,
+     "txt": "RSI 55"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 0.37"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": 1,
+     "txt": "2.8 倍均量"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +8.5 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 21.3%"
+    }
+   ],
+   "k": 75.7,
+   "rsi": 54.7,
+   "vr": 2.79,
+   "bias": 5.8,
+   "ma20": 28.92,
+   "ma60": 32.49,
+   "inst5": null,
+   "score_raw": 3.5,
+   "rs20": 8.54,
+   "ret20": 2.68,
+   "ret60": -21.03,
+   "id": "1605",
+   "name": "華新",
+   "rym": "2026-11",
+   "rev": 154.86,
+   "ryoy": 21.3,
+   "rmom": -3.8,
+   "ryoy3": 16.5
+  },
+  {
+   "date": "2026-12-31",
+   "close": 389.5,
+   "chg": 12.5,
+   "pct": 3.32,
+   "score": 3.5,
+   "ratio": 0.23,
    "verdict": "中性",
    "signals": [],
    "reasons": [
@@ -6346,54 +6871,52 @@
      "key": "rsi",
      "name": "RSI",
      "score": 0.5,
-     "txt": "RSI 61"
+     "txt": "RSI 65"
     },
     {
      "key": "macd",
      "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 1.73"
+     "score": 1,
+     "txt": "柱 8.86"
     },
     {
-     "key": "vol",
-     "name": "成交量",
+     "key": "bias",
+     "name": "乖離率",
      "score": -1,
-     "txt": "1.5 倍均量"
+     "txt": "月線乖離 18.0%"
     },
     {
      "key": "rs",
      "name": "相對強弱",
      "score": 1,
-     "txt": "近20日比大盤 +15.2 個百分點"
+     "txt": "近20日比大盤 +45.5 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
      "score": 1,
-     "txt": "月營收年增 31.7%"
+     "txt": "月營收年增 38.0%"
     }
    ],
-   "k": 75.3,
-   "rsi": 61.1,
-   "vr": 1.53,
-   "bias": 9.3,
-   "ma20": 84.52,
-   "ma60": 90.57,
+   "k": 71.2,
+   "rsi": 64.7,
+   "vr": 1.39,
+   "bias": 18.0,
+   "ma20": 330.1,
+   "ma60": 356.36,
    "inst5": null,
-   "score_raw": 3.0,
-   "rs20": 15.21,
-   "ret20": 9.35,
-   "ret60": 3.59,
-   "id": "4938",
-   "name": "和碩",
+   "score_raw": 3.5,
+   "rs20": 45.46,
+   "ret20": 39.61,
+   "ret60": -7.37,
+   "id": "6472",
+   "name": "保瑞",
    "adjusted": true,
    "rym": "2026-11",
-   "rev": 1341.02,
-   "ryoy": 31.7,
-   "rmom": -28.7,
-   "ryoy3": 60.5,
-   "prev_score": 4.0,
-   "prev_verdict": "偏多"
+   "rev": 20.72,
+   "ryoy": 38.0,
+   "rmom": 4.9,
+   "ryoy3": 29.9
   },
   {
    "date": "2026-12-31",
@@ -6547,9 +7070,9 @@
   },
   {
    "date": "2026-12-31",
-   "close": 119.0,
-   "chg": 3.0,
-   "pct": 2.59,
+   "close": 92.4,
+   "chg": -2.1,
+   "pct": -2.22,
    "score": 3.0,
    "ratio": 0.2,
    "verdict": "中性",
@@ -6565,122 +7088,54 @@
      "key": "rsi",
      "name": "RSI",
      "score": 0.5,
-     "txt": "RSI 57"
+     "txt": "RSI 61"
     },
     {
      "key": "macd",
      "name": "MACD",
      "score": 0.5,
-     "txt": "柱 1.95"
-    },
-    {
-     "key": "bias",
-     "name": "乖離率",
-     "score": -1,
-     "txt": "月線乖離 10.5%"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +31.7 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 44.0%"
-    }
-   ],
-   "k": 66.0,
-   "rsi": 57.5,
-   "vr": 0.49,
-   "bias": 10.5,
-   "ma20": 107.66,
-   "ma60": 113.06,
-   "inst5": null,
-   "score_raw": 3.0,
-   "rs20": 31.65,
-   "ret20": 25.79,
-   "ret60": -26.99,
-   "id": "4919",
-   "name": "新唐",
-   "rym": "2026-11",
-   "rev": 33.02,
-   "ryoy": 44.0,
-   "rmom": 22.5,
-   "ryoy3": 21.3,
-   "prev_score": 3.0,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 766.0,
-   "chg": 9.0,
-   "pct": 1.19,
-   "score": 3.0,
-   "ratio": 0.2,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 51"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 6.37"
+     "txt": "柱 1.73"
     },
     {
      "key": "vol",
      "name": "成交量",
-     "score": 1,
-     "txt": "1.8 倍均量"
+     "score": -1,
+     "txt": "1.5 倍均量"
     },
     {
      "key": "rs",
      "name": "相對強弱",
      "score": 1,
-     "txt": "近20日比大盤 +11.2 個百分點"
+     "txt": "近20日比大盤 +15.2 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
      "score": 1,
-     "txt": "月營收年增 26.7%"
+     "txt": "月營收年增 31.7%"
     }
    ],
-   "k": 61.4,
-   "rsi": 50.5,
-   "vr": 1.77,
-   "bias": 2.3,
-   "ma20": 749.1,
-   "ma60": 803.58,
+   "k": 75.3,
+   "rsi": 61.1,
+   "vr": 1.53,
+   "bias": 9.3,
+   "ma20": 84.52,
+   "ma60": 90.57,
    "inst5": null,
    "score_raw": 3.0,
-   "rs20": 11.22,
-   "ret20": 5.36,
-   "ret60": -13.54,
-   "id": "6409",
-   "name": "旭隼",
+   "rs20": 15.21,
+   "ret20": 9.35,
+   "ret60": 3.59,
+   "id": "4938",
+   "name": "和碩",
    "adjusted": true,
    "rym": "2026-11",
-   "rev": 20.44,
-   "ryoy": 26.7,
-   "rmom": 26.8,
-   "ryoy3": 15.6,
-   "prev_score": -1.0,
-   "prev_verdict": "中性"
+   "rev": 1341.02,
+   "ryoy": 31.7,
+   "rmom": -28.7,
+   "ryoy3": 60.5,
+   "prev_score": 4.0,
+   "prev_verdict": "偏多"
   },
   {
    "date": "2026-12-31",
@@ -6823,69 +7278,6 @@
    "rmom": 35.0,
    "ryoy3": 48.1,
    "prev_score": 3.5,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 139.5,
-   "chg": 0.5,
-   "pct": 0.36,
-   "score": 2.5,
-   "ratio": 0.17,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 51"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 3.24"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +7.7 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 118.8%"
-    }
-   ],
-   "k": 71.8,
-   "rsi": 50.9,
-   "vr": 1.17,
-   "bias": 7.6,
-   "ma20": 129.63,
-   "ma60": 157.37,
-   "inst5": null,
-   "score_raw": 2.5,
-   "rs20": 7.68,
-   "ret20": 1.82,
-   "ret60": -20.51,
-   "id": "4977",
-   "name": "眾達-KY",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 2.21,
-   "ryoy": 118.8,
-   "rmom": 15.1,
-   "ryoy3": 120.8,
-   "prev_score": 0.5,
    "prev_verdict": "中性"
   },
   {
@@ -7217,7 +7609,76 @@
    "rev": 3.11,
    "ryoy": 45.8,
    "rmom": 50.2,
-   "ryoy3": 29.0
+   "ryoy3": 29.0,
+   "prev_score": null,
+   "prev_verdict": null
+  },
+  {
+   "date": "2026-12-31",
+   "close": 59.0,
+   "chg": 1.4,
+   "pct": 2.43,
+   "score": 1.0,
+   "ratio": 0.07,
+   "verdict": "中性",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": 1,
+     "txt": "季線之上"
+    },
+    {
+     "key": "kd",
+     "name": "KD",
+     "score": 1,
+     "txt": "K 38 / D 37"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -0.5,
+     "txt": "RSI 49"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": -0.5,
+     "txt": "柱 -0.77"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": -1,
+     "txt": "近20日比大盤 -9.6 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 56.2%"
+    }
+   ],
+   "k": 37.8,
+   "rsi": 49.0,
+   "vr": 0.4,
+   "bias": -4.9,
+   "ma20": 62.02,
+   "ma60": 56.52,
+   "inst5": null,
+   "score_raw": 1.0,
+   "rs20": -9.61,
+   "ret20": -15.47,
+   "ret60": 36.26,
+   "id": "2355",
+   "name": "敬鵬",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 19.42,
+   "ryoy": 56.2,
+   "rmom": 4.8,
+   "ryoy3": 44.1
   },
   {
    "date": "2026-12-31",
@@ -7490,6 +7951,158 @@
   },
   {
    "date": "2026-12-31",
+   "close": 207.0,
+   "chg": 4.0,
+   "pct": 1.97,
+   "score": 0.5,
+   "ratio": 0.03,
+   "verdict": "中性",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": 0.5,
+     "txt": "RSI 55"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 0.76"
+    },
+    {
+     "key": "boll",
+     "name": "布林",
+     "score": -0.5,
+     "txt": "通道 103%"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": 1,
+     "txt": "3.4 倍均量"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +8.1 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 0.5,
+     "txt": "月營收年增 5.9%"
+    }
+   ],
+   "k": 57.0,
+   "rsi": 55.5,
+   "vr": 3.38,
+   "bias": 2.0,
+   "ma20": 202.88,
+   "ma60": 211.05,
+   "inst5": null,
+   "score_raw": 0.5,
+   "rs20": 8.08,
+   "ret20": 2.22,
+   "ret60": -1.66,
+   "id": "2912",
+   "name": "統一超",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 311.01,
+   "ryoy": 5.9,
+   "rmom": -3.0,
+   "ryoy3": 7.0
+  },
+  {
+   "date": "2026-12-31",
+   "close": 443.5,
+   "chg": 4.0,
+   "pct": 0.91,
+   "score": 0.5,
+   "ratio": 0.03,
+   "verdict": "中性",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -0.5,
+     "txt": "RSI 48"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 3.16"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": 1,
+     "txt": "1.6 倍均量"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": 1,
+     "txt": "近20日比大盤 +3.4 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 26.4%"
+    }
+   ],
+   "k": 42.2,
+   "rsi": 47.7,
+   "vr": 1.6,
+   "bias": 0.7,
+   "ma20": 440.3,
+   "ma60": 487.07,
+   "inst5": null,
+   "score_raw": 0.5,
+   "rs20": 3.44,
+   "ret20": -2.42,
+   "ret60": -17.41,
+   "id": "3034",
+   "name": "聯詠",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 96.32,
+   "ryoy": 26.4,
+   "rmom": -4.2,
+   "ryoy3": 26.3
+  },
+  {
+   "date": "2026-12-31",
    "close": 305.0,
    "chg": -10.0,
    "pct": -3.17,
@@ -7628,142 +8241,6 @@
   },
   {
    "date": "2026-12-31",
-   "close": 499.5,
-   "chg": -0.5,
-   "pct": -0.1,
-   "score": -1.0,
-   "ratio": -0.07,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "kd",
-     "name": "KD",
-     "score": 1,
-     "txt": "K 47 / D 47"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": 0.5,
-     "txt": "RSI 50"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": -0.5,
-     "txt": "柱 -0.65"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 117.9%"
-    }
-   ],
-   "k": 47.2,
-   "rsi": 50.3,
-   "vr": 0.55,
-   "bias": -0.3,
-   "ma20": 501.2,
-   "ma60": 510.92,
-   "inst5": null,
-   "score_raw": -1.0,
-   "rs20": 1.55,
-   "ret20": -4.31,
-   "ret60": -7.84,
-   "id": "3044",
-   "name": "健鼎",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 139.04,
-   "ryoy": 117.9,
-   "rmom": 30.7,
-   "ryoy3": 79.9,
-   "prev_score": -2.0,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 24.2,
-   "chg": -0.05,
-   "pct": -0.21,
-   "score": -1.0,
-   "ratio": -0.07,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 41"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 0.13"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +3.2 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 0.5,
-     "txt": "月營收年增 6.0%"
-    }
-   ],
-   "k": 31.9,
-   "rsi": 40.5,
-   "vr": 0.27,
-   "bias": -0.3,
-   "ma20": 24.28,
-   "ma60": 26.52,
-   "inst5": null,
-   "score_raw": -1.0,
-   "rs20": 3.24,
-   "ret20": -2.62,
-   "ret60": -13.26,
-   "id": "1907",
-   "name": "永豐餘",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 63.29,
-   "ryoy": 6.0,
-   "rmom": 2.0,
-   "ryoy3": 3.1
-  },
-  {
-   "date": "2026-12-31",
    "close": 73.3,
    "chg": -1.8,
    "pct": -2.4,
@@ -7839,77 +8316,20 @@
   },
   {
    "date": "2026-12-31",
-   "close": 1180.0,
-   "chg": 0.0,
-   "pct": 0.0,
+   "close": 499.5,
+   "chg": -0.5,
+   "pct": -0.1,
    "score": -1.0,
    "ratio": -0.07,
    "verdict": "中性",
    "signals": [],
    "reasons": [
     {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
     },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 48"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 3.54"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": 1,
-     "txt": "近20日比大盤 +6.7 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": -1,
-     "txt": "月營收年增 -44.4%"
-    }
-   ],
-   "k": 35.3,
-   "rsi": 47.6,
-   "vr": 0.86,
-   "bias": -0.5,
-   "ma20": 1186.25,
-   "ma60": 1265.75,
-   "inst5": null,
-   "score_raw": -1.0,
-   "rs20": 6.71,
-   "ret20": 0.85,
-   "ret60": -19.18,
-   "id": "5269",
-   "name": "祥碩",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 6.59,
-   "ryoy": -44.4,
-   "rmom": 15.6,
-   "ryoy3": -41.4,
-   "prev_score": 0.0,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 94.7,
-   "chg": 0.0,
-   "pct": 0.0,
-   "score": -1.0,
-   "ratio": -0.07,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
     {
      "key": "ma60",
      "name": "季線",
@@ -7919,60 +8339,48 @@
     {
      "key": "kd",
      "name": "KD",
-     "score": 0.5,
-     "txt": "K 14 / D 23"
+     "score": 1,
+     "txt": "K 47 / D 47"
     },
     {
      "key": "rsi",
      "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 43"
+     "score": 0.5,
+     "txt": "RSI 50"
     },
     {
      "key": "macd",
      "name": "MACD",
-     "score": -1,
-     "txt": "柱 -2.09"
-    },
-    {
-     "key": "bias",
-     "name": "乖離率",
-     "score": 1,
-     "txt": "月線乖離 -10.4%"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": -1,
-     "txt": "近20日比大盤 -7.3 個百分點"
+     "score": -0.5,
+     "txt": "柱 -0.65"
     },
     {
      "key": "rev",
      "name": "營收",
      "score": 1,
-     "txt": "月營收年增 69.4%"
+     "txt": "月營收年增 117.9%"
     }
    ],
-   "k": 13.6,
-   "rsi": 42.8,
-   "vr": 0.2,
-   "bias": -10.4,
-   "ma20": 105.7,
-   "ma60": 101.85,
+   "k": 47.2,
+   "rsi": 50.3,
+   "vr": 0.55,
+   "bias": -0.3,
+   "ma20": 501.2,
+   "ma60": 510.92,
    "inst5": null,
    "score_raw": -1.0,
-   "rs20": -7.26,
-   "ret20": -13.12,
-   "ret60": -9.38,
-   "id": "4916",
-   "name": "事欣科",
+   "rs20": 1.55,
+   "ret20": -4.31,
+   "ret60": -7.84,
+   "id": "3044",
+   "name": "健鼎",
    "adjusted": true,
    "rym": "2026-11",
-   "rev": 6.0,
-   "ryoy": 69.4,
-   "rmom": -14.5,
-   "ryoy3": 83.5,
-   "prev_score": -1.0,
+   "rev": 139.04,
+   "ryoy": 117.9,
+   "rmom": 30.7,
+   "ryoy3": 79.9,
+   "prev_score": -2.0,
    "prev_verdict": "中性"
   },
   {
@@ -8036,81 +8444,6 @@
    "rmom": -6.0,
    "ryoy3": 55.7,
    "prev_score": 2.0,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 484.5,
-   "chg": -6.5,
-   "pct": -1.32,
-   "score": -1.5,
-   "ratio": -0.1,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 36"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 11.90"
-    },
-    {
-     "key": "bias",
-     "name": "乖離率",
-     "score": 1,
-     "txt": "月線乖離 -12.6%"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": -1,
-     "txt": "近20日比大盤 -28.0 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 89.2%"
-    }
-   ],
-   "k": 43.4,
-   "rsi": 35.9,
-   "vr": 0.8,
-   "bias": -12.6,
-   "ma20": 554.13,
-   "ma60": 900.72,
-   "inst5": null,
-   "score_raw": -1.5,
-   "rs20": -28.04,
-   "ret20": -33.9,
-   "ret60": -66.82,
-   "id": "8046",
-   "name": "南電",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 66.88,
-   "ryoy": 89.2,
-   "rmom": 6.3,
-   "ryoy3": 72.2,
-   "prev_score": -1.5,
    "prev_verdict": "中性"
   },
   {
@@ -8265,6 +8598,81 @@
   },
   {
    "date": "2026-12-31",
+   "close": 484.5,
+   "chg": -6.5,
+   "pct": -1.32,
+   "score": -1.5,
+   "ratio": -0.1,
+   "verdict": "中性",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -0.5,
+     "txt": "RSI 36"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 11.90"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": 1,
+     "txt": "月線乖離 -12.6%"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": -1,
+     "txt": "近20日比大盤 -28.0 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 89.2%"
+    }
+   ],
+   "k": 43.4,
+   "rsi": 35.9,
+   "vr": 0.8,
+   "bias": -12.6,
+   "ma20": 554.13,
+   "ma60": 900.72,
+   "inst5": null,
+   "score_raw": -1.5,
+   "rs20": -28.04,
+   "ret20": -33.9,
+   "ret60": -66.82,
+   "id": "8046",
+   "name": "南電",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 66.88,
+   "ryoy": 89.2,
+   "rmom": 6.3,
+   "ryoy3": 72.2,
+   "prev_score": -1.5,
+   "prev_verdict": "中性"
+  },
+  {
+   "date": "2026-12-31",
    "close": 150.5,
    "chg": 1.0,
    "pct": 0.67,
@@ -8324,6 +8732,144 @@
    "rmom": 39.3,
    "ryoy3": 100.9,
    "prev_score": -2.5,
+   "prev_verdict": "中性"
+  },
+  {
+   "date": "2026-12-31",
+   "close": 2510.0,
+   "chg": 20.0,
+   "pct": 0.8,
+   "score": -1.5,
+   "ratio": -0.1,
+   "verdict": "中性",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -0.5,
+     "txt": "RSI 37"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 27.93"
+    },
+    {
+     "key": "bias",
+     "name": "乖離率",
+     "score": 1,
+     "txt": "月線乖離 -10.1%"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": -1,
+     "txt": "近20日比大盤 -19.9 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 73.2%"
+    }
+   ],
+   "k": 27.8,
+   "rsi": 36.5,
+   "vr": 0.66,
+   "bias": -10.1,
+   "ma20": 2791.5,
+   "ma60": 3914.75,
+   "inst5": null,
+   "score_raw": -1.5,
+   "rs20": -19.88,
+   "ret20": -25.74,
+   "ret60": -55.02,
+   "id": "7769",
+   "name": "鴻勁",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 52.41,
+   "ryoy": 73.2,
+   "rmom": 0.3,
+   "ryoy3": 83.8,
+   "prev_score": -1.5,
+   "prev_verdict": "中性"
+  },
+  {
+   "date": "2026-12-31",
+   "close": 79.3,
+   "chg": -2.8,
+   "pct": -3.41,
+   "score": -1.5,
+   "ratio": -0.1,
+   "verdict": "中性",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -0.5,
+     "txt": "RSI 49"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 1.12"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 53.4%"
+    }
+   ],
+   "k": 77.9,
+   "rsi": 49.0,
+   "vr": 0.83,
+   "bias": 1.6,
+   "ma20": 78.03,
+   "ma60": 90.65,
+   "inst5": null,
+   "score_raw": -1.5,
+   "rs20": -1.61,
+   "ret20": -7.47,
+   "ret60": -20.7,
+   "id": "6505",
+   "name": "台塑化",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 717.99,
+   "ryoy": 53.4,
+   "rmom": -7.4,
+   "ryoy3": 64.8,
+   "prev_score": -0.5,
    "prev_verdict": "中性"
   },
   {
@@ -8403,69 +8949,6 @@
   },
   {
    "date": "2026-12-31",
-   "close": 79.3,
-   "chg": -2.8,
-   "pct": -3.41,
-   "score": -1.5,
-   "ratio": -0.1,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 49"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 1.12"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 53.4%"
-    }
-   ],
-   "k": 77.9,
-   "rsi": 49.0,
-   "vr": 0.83,
-   "bias": 1.6,
-   "ma20": 78.03,
-   "ma60": 90.65,
-   "inst5": null,
-   "score_raw": -1.5,
-   "rs20": -1.61,
-   "ret20": -7.47,
-   "ret60": -20.7,
-   "id": "6505",
-   "name": "台塑化",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 717.99,
-   "ryoy": 53.4,
-   "rmom": -7.4,
-   "ryoy3": 64.8,
-   "prev_score": -0.5,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
    "close": 496.0,
    "chg": 0.5,
    "pct": 0.1,
@@ -8536,81 +9019,6 @@
    "ryoy": 191.0,
    "rmom": 4.2,
    "ryoy3": 179.4,
-   "prev_score": -1.5,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 2510.0,
-   "chg": 20.0,
-   "pct": 0.8,
-   "score": -1.5,
-   "ratio": -0.1,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 37"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 27.93"
-    },
-    {
-     "key": "bias",
-     "name": "乖離率",
-     "score": 1,
-     "txt": "月線乖離 -10.1%"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": -1,
-     "txt": "近20日比大盤 -19.9 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 73.2%"
-    }
-   ],
-   "k": 27.8,
-   "rsi": 36.5,
-   "vr": 0.66,
-   "bias": -10.1,
-   "ma20": 2791.5,
-   "ma60": 3914.75,
-   "inst5": null,
-   "score_raw": -1.5,
-   "rs20": -19.88,
-   "ret20": -25.74,
-   "ret60": -55.02,
-   "id": "7769",
-   "name": "鴻勁",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 52.41,
-   "ryoy": 73.2,
-   "rmom": 0.3,
-   "ryoy3": 83.8,
    "prev_score": -1.5,
    "prev_verdict": "中性"
   },
@@ -8970,75 +9378,6 @@
   },
   {
    "date": "2026-12-31",
-   "close": 6200.0,
-   "chg": -50.0,
-   "pct": -0.8,
-   "score": -2.5,
-   "ratio": -0.17,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 47"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 143.75"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": -1,
-     "txt": "近20日比大盤 -7.6 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 174.6%"
-    }
-   ],
-   "k": 66.8,
-   "rsi": 47.1,
-   "vr": 0.59,
-   "bias": 1.2,
-   "ma20": 6125.0,
-   "ma60": 7863.92,
-   "inst5": null,
-   "score_raw": -2.5,
-   "rs20": -7.61,
-   "ret20": -13.47,
-   "ret60": -48.95,
-   "id": "2059",
-   "name": "川湖",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 45.56,
-   "ryoy": 174.6,
-   "rmom": -0.1,
-   "ryoy3": 186.9,
-   "prev_score": -2.5,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
    "close": 988.0,
    "chg": -8.0,
    "pct": -0.8,
@@ -9108,9 +9447,9 @@
   },
   {
    "date": "2026-12-31",
-   "close": 170.0,
-   "chg": 2.0,
-   "pct": 1.19,
+   "close": 6200.0,
+   "chg": -50.0,
+   "pct": -0.8,
    "score": -2.5,
    "ratio": -0.17,
    "verdict": "中性",
@@ -9132,46 +9471,46 @@
      "key": "rsi",
      "name": "RSI",
      "score": -0.5,
-     "txt": "RSI 45"
+     "txt": "RSI 47"
     },
     {
      "key": "macd",
      "name": "MACD",
      "score": 1,
-     "txt": "柱 2.38"
+     "txt": "柱 143.75"
     },
     {
      "key": "rs",
      "name": "相對強弱",
      "score": -1,
-     "txt": "近20日比大盤 -6.7 個百分點"
+     "txt": "近20日比大盤 -7.6 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
      "score": 1,
-     "txt": "月營收年增 35.8%"
+     "txt": "月營收年增 174.6%"
     }
    ],
-   "k": 63.4,
-   "rsi": 45.4,
-   "vr": 0.38,
-   "bias": -1.1,
-   "ma20": 171.85,
-   "ma60": 214.47,
+   "k": 66.8,
+   "rsi": 47.1,
+   "vr": 0.59,
+   "bias": 1.2,
+   "ma20": 6125.0,
+   "ma60": 7863.92,
    "inst5": null,
    "score_raw": -2.5,
-   "rs20": -6.74,
-   "ret20": -12.6,
-   "ret60": -42.47,
-   "id": "2449",
-   "name": "京元電子",
+   "rs20": -7.61,
+   "ret20": -13.47,
+   "ret60": -48.95,
+   "id": "2059",
+   "name": "川湖",
    "adjusted": true,
    "rym": "2026-11",
-   "rev": 44.7,
-   "ryoy": 35.8,
-   "rmom": 1.0,
-   "ryoy3": 29.9,
+   "rev": 45.56,
+   "ryoy": 174.6,
+   "rmom": -0.1,
+   "ryoy3": 186.9,
    "prev_score": -2.5,
    "prev_verdict": "中性"
   },
@@ -9246,9 +9585,9 @@
   },
   {
    "date": "2026-12-31",
-   "close": 275.0,
-   "chg": -8.0,
-   "pct": -2.83,
+   "close": 958.0,
+   "chg": 18.0,
+   "pct": 1.91,
    "score": -2.5,
    "ratio": -0.17,
    "verdict": "中性",
@@ -9270,46 +9609,184 @@
      "key": "rsi",
      "name": "RSI",
      "score": -0.5,
-     "txt": "RSI 42"
+     "txt": "RSI 41"
     },
     {
      "key": "macd",
      "name": "MACD",
      "score": 1,
-     "txt": "柱 1.25"
+     "txt": "柱 12.85"
     },
     {
      "key": "rs",
      "name": "相對強弱",
      "score": -1,
-     "txt": "近20日比大盤 -12.5 個百分點"
+     "txt": "近20日比大盤 -17.5 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
      "score": 1,
-     "txt": "月營收年增 64.0%"
+     "txt": "月營收年增 108.6%"
     }
    ],
-   "k": 36.7,
-   "rsi": 41.9,
-   "vr": 0.59,
-   "bias": -8.5,
-   "ma20": 300.55,
-   "ma60": 374.67,
+   "k": 37.2,
+   "rsi": 41.4,
+   "vr": 0.55,
+   "bias": -6.7,
+   "ma20": 1026.95,
+   "ma60": 1413.55,
    "inst5": null,
    "score_raw": -2.5,
-   "rs20": -12.54,
-   "ret20": -18.4,
-   "ret60": -52.59,
-   "id": "2455",
-   "name": "全新",
+   "rs20": -17.5,
+   "ret20": -23.36,
+   "ret60": -56.26,
+   "id": "2360",
+   "name": "致茂",
    "adjusted": true,
    "rym": "2026-11",
-   "rev": 4.68,
-   "ryoy": 64.0,
-   "rmom": -0.7,
-   "ryoy3": 40.6,
+   "rev": 53.36,
+   "ryoy": 108.6,
+   "rmom": -14.7,
+   "ryoy3": 157.3,
+   "prev_score": -2.5,
+   "prev_verdict": "中性"
+  },
+  {
+   "date": "2026-12-31",
+   "close": 36.9,
+   "chg": 0.05,
+   "pct": 0.14,
+   "score": -2.5,
+   "ratio": -0.17,
+   "verdict": "中性",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "kd",
+     "name": "KD",
+     "score": 1,
+     "txt": "K 34 / D 33"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -0.5,
+     "txt": "RSI 36"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 0.12"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": -1,
+     "txt": "月營收年增 -39.4%"
+    }
+   ],
+   "k": 33.9,
+   "rsi": 36.4,
+   "vr": 1.15,
+   "bias": -2.7,
+   "ma20": 37.94,
+   "ma60": 43.0,
+   "inst5": null,
+   "score_raw": -2.5,
+   "rs20": 0.23,
+   "ret20": -5.63,
+   "ret60": -18.63,
+   "id": "2884",
+   "name": "玉山金",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 49.03,
+   "ryoy": -39.4,
+   "rmom": -28.4,
+   "ryoy3": -16.2,
+   "prev_score": null,
+   "prev_verdict": null
+  },
+  {
+   "date": "2026-12-31",
+   "close": 170.0,
+   "chg": 2.0,
+   "pct": 1.19,
+   "score": -2.5,
+   "ratio": -0.17,
+   "verdict": "中性",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -0.5,
+     "txt": "RSI 45"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 2.38"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": -1,
+     "txt": "近20日比大盤 -6.7 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 35.8%"
+    }
+   ],
+   "k": 63.4,
+   "rsi": 45.4,
+   "vr": 0.38,
+   "bias": -1.1,
+   "ma20": 171.85,
+   "ma60": 214.47,
+   "inst5": null,
+   "score_raw": -2.5,
+   "rs20": -6.74,
+   "ret20": -12.6,
+   "ret60": -42.47,
+   "id": "2449",
+   "name": "京元電子",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 44.7,
+   "ryoy": 35.8,
+   "rmom": 1.0,
+   "ryoy3": 29.9,
    "prev_score": -2.5,
    "prev_verdict": "中性"
   },
@@ -9396,9 +9873,9 @@
   },
   {
    "date": "2026-12-31",
-   "close": 958.0,
-   "chg": 18.0,
-   "pct": 1.91,
+   "close": 275.0,
+   "chg": -8.0,
+   "pct": -2.83,
    "score": -2.5,
    "ratio": -0.17,
    "verdict": "中性",
@@ -9420,127 +9897,46 @@
      "key": "rsi",
      "name": "RSI",
      "score": -0.5,
-     "txt": "RSI 41"
+     "txt": "RSI 42"
     },
     {
      "key": "macd",
      "name": "MACD",
      "score": 1,
-     "txt": "柱 12.85"
+     "txt": "柱 1.25"
     },
     {
      "key": "rs",
      "name": "相對強弱",
      "score": -1,
-     "txt": "近20日比大盤 -17.5 個百分點"
+     "txt": "近20日比大盤 -12.5 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
      "score": 1,
-     "txt": "月營收年增 108.6%"
+     "txt": "月營收年增 64.0%"
     }
    ],
-   "k": 37.2,
-   "rsi": 41.4,
-   "vr": 0.55,
-   "bias": -6.7,
-   "ma20": 1026.95,
-   "ma60": 1413.55,
+   "k": 36.7,
+   "rsi": 41.9,
+   "vr": 0.59,
+   "bias": -8.5,
+   "ma20": 300.55,
+   "ma60": 374.67,
    "inst5": null,
    "score_raw": -2.5,
-   "rs20": -17.5,
-   "ret20": -23.36,
-   "ret60": -56.26,
-   "id": "2360",
-   "name": "致茂",
+   "rs20": -12.54,
+   "ret20": -18.4,
+   "ret60": -52.59,
+   "id": "2455",
+   "name": "全新",
    "adjusted": true,
    "rym": "2026-11",
-   "rev": 53.36,
-   "ryoy": 108.6,
-   "rmom": -14.7,
-   "ryoy3": 157.3,
-   "prev_score": -2.5,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 2625.0,
-   "chg": -20.0,
-   "pct": -0.76,
-   "score": -2.5,
-   "ratio": -0.17,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "kd",
-     "name": "KD",
-     "score": 0.5,
-     "txt": "K 17 / D 20"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 36"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": -0.5,
-     "txt": "柱 -17.01"
-    },
-    {
-     "key": "bias",
-     "name": "乖離率",
-     "score": 1,
-     "txt": "月線乖離 -16.0%"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": -1,
-     "txt": "近20日比大盤 -22.1 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 87.9%"
-    }
-   ],
-   "k": 17.2,
-   "rsi": 36.1,
-   "vr": 0.45,
-   "bias": -16.0,
-   "ma20": 3126.25,
-   "ma60": 3917.67,
-   "inst5": null,
-   "score_raw": -2.5,
-   "rs20": -22.13,
-   "ret20": -27.98,
-   "ret60": -56.75,
-   "id": "6515",
-   "name": "穎崴",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 11.75,
-   "ryoy": 87.9,
-   "rmom": 6.2,
-   "ryoy3": 79.1,
+   "rev": 4.68,
+   "ryoy": 64.0,
+   "rmom": -0.7,
+   "ryoy3": 40.6,
    "prev_score": -2.5,
    "prev_verdict": "中性"
   },
@@ -9612,142 +10008,6 @@
    "ryoy3": 21.7,
    "prev_score": -3.0,
    "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 211.0,
-   "chg": 1.5,
-   "pct": 0.72,
-   "score": -2.5,
-   "ratio": -0.17,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 39"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 3.40"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": -1,
-     "txt": "近20日比大盤 -22.6 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 97.8%"
-    }
-   ],
-   "k": 37.0,
-   "rsi": 38.5,
-   "vr": 0.63,
-   "bias": -9.8,
-   "ma20": 233.85,
-   "ma60": 343.66,
-   "inst5": null,
-   "score_raw": -2.5,
-   "rs20": -22.62,
-   "ret20": -28.47,
-   "ret60": -61.53,
-   "id": "8021",
-   "name": "尖點",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 8.66,
-   "ryoy": 97.8,
-   "rmom": 2.2,
-   "ryoy3": 96.5,
-   "prev_score": -1.5,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 36.9,
-   "chg": 0.05,
-   "pct": 0.14,
-   "score": -2.5,
-   "ratio": -0.17,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "kd",
-     "name": "KD",
-     "score": 1,
-     "txt": "K 34 / D 33"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 36"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 0.12"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": -1,
-     "txt": "月營收年增 -39.4%"
-    }
-   ],
-   "k": 33.9,
-   "rsi": 36.4,
-   "vr": 1.15,
-   "bias": -2.7,
-   "ma20": 37.94,
-   "ma60": 43.0,
-   "inst5": null,
-   "score_raw": -2.5,
-   "rs20": 0.23,
-   "ret20": -5.63,
-   "ret60": -18.63,
-   "id": "2884",
-   "name": "玉山金",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 49.03,
-   "ryoy": -39.4,
-   "rmom": -28.4,
-   "ryoy3": -16.2
   },
   {
    "date": "2026-12-31",
@@ -10010,6 +10270,75 @@
   },
   {
    "date": "2026-12-31",
+   "close": 83.0,
+   "chg": -1.0,
+   "pct": -1.19,
+   "score": -3.0,
+   "ratio": -0.2,
+   "verdict": "中性",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -0.5,
+     "txt": "RSI 42"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 0.5,
+     "txt": "柱 0.77"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": -1,
+     "txt": "近20日比大盤 -4.8 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 17.5%"
+    }
+   ],
+   "k": 45.3,
+   "rsi": 42.0,
+   "vr": 0.82,
+   "bias": -2.9,
+   "ma20": 85.47,
+   "ma60": 103.01,
+   "inst5": null,
+   "score_raw": -3.0,
+   "rs20": -4.8,
+   "ret20": -10.66,
+   "ret60": -48.61,
+   "id": "2303",
+   "name": "聯電",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 249.5,
+   "ryoy": 17.5,
+   "rmom": -1.0,
+   "ryoy3": 20.9,
+   "prev_score": -3.5,
+   "prev_verdict": "中性"
+  },
+  {
+   "date": "2026-12-31",
    "close": 421.0,
    "chg": -11.0,
    "pct": -2.55,
@@ -10085,75 +10414,6 @@
   },
   {
    "date": "2026-12-31",
-   "close": 511.0,
-   "chg": -3.0,
-   "pct": -0.58,
-   "score": -3.0,
-   "ratio": -0.2,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 46"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 2.27"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": -1,
-     "txt": "近20日比大盤 -3.5 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 61.6%"
-    }
-   ],
-   "k": 46.5,
-   "rsi": 46.2,
-   "vr": 0.4,
-   "bias": -2.3,
-   "ma20": 523.2,
-   "ma60": 586.15,
-   "inst5": null,
-   "score_raw": -3.0,
-   "rs20": -3.54,
-   "ret20": -9.4,
-   "ret60": -28.33,
-   "id": "3711",
-   "name": "日月光投控",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 950.3,
-   "ryoy": 61.6,
-   "rmom": 7.2,
-   "ryoy3": 51.3,
-   "prev_score": -3.5,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
    "close": 98.0,
    "chg": -3.5,
    "pct": -3.45,
@@ -10223,9 +10483,9 @@
   },
   {
    "date": "2026-12-31",
-   "close": 83.0,
-   "chg": -1.0,
-   "pct": -1.19,
+   "close": 511.0,
+   "chg": -3.0,
+   "pct": -0.58,
    "score": -3.0,
    "ratio": -0.2,
    "verdict": "中性",
@@ -10247,46 +10507,46 @@
      "key": "rsi",
      "name": "RSI",
      "score": -0.5,
-     "txt": "RSI 42"
+     "txt": "RSI 46"
     },
     {
      "key": "macd",
      "name": "MACD",
      "score": 0.5,
-     "txt": "柱 0.77"
+     "txt": "柱 2.27"
     },
     {
      "key": "rs",
      "name": "相對強弱",
      "score": -1,
-     "txt": "近20日比大盤 -4.8 個百分點"
+     "txt": "近20日比大盤 -3.5 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
      "score": 1,
-     "txt": "月營收年增 17.5%"
+     "txt": "月營收年增 61.6%"
     }
    ],
-   "k": 45.3,
-   "rsi": 42.0,
-   "vr": 0.82,
-   "bias": -2.9,
-   "ma20": 85.47,
-   "ma60": 103.01,
+   "k": 46.5,
+   "rsi": 46.2,
+   "vr": 0.4,
+   "bias": -2.3,
+   "ma20": 523.2,
+   "ma60": 586.15,
    "inst5": null,
    "score_raw": -3.0,
-   "rs20": -4.8,
-   "ret20": -10.66,
-   "ret60": -48.61,
-   "id": "2303",
-   "name": "聯電",
+   "rs20": -3.54,
+   "ret20": -9.4,
+   "ret60": -28.33,
+   "id": "3711",
+   "name": "日月光投控",
    "adjusted": true,
    "rym": "2026-11",
-   "rev": 249.5,
-   "ryoy": 17.5,
-   "rmom": -1.0,
-   "ryoy3": 20.9,
+   "rev": 950.3,
+   "ryoy": 61.6,
+   "rmom": 7.2,
+   "ryoy3": 51.3,
    "prev_score": -3.5,
    "prev_verdict": "中性"
   },
@@ -10361,7 +10621,9 @@
    "rev": 14.28,
    "ryoy": 32.0,
    "rmom": 4.0,
-   "ryoy3": 29.9
+   "ryoy3": 29.9,
+   "prev_score": null,
+   "prev_verdict": null
   },
   {
    "date": "2026-12-31",
@@ -10509,6 +10771,148 @@
   },
   {
    "date": "2026-12-31",
+   "close": 22.8,
+   "chg": -0.2,
+   "pct": -0.87,
+   "score": -3.5,
+   "ratio": -0.23,
+   "verdict": "中性",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "kd",
+     "name": "KD",
+     "score": 0.5,
+     "txt": "K 15 / D 12"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": 1,
+     "txt": "RSI 28"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": -0.5,
+     "txt": "柱 -0.01"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
+     "score": -1,
+     "txt": "4.6 倍均量"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": -1,
+     "txt": "近20日比大盤 -5.6 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 0.5,
+     "txt": "月營收年增 14.4%"
+    }
+   ],
+   "k": 15.2,
+   "rsi": 28.0,
+   "vr": 4.64,
+   "bias": -5.3,
+   "ma20": 24.08,
+   "ma60": 26.76,
+   "inst5": null,
+   "score_raw": -3.5,
+   "rs20": -5.6,
+   "ret20": -11.46,
+   "ret60": -17.39,
+   "id": "2801",
+   "name": "彰銀",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 39.54,
+   "ryoy": 14.4,
+   "rmom": -3.6,
+   "ryoy3": 12.4
+  },
+  {
+   "date": "2026-12-31",
+   "close": 94.4,
+   "chg": -0.3,
+   "pct": -0.32,
+   "score": -3.5,
+   "ratio": -0.23,
+   "verdict": "中性",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -0.5,
+     "txt": "RSI 44"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 1,
+     "txt": "柱 0.59"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": -1,
+     "txt": "月營收年增 -52.3%"
+    }
+   ],
+   "k": 55.0,
+   "rsi": 44.1,
+   "vr": 0.77,
+   "bias": -0.1,
+   "ma20": 94.53,
+   "ma60": 104.82,
+   "inst5": null,
+   "score_raw": -3.5,
+   "rs20": -1.59,
+   "ret20": -7.45,
+   "ret60": -15.34,
+   "id": "2882",
+   "name": "國泰金",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 153.42,
+   "ryoy": -52.3,
+   "rmom": -33.1,
+   "ryoy3": -46.2,
+   "prev_score": -5.5,
+   "prev_verdict": "偏空"
+  },
+  {
+   "date": "2026-12-31",
    "close": 30.05,
    "chg": -0.85,
    "pct": -2.75,
@@ -10649,143 +11053,6 @@
    "ryoy3": 97.1,
    "prev_score": -2.5,
    "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 60.5,
-   "chg": -0.8,
-   "pct": -1.31,
-   "score": -3.5,
-   "ratio": -0.23,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "kd",
-     "name": "KD",
-     "score": -1,
-     "txt": "K 51 / D 51"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 41"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 0.79"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": -1,
-     "txt": "近20日比大盤 -8.9 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 226.5%"
-    }
-   ],
-   "k": 50.8,
-   "rsi": 41.1,
-   "vr": 0.49,
-   "bias": -3.9,
-   "ma20": 62.93,
-   "ma60": 79.85,
-   "inst5": null,
-   "score_raw": -3.5,
-   "rs20": -8.93,
-   "ret20": -14.79,
-   "ret60": -50.41,
-   "id": "2337",
-   "name": "旺宏",
-   "rym": "2026-11",
-   "rev": 79.8,
-   "ryoy": 226.5,
-   "rmom": -5.1,
-   "ryoy3": 209.5,
-   "prev_score": -2.5,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
-   "close": 94.4,
-   "chg": -0.3,
-   "pct": -0.32,
-   "score": -3.5,
-   "ratio": -0.23,
-   "verdict": "中性",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 44"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 1,
-     "txt": "柱 0.59"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": -1,
-     "txt": "月營收年增 -52.3%"
-    }
-   ],
-   "k": 55.0,
-   "rsi": 44.1,
-   "vr": 0.77,
-   "bias": -0.1,
-   "ma20": 94.53,
-   "ma60": 104.82,
-   "inst5": null,
-   "score_raw": -3.5,
-   "rs20": -1.59,
-   "ret20": -7.45,
-   "ret60": -15.34,
-   "id": "2882",
-   "name": "國泰金",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 153.42,
-   "ryoy": -52.3,
-   "rmom": -33.1,
-   "ryoy3": -46.2,
-   "prev_score": -5.5,
-   "prev_verdict": "偏空"
   },
   {
    "date": "2026-12-31",
@@ -11225,81 +11492,6 @@
   },
   {
    "date": "2026-12-31",
-   "close": 218.0,
-   "chg": -3.5,
-   "pct": -1.58,
-   "score": -4.0,
-   "ratio": -0.27,
-   "verdict": "偏空",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "kd",
-     "name": "KD",
-     "score": -1,
-     "txt": "K 44 / D 44"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 45"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 2.33"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": -1,
-     "txt": "近20日比大盤 -5.5 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 54.2%"
-    }
-   ],
-   "k": 43.6,
-   "rsi": 45.4,
-   "vr": 0.35,
-   "bias": -3.6,
-   "ma20": 226.23,
-   "ma60": 284.2,
-   "inst5": null,
-   "score_raw": -4.0,
-   "rs20": -5.52,
-   "ret20": -11.38,
-   "ret60": -39.7,
-   "id": "2492",
-   "name": "華新科",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 46.98,
-   "ryoy": 54.2,
-   "rmom": 5.1,
-   "ryoy3": 55.0,
-   "prev_score": -2.5,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
    "close": 1200.0,
    "chg": -5.0,
    "pct": -0.41,
@@ -11440,6 +11632,81 @@
    "rmom": 5.3,
    "ryoy3": 44.9,
    "prev_score": -3.5,
+   "prev_verdict": "中性"
+  },
+  {
+   "date": "2026-12-31",
+   "close": 218.0,
+   "chg": -3.5,
+   "pct": -1.58,
+   "score": -4.0,
+   "ratio": -0.27,
+   "verdict": "偏空",
+   "signals": [],
+   "reasons": [
+    {
+     "key": "ma",
+     "name": "均線",
+     "score": -2,
+     "txt": "空頭排列"
+    },
+    {
+     "key": "ma60",
+     "name": "季線",
+     "score": -1,
+     "txt": "季線之下"
+    },
+    {
+     "key": "kd",
+     "name": "KD",
+     "score": -1,
+     "txt": "K 44 / D 44"
+    },
+    {
+     "key": "rsi",
+     "name": "RSI",
+     "score": -0.5,
+     "txt": "RSI 45"
+    },
+    {
+     "key": "macd",
+     "name": "MACD",
+     "score": 0.5,
+     "txt": "柱 2.33"
+    },
+    {
+     "key": "rs",
+     "name": "相對強弱",
+     "score": -1,
+     "txt": "近20日比大盤 -5.5 個百分點"
+    },
+    {
+     "key": "rev",
+     "name": "營收",
+     "score": 1,
+     "txt": "月營收年增 54.2%"
+    }
+   ],
+   "k": 43.6,
+   "rsi": 45.4,
+   "vr": 0.35,
+   "bias": -3.6,
+   "ma20": 226.23,
+   "ma60": 284.2,
+   "inst5": null,
+   "score_raw": -4.0,
+   "rs20": -5.52,
+   "ret20": -11.38,
+   "ret60": -39.7,
+   "id": "2492",
+   "name": "華新科",
+   "adjusted": true,
+   "rym": "2026-11",
+   "rev": 46.98,
+   "ryoy": 54.2,
+   "rmom": 5.1,
+   "ryoy3": 55.0,
+   "prev_score": -2.5,
    "prev_verdict": "中性"
   },
   {
@@ -11651,20 +11918,14 @@
   },
   {
    "date": "2026-12-31",
-   "close": 96.5,
-   "chg": -0.8,
-   "pct": -0.82,
-   "score": -4.5,
-   "ratio": -0.3,
+   "close": 30.65,
+   "chg": -0.85,
+   "pct": -2.7,
+   "score": -5.0,
+   "ratio": -0.33,
    "verdict": "偏空",
    "signals": [],
    "reasons": [
-    {
-     "key": "ma",
-     "name": "均線",
-     "score": -2,
-     "txt": "空頭排列"
-    },
     {
      "key": "ma60",
      "name": "季線",
@@ -11672,49 +11933,63 @@
      "txt": "季線之下"
     },
     {
+     "key": "kd",
+     "name": "KD",
+     "score": -1,
+     "txt": "K 67 / D 74"
+    },
+    {
      "key": "rsi",
      "name": "RSI",
      "score": -0.5,
-     "txt": "RSI 43"
+     "txt": "RSI 39"
     },
     {
      "key": "macd",
      "name": "MACD",
+     "score": 0.5,
+     "txt": "柱 0.33"
+    },
+    {
+     "key": "vol",
+     "name": "成交量",
      "score": -1,
-     "txt": "柱 -0.26"
+     "txt": "2.7 倍均量"
     },
     {
      "key": "rs",
      "name": "相對強弱",
      "score": -1,
-     "txt": "近20日比大盤 -9.9 個百分點"
+     "txt": "近20日比大盤 -3.7 個百分點"
     },
     {
      "key": "rev",
      "name": "營收",
-     "score": 1,
-     "txt": "月營收年增 18.4%"
+     "score": -1,
+     "txt": "月營收年增 -48.6%"
     }
    ],
-   "k": 30.1,
-   "rsi": 43.0,
-   "vr": 0.29,
-   "bias": -9.9,
-   "ma20": 107.09,
-   "ma60": 128.29,
+   "k": 66.7,
+   "rsi": 38.6,
+   "vr": 2.74,
+   "bias": -2.2,
+   "ma20": 31.34,
+   "ma60": 36.74,
    "inst5": null,
-   "score_raw": -4.5,
-   "rs20": -9.86,
-   "ret20": -15.72,
-   "ret60": -43.4,
-   "id": "3605",
-   "name": "宏致",
+   "score_raw": -5.0,
+   "rs20": -3.73,
+   "ret20": -9.59,
+   "ret60": -24.41,
+   "id": "2887",
+   "name": "台新新光金",
    "adjusted": true,
    "rym": "2026-11",
-   "rev": 10.93,
-   "ryoy": 18.4,
-   "rmom": 5.1,
-   "ryoy3": 20.1
+   "rev": 105.45,
+   "ryoy": -48.6,
+   "rmom": -30.1,
+   "ryoy3": -32.2,
+   "prev_score": -1.5,
+   "prev_verdict": "中性"
   },
   {
    "date": "2026-12-31",
@@ -11793,81 +12068,6 @@
   },
   {
    "date": "2026-12-31",
-   "close": 30.65,
-   "chg": -0.85,
-   "pct": -2.7,
-   "score": -5.0,
-   "ratio": -0.33,
-   "verdict": "偏空",
-   "signals": [],
-   "reasons": [
-    {
-     "key": "ma60",
-     "name": "季線",
-     "score": -1,
-     "txt": "季線之下"
-    },
-    {
-     "key": "kd",
-     "name": "KD",
-     "score": -1,
-     "txt": "K 67 / D 74"
-    },
-    {
-     "key": "rsi",
-     "name": "RSI",
-     "score": -0.5,
-     "txt": "RSI 39"
-    },
-    {
-     "key": "macd",
-     "name": "MACD",
-     "score": 0.5,
-     "txt": "柱 0.33"
-    },
-    {
-     "key": "vol",
-     "name": "成交量",
-     "score": -1,
-     "txt": "2.7 倍均量"
-    },
-    {
-     "key": "rs",
-     "name": "相對強弱",
-     "score": -1,
-     "txt": "近20日比大盤 -3.7 個百分點"
-    },
-    {
-     "key": "rev",
-     "name": "營收",
-     "score": -1,
-     "txt": "月營收年增 -48.6%"
-    }
-   ],
-   "k": 66.7,
-   "rsi": 38.6,
-   "vr": 2.74,
-   "bias": -2.2,
-   "ma20": 31.34,
-   "ma60": 36.74,
-   "inst5": null,
-   "score_raw": -5.0,
-   "rs20": -3.73,
-   "ret20": -9.59,
-   "ret60": -24.41,
-   "id": "2887",
-   "name": "台新新光金",
-   "adjusted": true,
-   "rym": "2026-11",
-   "rev": 105.45,
-   "ryoy": -48.6,
-   "rmom": -30.1,
-   "ryoy3": -32.2,
-   "prev_score": -1.5,
-   "prev_verdict": "中性"
-  },
-  {
-   "date": "2026-12-31",
    "close": 58.2,
    "chg": -1.2,
    "pct": -2.02,
@@ -11943,14 +12143,16 @@
    "rev": 118.6,
    "ryoy": -10.5,
    "rmom": -7.9,
-   "ryoy3": 3.7
+   "ryoy3": 3.7,
+   "prev_score": null,
+   "prev_verdict": null
   }
  ],
  "breadth": {
-  "up": 70,
-  "down": 73,
+  "up": 76,
+  "down": 69,
   "bull": 38,
-  "bear": 18,
+  "bear": 17,
   "total": 151
  }
 }
